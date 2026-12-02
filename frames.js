@@ -18,11 +18,22 @@
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
+  // Three tight columns (x 90 / 404 / 708), 14 px gaps, all ending at y 1618.
   const MOMEN_SLOTS = [
-    [183, 418, 286, 452], [502, 386, 235, 374], [760, 494, 156, 247],
-    [518, 782, 408, 282], [116, 885, 386, 314], [616, 1098, 264, 421],
-    [84, 1246, 213, 337], [324, 1258, 266, 423], [646, 1545, 348, 244],
+    [90, 400, 300, 460],  [404, 400, 290, 360], [708, 400, 282, 250],   // 1 top left, 2 top middle, 3 top right
+    [404, 774, 290, 300], [90, 874, 300, 330],  [708, 664, 282, 520],   // 4 centre, 5 middle left, 6 middle right
+    [90, 1218, 300, 400], [404, 1088, 290, 530], [708, 1198, 282, 420], // 7 bottom left, 8 bottom middle, 9 bottom right
   ];
+
+  // Editor preview only: number the empty slots so it is clear which upload goes where.
+  function slotNumber(ctx, n, x, y, w, h, color) {
+    ctx.save();
+    ctx.globalAlpha = 0.55; ctx.fillStyle = color;
+    ctx.font = `600 ${Math.min(64, w * 0.3, h * 0.3)}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(n), x + w / 2, y + h / 2);
+    ctx.restore();
+  }
 
   // Works for <img> and <video>: their pixel size lives in different properties.
   const mediaW = m => m ? (m.videoWidth || m.naturalWidth || m.width || 0) : 0;
@@ -246,6 +257,7 @@
       y += dy;
       const im = imgs[i];
       if (ready(im)) coverImage(ctx, im, x, y, w, h);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, o.kColor);
       ctx.lineWidth = o.kBorder; ctx.strokeRect(x, y, w, h);
     });
 
@@ -300,6 +312,7 @@
     ctx.strokeStyle = o.mColor; ctx.lineWidth = o.mBorder;
     MOMEN_SLOTS.forEach(([x, y, w, h], i) => {   // in order, so a later photo overlaps an earlier one
       if (has(i)) coverImage(ctx, imgs[i], x, y + dy, w, h);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y + dy, w, h, o.mColor);
       ctx.strokeRect(x, y + dy, w, h);
     });
 
@@ -311,8 +324,8 @@
     ctx.fillText(o.mName2, 100 + ns * 3.1, 145 + ns * 1.95);
 
     ctx.font = `400 19px ${sans}`;
-    String(o.mNote || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 759, 400 + dy + i * 28));
-    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 79, 1722 + dy + i * 28));
+    String(o.mNote || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 760, 230 + i * 28));
+    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 90, 1680 + dy + i * 28));
 
     if (o.mShowBrand && o.mBrand) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

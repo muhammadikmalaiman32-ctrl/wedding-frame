@@ -10,6 +10,12 @@
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  .upl { font-size: 12px; margin: 4px 0 2px; padding: 5px 8px; border-radius: 6px; background: #1d1f1d; color: #bbb; word-break: break-all; }
+  .upl[data-state=busy] { color: #e9d48a; }
+  .upl[data-state=busy]::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: spin .8s linear infinite; }
+  .upl[data-state=ok] { color: #9fd49f; }
+  .upl[data-state=err] { color: #f08a8a; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .bar { height: 8px; border-radius: 4px; background: #3a3e3a; overflow: hidden; margin-top: 10px; }
   .bar i { display: block; height: 100%; width: 0; background: #fff; transition: width .2s linear; }
   #exportResult { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -186,7 +192,7 @@ with every kilometre</textarea>
 
   <div data-for="kolaj">
   <h2>Collage photos</h2>
-  <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. Empty slots stay transparent, so the background shows there.</div>
+  <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. The number in an empty slot (preview only) shows which upload it is. Empty slots stay transparent, so the background shows there.</div>
   <label>Slot 1 (big, top right)</label><input type="file" id="kPhoto1" accept="image/*,video/*">
   <label>Slot 2 (small, left)</label><input type="file" id="kPhoto2" accept="image/*,video/*">
   <label>Slot 3 (wide, middle left)</label><input type="file" id="kPhoto3" accept="image/*,video/*">
@@ -232,13 +238,13 @@ everyone who came.</textarea>
 
   <div data-for="momen">
   <h2>Photos</h2>
-  <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. Empty slots become transparent holes, so the background shows there.</div>
-  <label>Slot 1 (big left)</label><input type="file" id="mPhoto1" accept="image/*,video/*">
+  <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. The number in an empty slot (preview only) shows which upload it is. Empty slots become holes, so the background shows there.</div>
+  <label>Slot 1 (top left)</label><input type="file" id="mPhoto1" accept="image/*,video/*">
   <label>Slot 2 (top middle)</label><input type="file" id="mPhoto2" accept="image/*,video/*">
-  <label>Slot 3 (small right)</label><input type="file" id="mPhoto3" accept="image/*,video/*">
-  <label>Slot 4 (wide right)</label><input type="file" id="mPhoto4" accept="image/*,video/*">
-  <label>Slot 5 (wide left)</label><input type="file" id="mPhoto5" accept="image/*,video/*">
-  <label>Slot 6 (tall right)</label><input type="file" id="mPhoto6" accept="image/*,video/*">
+  <label>Slot 3 (top right)</label><input type="file" id="mPhoto3" accept="image/*,video/*">
+  <label>Slot 4 (centre)</label><input type="file" id="mPhoto4" accept="image/*,video/*">
+  <label>Slot 5 (middle left)</label><input type="file" id="mPhoto5" accept="image/*,video/*">
+  <label>Slot 6 (middle right)</label><input type="file" id="mPhoto6" accept="image/*,video/*">
   <label>Slot 7 (bottom left)</label><input type="file" id="mPhoto7" accept="image/*,video/*">
   <label>Slot 8 (bottom middle)</label><input type="file" id="mPhoto8" accept="image/*,video/*">
   <label>Slot 9 (bottom right)</label><input type="file" id="mPhoto9" accept="image/*,video/*">
@@ -346,7 +352,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=16"></script>
+<script src="frames.js?v=17"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -418,6 +424,7 @@ function draw(forExport = false) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
   o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg;
+  o._preview = !forExport && !window.exportBusy;
   FRAMES.render(ctx, o);
   document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(o.style));
   if (!$('wrap').dataset.userbg) {   // preview backdrop suited to the frame (not exported)
@@ -468,44 +475,73 @@ $('reset').addEventListener('click', () => {
 
 // ---- Uploaded media for slots and frame backgrounds: picture or video (kept in memory, not saved) ----
 var mImgs = [], mBgImg = null, kImgs = [], tBgImg = null;
-const slotVideos = new Set();   // every <video> in use, so the preview keeps redrawing while they play
-function loadMedia(file, done) {
+const slotVideos = new Set();       // every slot/background <video> in use
+const pool = document.createElement('div');   // videos live in the page (invisible) so browsers keep decoding them
+pool.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none';
+document.body.appendChild(pool);
+const latest = {};                   // newest upload per target, so a slow older load can't overwrite it
+
+// Status line under an upload: "Loading…", "✓ Video · 12.3 s", or an error.
+function uploadStatus(input, state, text) {
+  let el = document.getElementById(input.id + 'Status');
+  if (!el) { el = document.createElement('div'); el.id = input.id + 'Status'; el.className = 'upl'; input.insertAdjacentElement('afterend', el); }
+  el.dataset.state = state; el.textContent = text;
+}
+window.uploadStatus = uploadStatus;
+const mb = f => (f.size / 1048576).toFixed(1) + ' MB';
+
+function loadMedia(input, key, done) {
+  const file = input.files[0]; if (!file) return;
+  const token = latest[key] = {};
+  const isVid = file.type.startsWith('video');
+  uploadStatus(input, 'busy', 'Loading ' + (isVid ? 'video' : 'photo') + '… (' + mb(file) + ')');
   const url = URL.createObjectURL(file);
-  if (file.type.startsWith('video')) {
+  const fail = () => { if (latest[key] === token) uploadStatus(input, 'err', '✗ Could not open this file. Try MP4/MOV or JPG/PNG.'); };
+  const finish = (m, info) => {
+    if (latest[key] !== token) { if (m.pause) { m.pause(); m.remove(); } return; }   // a newer upload won
+    done(m); pruneVideos();
+    uploadStatus(input, 'ok', '✓ ' + info + ' · ' + file.name);
+    draw();
+  };
+  if (isVid) {
     const v = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
-    v.addEventListener('loadeddata', () => { done(v); slotVideos.add(v); v.play().catch(() => {}); draw(); }, { once: true });
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.addEventListener('loadeddata', () => {
+      pool.appendChild(v); slotVideos.add(v); v.play().catch(() => {});
+      finish(v, 'Video · ' + v.duration.toFixed(1) + ' s · ' + v.videoWidth + '×' + v.videoHeight);
+    }, { once: true });
+    v.addEventListener('error', fail, { once: true });
     v.src = url;
   } else {
-    const im = new Image(); im.onload = () => { done(im); draw(); }; im.src = url;
+    const im = new Image();
+    im.onload = () => finish(im, 'Photo · ' + im.naturalWidth + '×' + im.naturalHeight);
+    im.onerror = fail; im.src = url;
   }
 }
-function dropMedia(m) { if (m && m.pause) { m.pause(); slotVideos.delete(m); } }
+function dropMedia(m) { if (m && m.pause) { m.pause(); m.removeAttribute('src'); m.load(); m.remove(); slotVideos.delete(m); } }
 function pruneVideos() {   // forget videos no longer placed anywhere
   const used = new Set([...mImgs, ...kImgs, mBgImg, tBgImg].filter(Boolean));
   slotVideos.forEach(v => { if (!used.has(v)) dropMedia(v); });
 }
 window.hasMovingMedia = () => slotVideos.size > 0;
 window.restartMedia = () => slotVideos.forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
-(function previewLoop() {   // live preview while slot videos play (paused during export)
-  if (slotVideos.size && !window.exportBusy) draw();
+function wakeVideos() { slotVideos.forEach(v => { if (v.paused) v.play().catch(() => {}); }); }
+document.addEventListener('pointerdown', wakeVideos);   // some phones only allow play after a tap
+(function previewLoop() {   // live preview while slot videos play; also restarts any that stalled
+  if (slotVideos.size && !window.exportBusy) { wakeVideos(); draw(); }
   setTimeout(() => requestAnimationFrame(previewLoop), 1000 / 30);
 })();
 
-[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(n => $('mPhoto' + n).addEventListener('change', e => {
-  const f = e.target.files[0]; if (f) loadMedia(f, m => { mImgs[n - 1] = m; pruneVideos(); });
-}));
-$('mClear').addEventListener('click', () => { mImgs = []; pruneVideos(); for (let n = 1; n <= 9; n++) $('mPhoto' + n).value = ''; draw(); });
-$('mBgFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadMedia(f, m => { mBgImg = m; pruneVideos(); }); });
-$('mBgClear').addEventListener('click', () => { mBgImg = null; pruneVideos(); $('mBgFile').value = ''; draw(); });
-[1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).addEventListener('change', e => {
-  const f = e.target.files[0]; if (f) loadMedia(f, m => { kImgs[n - 1] = m; pruneVideos(); });
-}));
-$('kClear').addEventListener('click', () => { kImgs = []; pruneVideos(); [1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).value = ''); draw(); });
-$('tBgFile').addEventListener('change', e => {
-  const f = e.target.files[0]; if (f) loadMedia(f, m => { tBgImg = m; pruneVideos(); });
-});
-$('tBgClear').addEventListener('click', () => { tBgImg = null; pruneVideos(); $('tBgFile').value = ''; draw(); });
+const clearInput = id => { $(id).value = ''; const st = document.getElementById(id + 'Status'); if (st) st.remove(); };
+[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(n => $('mPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'm' + n, m => { mImgs[n - 1] = m; })));
+$('mClear').addEventListener('click', () => { mImgs = []; pruneVideos(); for (let n = 1; n <= 9; n++) { latest['m' + n] = null; clearInput('mPhoto' + n); } draw(); });
+$('mBgFile').addEventListener('change', e => loadMedia(e.target, 'mBg', m => { mBgImg = m; }));
+$('mBgClear').addEventListener('click', () => { mBgImg = null; latest.mBg = null; pruneVideos(); clearInput('mBgFile'); draw(); });
+[1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'k' + n, m => { kImgs[n - 1] = m; })));
+$('kClear').addEventListener('click', () => { kImgs = []; pruneVideos(); [1, 2, 3, 4, 5].forEach(n => { latest['k' + n] = null; clearInput('kPhoto' + n); }); draw(); });
+$('tBgFile').addEventListener('change', e => loadMedia(e.target, 'tBg', m => { tBgImg = m; }));
+$('tBgClear').addEventListener('click', () => { tBgImg = null; latest.tBg = null; pruneVideos(); clearInput('tBgFile'); draw(); });
 $('tRecenter').addEventListener('click', () => {
   ['tStampW', 'tStampY', 'tBorder', 'tPerf'].forEach(f => $(f).value = defaults[f]);
   loadFontsThenDraw();
@@ -597,30 +633,49 @@ draw();
     FRAMES.blurCover(bctx, src, 0, 0, 1080, 1920, +$('bgBlur').value, 0.5);
   }
   (function bgLoop() {
-    if (expVid.currentSrc && !expVid.paused && !busy) paintBg();
+    if (expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
     setTimeout(() => requestAnimationFrame(bgLoop), 1000 / 30);
   })();
   $('bgBlur').addEventListener('input', paintBg);
 
+  const sizeMB = f => (f.size / 1048576).toFixed(1) + ' MB';
+  let bgToken = null;
   $('bgFile').addEventListener('change', e => {
-    const f = e.target.files[0]; if (!f) return;
-    const url = URL.createObjectURL(f);
+    const inp = e.target, f = inp.files[0]; if (!f) return;
+    const token = bgToken = {}, url = URL.createObjectURL(f);
+    const fail = () => { if (bgToken === token) uploadStatus(inp, 'err', '✗ Could not open this file. Try MP4/MOV or JPG/PNG.'); };
     if (f.type.startsWith('video')) {
+      uploadStatus(inp, 'busy', 'Loading video… (' + sizeMB(f) + ')');
       bgImg = null; expVid.src = url;
-      once(expVid, 'loadeddata').then(() => { setRange('vidStart', expVid.duration); expVid.play().catch(() => {}); paintBg(); });
+      expVid.addEventListener('error', fail, { once: true });
+      once(expVid, 'loadeddata').then(() => {
+        if (bgToken !== token) return;
+        setRange('vidStart', expVid.duration); expVid.play().catch(() => {}); paintBg();
+        uploadStatus(inp, 'ok', '✓ Video · ' + expVid.duration.toFixed(1) + ' s · ' + expVid.videoWidth + '×' + expVid.videoHeight + ' · ' + f.name);
+      });
     } else {
+      uploadStatus(inp, 'busy', 'Loading photo… (' + sizeMB(f) + ')');
       expVid.removeAttribute('src'); expVid.load();
-      const im = new Image(); im.onload = paintBg; im.src = url; bgImg = im; setRange('vidStart', 0);
+      const im = new Image();
+      im.onload = () => { if (bgToken !== token) return; bgImg = im; paintBg(); uploadStatus(inp, 'ok', '✓ Photo · ' + im.naturalWidth + '×' + im.naturalHeight + ' · ' + f.name); };
+      im.onerror = fail; im.src = url; setRange('vidStart', 0);
     }
   });
+  document.addEventListener('pointerdown', () => { if (expVid.currentSrc && expVid.paused && !busy) expVid.play().catch(() => {}); });
   $('vidStart').addEventListener('input', () => {
     $('vidStartV').textContent = fmt($('vidStart').value);
     if (expVid.currentSrc) { expVid.currentTime = +$('vidStart').value; paintBg(); }
   });
   $('songFile').addEventListener('change', e => {
-    const f = e.target.files[0]; if (!f) return;
+    const inp = e.target, f = inp.files[0]; if (!f) return;
+    uploadStatus(inp, 'busy', 'Loading song… (' + sizeMB(f) + ')');
     songEl.src = URL.createObjectURL(f);
-    once(songEl, 'loadedmetadata').then(() => { setRange('songStart', songEl.duration); $('songTest').disabled = false; });
+    songEl.addEventListener('error', () => uploadStatus(inp, 'err', '✗ Could not open this song. Try MP3, M4A or WAV.'), { once: true });
+    once(songEl, 'loadedmetadata').then(() => {
+      setRange('songStart', songEl.duration); $('songTest').disabled = false;
+      const m = Math.floor(songEl.duration / 60), sec = Math.round(songEl.duration % 60);
+      uploadStatus(inp, 'ok', '✓ Song · ' + m + ':' + String(sec).padStart(2, '0') + ' · ' + f.name);
+    });
   });
   $('songStart').addEventListener('input', () => { $('songStartV').textContent = fmt($('songStart').value); });
   $('songVol').addEventListener('input', () => { $('songVolV').textContent = $('songVol').value; });
