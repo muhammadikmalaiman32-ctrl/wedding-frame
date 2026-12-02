@@ -7,7 +7,7 @@
 <meta name="description" content="Pilih frame putih, tukar nama dan tarikh, download PNG transparent 1080x1920 untuk video portrait.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@500;600&family=Jost:wght@500;600&family=IBM+Plex+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* Layout: short intro, 3-step strip, then a grid of 9:16 frame cards that open the editor. */
   :root {
@@ -77,6 +77,7 @@
     a.querySelector('h2').textContent = f.name;
     a.querySelector('p').textContent = f.desc;
     grid.appendChild(a);
+    if (f.thumbBg) a.querySelector('.thumb').style.background = f.thumbBg;
     canvases.push([a.querySelector('canvas'), f.id]);
   });
   // Render each thumbnail at its displayed size (not 1080px scaled down) so thin lines stay crisp.
@@ -89,7 +90,7 @@
   });
   paint();
   addEventListener('resize', paint);
-  Promise.all(['60px "Great Vibes"', '500 44px "Cormorant Garamond"', '600 30px Montserrat']
+  Promise.all(['60px "Great Vibes"', '500 44px "Cormorant Garamond"', '600 30px Montserrat', '500 40px Jost', '600 23px Jost', '400 17px "IBM Plex Mono"']
     .map(f => document.fonts.load(f).catch(() => {}))).then(paint);
 </script>
 </body>

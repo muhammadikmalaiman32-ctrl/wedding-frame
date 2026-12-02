@@ -6,9 +6,10 @@
 <title>Editor · Wedding Frame</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@500;600&family=Jost:wght@500;600&family=Poppins:wght@500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #1d1f1d; color: #eee;
          display: flex; gap: 24px; padding: 24px; min-height: 100vh; }
   #panel { width: 340px; flex-shrink: 0; background: #2a2d2a; border-radius: 12px; padding: 18px;
@@ -19,6 +20,7 @@
   input[type=text], select { width: 100%; padding: 7px 9px; border-radius: 6px; border: 1px solid #444;
            background: #1d1f1d; color: #fff; font-size: 14px; }
   input[type=range] { width: 100%; }
+  textarea { width: 100%; padding: 7px 9px; border-radius: 6px; border: 1px solid #444; background: #1d1f1d; color: #fff; font: 13px/1.4 system-ui, sans-serif; resize: vertical; }
   input[type=color] { width: 44px; height: 30px; border: none; background: none; padding: 0; }
   .row { display: flex; gap: 8px; } .row > div { flex: 1; }
   .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 8px 0; color: #ddd; }
@@ -60,10 +62,11 @@
 <body>
 <div id="panel">
   <a class="back" href="./">&larr; Semua frame</a>
-  <h1>Wedding Frame Template</h1>
+  <h1>Wedding Frame</h1>
   <label>Gaya frame</label>
   <select id="style"></select>
 
+  <div data-for="classic">
   <h2>Monogram</h2>
   <div class="row">
     <div><label>Huruf besar</label><input type="text" id="mono1" value="A" maxlength="2"></div>
@@ -90,18 +93,50 @@
   <h2>Teks tepi</h2>
   <label>Handle / teks menegak</label><input type="text" id="handle" value="@YOURHANDLE">
   <label class="chk"><input type="checkbox" id="showHandle" checked> Tunjuk teks menegak</label>
+  </div>
+
+  <div data-for="quote">
+  <h2>Teks atas</h2>
+  <label>Label kecil</label><input type="text" id="qLabel" value="Quote by">
+  <label>Nama (script)</label><input type="text" id="qBy" value="Aiman &amp; Farah">
+  <label>Tajuk besar</label><input type="text" id="qTitle" value="SEHIDUP SEMATI">
+  <label>Sub tajuk (script)</label><input type="text" id="qSub" value="Dalam satu doa">
+  <label>Saiz tajuk <span class="val" id="qTitleSizeV"></span></label>
+  <input type="range" id="qTitleSize" min="50" max="160" value="96">
+  <label>Kedudukan tajuk (atas/bawah) <span class="val" id="qTitleYV"></span></label>
+  <input type="range" id="qTitleY" min="250" max="1200" value="467">
+  <label>Jarak tajuk ↔ sub tajuk <span class="val" id="qGapSubV"></span></label>
+  <input type="range" id="qGapSub" min="30" max="200" value="80">
+  <label>Warna teks atas</label><input type="color" id="qColorTop" value="#3b2414">
+
+  <h2>Teks bawah</h2>
+  <label>Petikan (Enter = baris baru)</label>
+  <textarea id="qBody" rows="4">Kita tidak dipertemukan secara kebetulan,
+tapi dengan izin-Nya pada waktu yang paling tepat.
+" Semoga kekal bersama hingga ke syurga "</textarea>
+  <label>Footer</label><input type="text" id="qFooter" value="Instagram.com/yourhandle">
+  <label>Saiz petikan <span class="val" id="qBodySizeV"></span></label>
+  <input type="range" id="qBodySize" min="14" max="40" value="21">
+  <label>Kedudukan petikan (atas/bawah) <span class="val" id="qBodyYV"></span></label>
+  <input type="range" id="qBodyY" min="1100" max="1800" value="1650">
+  <label>Warna teks bawah</label><input type="color" id="qColorBottom" value="#ffffff">
+  <label>Font tajuk &amp; petikan</label>
+  <select id="qSans"><option>Jost</option><option>Montserrat</option><option>Poppins</option><option>Josefin Sans</option><option>Raleway</option></select>
+  <button class="ghost" id="qRecenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
+  </div>
 
   <h2>Font</h2>
   <label>Font script</label>
   <select id="scriptFont"></select>
   <div id="fontGrid"></div>
-  <label>Font serif</label>
+  <div data-for="classic"><label>Font serif</label>
   <select id="serifFont">
     <option>Cormorant Garamond</option><option>Playfair Display</option><option>Cinzel</option>
     <option>Times New Roman</option><option>Georgia</option>
-  </select>
+  </select></div>
 
   <h2>Frame</h2>
+  <div data-for="classic">
   <label>Warna</label><input type="color" id="color" value="#ffffff">
   <label>Tebal garisan <span class="val" id="lineWV"></span></label>
   <input type="range" id="lineW" min="1" max="10" value="3">
@@ -109,6 +144,7 @@
   <input type="range" id="margin" min="20" max="160" value="69">
   <label>Bucu bulat <span class="val" id="radiusV"></span></label>
   <input type="range" id="radius" min="0" max="120" value="24">
+  </div>
   <label class="chk"><input type="checkbox" id="shade"> Gelap lembut di bawah (teks lebih jelas)</label>
 
   <h2>Preview</h2>
@@ -179,7 +215,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -201,13 +237,18 @@ function draw(forExport = false) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
   FRAMES.render(ctx, o);
+  document.querySelectorAll('[data-for]').forEach(el => el.hidden = el.dataset.for !== o.style);
+  if (!$('wrap').dataset.userbg) {   // preview backdrop suited to the frame (not exported)
+    const fr = FRAMES.list.find(f => f.id === o.style);
+    $('wrap').style.background = (fr && fr.thumbBg) || '';
+  }
   fields.forEach(f => { const v = $(f + 'V'); if (v) v.textContent = get(f); });
   $('wrap').classList.toggle('checker', get('checker'));
   syncGrid();
 }
 
 async function loadFontsThenDraw() {
-  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat'];
+  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono'];
   try { await Promise.all(fams.map(f => document.fonts.load(`60px "${f}"`, 'AaJj'))); } catch (e) {}
   draw();
 }
@@ -218,6 +259,7 @@ $('style').addEventListener('input', () => history.replaceState(null, '', '?f=' 
 $('bgFile').addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return;
   const url = URL.createObjectURL(file), vid = $('bgVid');
+  $('wrap').dataset.userbg = '1'; $('wrap').style.background = '';
   if (file.type.startsWith('video')) {
     vid.src = url; vid.style.display = 'block'; $('wrap').style.backgroundImage = 'none';
   } else {
@@ -249,6 +291,10 @@ $('reset').addEventListener('click', () => {
   localStorage.removeItem('weddingFrame'); loadFontsThenDraw();
 });
 
+$('qRecenter').addEventListener('click', () => {
+  ['qTitleY', 'qGapSub', 'qBodyY'].forEach(f => $(f).value = defaults[f]);
+  loadFontsThenDraw();
+});
 $('recenter').addEventListener('click', () => {
   ['textY', 'gapTitle', 'gapDate'].forEach(f => $(f).value = defaults[f]);
   loadFontsThenDraw();

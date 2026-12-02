@@ -5,6 +5,8 @@
 
   const FRAME_LIST = [
     { id: 'classic', name: 'Klasik', desc: 'Garisan bucu bulat, monogram memecah garisan atas.' },
+    { id: 'quote', name: 'Quote', desc: 'Tajuk besar di atas, petikan di bawah, tanpa garisan.',
+      thumbBg: 'linear-gradient(180deg, #f3e9dc 0%, #ead3b9 42%, #b89676 66%, #5a473a 82%, #3a2e27 100%)' },
   ];
 
   const DEFAULTS = {
@@ -14,6 +16,11 @@
     handle: '@YOURHANDLE', showHandle: true,
     scriptFont: 'Great Vibes', serifFont: 'Cormorant Garamond',
     color: '#ffffff', lineW: 3, margin: 69, radius: 24, shade: false,
+    qLabel: 'Quote by', qBy: 'Aiman & Farah', qTitle: 'SEHIDUP SEMATI', qSub: 'Dalam satu doa',
+    qBody: 'Kita tidak dipertemukan secara kebetulan,\ntapi dengan izin-Nya pada waktu yang paling tepat.\n" Semoga kekal bersama hingga ke syurga "',
+    qFooter: 'Instagram.com/yourhandle', qSans: 'Jost',
+    qTitleSize: 96, qTitleY: 467, qGapSub: 80, qBodyY: 1650, qBodySize: 21,
+    qColorTop: '#3b2414', qColorBottom: '#ffffff',
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -48,6 +55,34 @@
     },
   };
 
+  // "Quote" frame: no border. Header + big title at top, quote block + footer at bottom.
+  function renderQuote(ctx, o) {
+    const sans = `"${o.qSans}", "Segoe UI", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = o.qColorTop;
+    if (o.qLabel) { ctx.font = `600 23px ${sans}`; ctx.fillText(o.qLabel, W / 2, 95); }
+    if (o.qBy) { ctx.font = `36px ${o._script}`; ctx.fillText(o.qBy, W / 2, 132); }
+    if (o.qTitle) {
+      ctx.font = `500 ${o.qTitleSize}px ${sans}`;
+      const tw = ctx.measureText(o.qTitle).width, maxW = W - 120;
+      if (tw > maxW) ctx.font = `500 ${o.qTitleSize * maxW / tw}px ${sans}`;
+      spaced(ctx, o.qTitle, W / 2, o.qTitleY, o.qTitleSize * 0.02);
+    }
+    if (o.qSub) { ctx.font = `${o.qTitleSize * 0.55}px ${o._script}`; ctx.fillText(o.qSub, W / 2, o.qTitleY + o.qGapSub); }
+
+    ctx.fillStyle = o.qColorBottom;
+    const lines = String(o.qBody || '').split('\n'), lh = o.qBodySize * 1.3;
+    ctx.font = `500 ${o.qBodySize}px ${sans}`;
+    lines.forEach((ln, i) => ctx.fillText(ln, W / 2, o.qBodyY + (i - (lines.length - 1) / 2) * lh));
+    if (o.qFooter) {
+      ctx.save(); ctx.globalAlpha = 0.85;
+      ctx.font = `400 17px "IBM Plex Mono", Consolas, monospace`;
+      spaced(ctx, o.qFooter, W / 2, H - 86, 1.5);
+      ctx.restore();
+    }
+  }
+
   function render(ctx, input) {
     const o = Object.assign({}, DEFAULTS, input);
     o._serif = `"${o.serifFont}", "Times New Roman", serif`;
@@ -60,6 +95,7 @@
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
       ctx.fillStyle = g; ctx.fillRect(0, H * 0.68, W, H * 0.32);
     }
+    if (o.style === 'quote') { renderQuote(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
