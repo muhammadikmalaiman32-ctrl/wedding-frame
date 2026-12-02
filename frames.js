@@ -24,8 +24,14 @@
     [84, 1246, 213, 337], [324, 1258, 266, 423], [646, 1545, 348, 244],
   ];
 
+  // Works for <img> and <video>: their pixel size lives in different properties.
+  const mediaW = m => m ? (m.videoWidth || m.naturalWidth || m.width || 0) : 0;
+  const mediaH = m => m ? (m.videoHeight || m.naturalHeight || m.height || 0) : 0;
+  const ready = m => mediaW(m) > 0 && mediaH(m) > 0;
+
   function coverImage(ctx, im, x, y, w, h) {
-    const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
+    const mw = mediaW(im), mh = mediaH(im);
+    const k = Math.max(w / mw, h / mh), iw = mw * k, ih = mh * k;
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
     ctx.restore();
@@ -170,10 +176,9 @@
     ctx.restore();
     // 3. background everywhere outside the stamp (drawn behind it)
     ctx.save(); ctx.globalCompositeOperation = 'destination-over';
-    if (o.tBgImg && o.tBgImg.width) {
+    if (ready(o.tBgImg)) {
       ctx.fillStyle = `rgba(0,0,0,${o.tBgTint / 100})`; ctx.fillRect(0, 0, W, H);
-      const im = o.tBgImg, k = Math.max(W / im.width, H / im.height);
-      ctx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+      coverImage(ctx, o.tBgImg, 0, 0, W, H);
     } else {
       const g = ctx.createRadialGradient(W * 0.45, H * 0.4, 50, W / 2, H / 2, H * 0.75);
       g.addColorStop(0, o.tBg1); g.addColorStop(1, o.tBg2);
@@ -214,12 +219,7 @@
     KOLAJ_SLOTS.forEach(([x, y, w, h], i) => {
       y += dy;
       const im = imgs[i];
-      if (im && im.width) {
-        const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
-        ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-        ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
-        ctx.restore();
-      }
+      if (ready(im)) coverImage(ctx, im, x, y, w, h);
       ctx.lineWidth = o.kBorder; ctx.strokeRect(x, y, w, h);
     });
 
@@ -256,7 +256,7 @@
   function renderMomen(ctx, o) {
     const dy = o.mShiftY, imgs = o.mImgs || [], sans = `"${o.mSans}", "Segoe UI", sans-serif`;
     if (o.mBgOn) {
-      if (o.mBgImg && o.mBgImg.width) {
+      if (ready(o.mBgImg)) {
         coverImage(ctx, o.mBgImg, 0, 0, W, H);
         ctx.fillStyle = `rgba(0,0,0,${o.mBgTint / 100})`; ctx.fillRect(0, 0, W, H);
       } else {
@@ -265,7 +265,7 @@
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       }
     }
-    const has = i => imgs[i] && imgs[i].width;
+    const has = i => ready(imgs[i]);
     if (o.mBgOn) {   // empty slots become see-through holes
       ctx.save(); ctx.globalCompositeOperation = 'destination-out';
       MOMEN_SLOTS.forEach(([x, y, w, h], i) => { if (!has(i)) ctx.fillRect(x, y + dy, w, h); });
