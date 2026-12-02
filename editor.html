@@ -6,7 +6,7 @@
 <title>Editor · Wedding Frame</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@500;600&family=Jost:wght@500;600&family=Poppins:wght@500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -125,6 +125,36 @@ tapi dengan izin-Nya pada waktu yang paling tepat.
   <button class="ghost" id="qRecenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
   </div>
 
+  <div data-for="senja">
+  <h2>Tajuk</h2>
+  <label>Baris 1 (script)</label><input type="text" id="sLine1" value="Melihat">
+  <label>Baris 2 (script)</label><input type="text" id="sLine2" value="Senja">
+  <label class="chk"><input type="checkbox" id="sQuotes" checked> Tanda petik “ ”</label>
+  <label>Sub tajuk (Enter = baris baru)</label>
+  <textarea id="sSub" rows="2">mengumpul memori
+di setiap kilometer</textarea>
+  <label>Saiz tajuk <span class="val" id="sTitleSizeV"></span></label>
+  <input type="range" id="sTitleSize" min="100" max="280" value="190">
+  <label>Kedudukan tajuk (atas/bawah) <span class="val" id="sTitleYV"></span></label>
+  <input type="range" id="sTitleY" min="150" max="1300" value="270">
+  <label>Jarak baris 1 ↔ baris 2 <span class="val" id="sGapV"></span></label>
+  <input type="range" id="sGap" min="80" max="400" value="215">
+  <label>Warna</label><input type="color" id="sColor" value="#ffffff">
+  <label>Font sub tajuk &amp; tag</label>
+  <select id="sSans"><option>Poppins</option><option>Jost</option><option>Montserrat</option><option>Raleway</option></select>
+
+  <h2>Tag nama</h2>
+  <label class="chk"><input type="checkbox" id="sShowTags" checked> Tunjuk tag berpanah</label>
+  <div class="row">
+    <div><label>Tag kiri</label><input type="text" id="sTag1" value="username1"></div>
+    <div><label>Tag kanan</label><input type="text" id="sTag2" value="username2"></div>
+  </div>
+  <label>Kedudukan tag (atas/bawah) <span class="val" id="sTagYV"></span></label>
+  <input type="range" id="sTagY" min="500" max="1700" value="1075">
+  <label class="chk"><input type="checkbox" id="sDoodle" checked> Coretan hiasan putus-putus</label>
+  <button class="ghost" id="sRecenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
+  </div>
+
   <h2>Font</h2>
   <label>Font script</label>
   <select id="scriptFont"></select>
@@ -165,7 +195,7 @@ tapi dengan izin-Nya pada waktu yang paling tepat.
   style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=2"></script>
+<script src="frames.js?v=4"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -215,7 +245,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','sShowTags','sTag1','sTag2','sTagY','sDoodle','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -248,7 +278,7 @@ function draw(forExport = false) {
 }
 
 async function loadFontsThenDraw() {
-  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono'];
+  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans')];
   try { await Promise.all(fams.map(f => document.fonts.load(`60px "${f}"`, 'AaJj'))); } catch (e) {}
   draw();
 }
@@ -291,6 +321,10 @@ $('reset').addEventListener('click', () => {
   localStorage.removeItem('weddingFrame'); loadFontsThenDraw();
 });
 
+$('sRecenter').addEventListener('click', () => {
+  ['sTitleY', 'sGap', 'sTagY'].forEach(f => $(f).value = defaults[f]);
+  loadFontsThenDraw();
+});
 $('qRecenter').addEventListener('click', () => {
   ['qTitleY', 'qGapSub', 'qBodyY'].forEach(f => $(f).value = defaults[f]);
   loadFontsThenDraw();
