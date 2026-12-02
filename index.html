@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Frame Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #1d1f1d; color: #eee;
+         display: flex; gap: 24px; padding: 24px; min-height: 100vh; }
+  #panel { width: 340px; flex-shrink: 0; background: #2a2d2a; border-radius: 12px; padding: 18px;
+           height: calc(100vh - 48px); overflow-y: auto; position: sticky; top: 24px; }
+  h1 { font-size: 17px; margin: 0 0 14px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #9a9; margin: 18px 0 8px; }
+  label { display: block; font-size: 12px; color: #bbb; margin: 8px 0 3px; }
+  input[type=text], select { width: 100%; padding: 7px 9px; border-radius: 6px; border: 1px solid #444;
+           background: #1d1f1d; color: #fff; font-size: 14px; }
+  input[type=range] { width: 100%; }
+  input[type=color] { width: 44px; height: 30px; border: none; background: none; padding: 0; }
+  .row { display: flex; gap: 8px; } .row > div { flex: 1; }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 8px 0; color: #ddd; }
+  .chk input { margin: 0; }
+  button { width: 100%; padding: 10px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+           cursor: pointer; margin-top: 8px; }
+  .primary { background: #fff; color: #111; } .ghost { background: #3a3e3a; color: #eee; }
+  #stage { flex: 1; display: flex; justify-content: center; align-items: flex-start; }
+  #wrap { position: relative; height: calc(100vh - 48px); aspect-ratio: 9/16; border-radius: 10px; overflow: hidden;
+          background: #4a554a center/cover no-repeat; box-shadow: 0 10px 40px #0008; }
+  #wrap.checker { background-image: conic-gradient(#555 25%, #444 0 50%, #555 0 75%, #444 0); background-size: 32px 32px; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .hint { font-size: 11px; color: #888; margin-top: 6px; line-height: 1.4; }
+  .val { float: right; color: #888; }
+  #fontGrid { max-height: 300px; overflow-y: auto; margin-top: 8px; border-radius: 8px; background: #1d1f1d; padding: 4px; }
+  #fontGrid .grp { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #8a8; padding: 8px 6px 2px; }
+  #fontGrid button { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 2px 0;
+    padding: 6px 10px; background: transparent; color: #fff; border: 1px solid transparent; border-radius: 6px;
+    font-weight: 400; text-align: left; }
+  #fontGrid button:hover { background: #2f332f; }
+  #fontGrid button.on { border-color: #fff; background: #2f332f; }
+  #fontGrid button:disabled { opacity: .3; cursor: not-allowed; }
+  #fontGrid .sample { font-size: 26px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #fontGrid .fname { font-size: 10px; color: #999; font-family: system-ui, sans-serif; flex-shrink: 0; margin-left: 8px; }
+  @media (max-width: 800px) {
+    body { flex-direction: column-reverse; padding: 12px; }
+    #panel { width: 100%; height: auto; position: static; }
+    #stage { position: sticky; top: 0; z-index: 5; background: #1d1f1d; padding: 6px 0; }
+    #wrap { height: 44vh; width: auto; }
+  }
+  #saveModal { position: fixed; inset: 0; background: #000d; display: none; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; padding: 20px; z-index: 9; text-align: center; font-size: 14px; }
+  #saveModal img { max-height: 75vh; max-width: 90vw; background: conic-gradient(#555 25%, #444 0 50%, #555 0 75%, #444 0) 0 0/24px 24px; }
+  #saveModal button { width: auto; padding: 10px 26px; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Wedding Frame Template</h1>
+
+  <h2>Monogram</h2>
+  <div class="row">
+    <div><label>Huruf besar</label><input type="text" id="mono1" value="A" maxlength="2"></div>
+    <div><label>Huruf script</label><input type="text" id="mono2" value="J" maxlength="2"></div>
+  </div>
+  <label>Saiz monogram <span class="val" id="monoSizeV"></span></label>
+  <input type="range" id="monoSize" min="100" max="260" value="180">
+  <label class="chk"><input type="checkbox" id="showMono" checked> Tunjuk monogram</label>
+
+  <h2>Teks bawah</h2>
+  <label>Tajuk</label><input type="text" id="title" value="WEDDING">
+  <label>Nama</label><input type="text" id="names" value="Anna e Junior">
+  <label>Tarikh</label><input type="text" id="date" value="15.05.2026">
+  <label>Saiz nama <span class="val" id="nameSizeV"></span></label>
+  <input type="range" id="nameSize" min="50" max="160" value="100">
+  <label>Kedudukan teks (atas/bawah) <span class="val" id="textYV"></span></label>
+  <input type="range" id="textY" min="1100" max="1760" value="1610">
+  <label>Jarak tajuk ↔ nama <span class="val" id="gapTitleV"></span></label>
+  <input type="range" id="gapTitle" min="20" max="250" value="100">
+  <label>Jarak nama ↔ tarikh <span class="val" id="gapDateV"></span></label>
+  <input type="range" id="gapDate" min="20" max="250" value="95">
+  <button class="ghost" id="recenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
+
+  <h2>Teks tepi</h2>
+  <label>Handle / teks menegak</label><input type="text" id="handle" value="@YOURHANDLE">
+  <label class="chk"><input type="checkbox" id="showHandle" checked> Tunjuk teks menegak</label>
+
+  <h2>Font</h2>
+  <label>Font script</label>
+  <select id="scriptFont"></select>
+  <div id="fontGrid"></div>
+  <label>Font serif</label>
+  <select id="serifFont">
+    <option>Cormorant Garamond</option><option>Playfair Display</option><option>Cinzel</option>
+    <option>Times New Roman</option><option>Georgia</option>
+  </select>
+
+  <h2>Frame</h2>
+  <label>Warna</label><input type="color" id="color" value="#ffffff">
+  <label>Tebal garisan <span class="val" id="lineWV"></span></label>
+  <input type="range" id="lineW" min="1" max="10" value="3">
+  <label>Jarak tepi <span class="val" id="marginV"></span></label>
+  <input type="range" id="margin" min="20" max="160" value="69">
+  <label>Bucu bulat <span class="val" id="radiusV"></span></label>
+  <input type="range" id="radius" min="0" max="120" value="24">
+  <label class="chk"><input type="checkbox" id="shade"> Gelap lembut di bawah (teks lebih jelas)</label>
+
+  <h2>Preview</h2>
+  <label>Gambar latar (preview sahaja, tak masuk PNG)</label>
+  <input type="file" id="bgFile" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="checker"> Latar petak (lihat transparent)</label>
+
+  <button class="primary" id="dl">Download PNG (1080×1920)</button>
+  <button class="ghost" id="save">Simpan tetapan</button>
+  <button class="ghost" id="reset">Reset</button>
+  <div class="hint">PNG transparent. Letak sebagai overlay atas video dalam CapCut / Premiere / VN.<br>
+  Font Google perlukan internet kali pertama buka.</div>
+</div>
+
+<div id="saveModal"><img id="saveImg" alt="Frame PNG"><div>Tekan lama gambar &rarr; <b>Save to Photos</b> / <b>Simpan imej</b></div>
+  <button class="primary" type="button" onclick="document.getElementById('saveModal').style.display='none'">Tutup</button></div>
+<div id="stage"><div id="wrap"><video id="bgVid" muted loop autoplay playsinline
+  style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+  <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
+
+<script>
+// ---- Script font list (Google Fonts + local). Add more names here. ----
+const SCRIPT_FONTS = {
+  'Elegant / halus': ['Great Vibes', 'Pinyon Script', 'Parisienne', 'Allura', 'Alex Brush', 'Italianno',
+    'Tangerine', 'Monsieur La Doulaise', 'Mrs Saint Delafield', 'Herr Von Muellerhoff', 'Petit Formal Script',
+    'Rouge Script', 'Arizonia', 'Qwigley', 'Mr De Haviland', 'Miss Fajardose', 'Euphoria Script', 'Bonheur Royale'],
+  'Mewah / berbunga': ['Imperial Script', 'Corinthia', 'Luxurious Script', 'Ballet', 'Lovers Quarrel',
+    'Passions Conflict', 'Island Moments', 'Ephesis', 'Fleur De Leah', 'Birthstone', 'Moon Dance', 'Mea Culpa',
+    'WindSong', 'Whisper', 'The Nautigal', 'Ms Madi', 'Send Flowers'],
+  'Moden / santai': ['Sacramento', 'Dancing Script', 'Satisfy', 'Cookie', 'Yesteryear', 'Kaushan Script',
+    'Style Script', 'Meow Script', 'Birthstone Bounce', 'Hurricane', 'Water Brush', 'Vujahday Script', 'Rochester'],
+  'Offline (Windows)': ['Segoe Script', 'Gabriola'],
+};
+(function buildFontUI() {
+  const google = Object.entries(SCRIPT_FONTS).filter(([g]) => g !== 'Offline (Windows)').flatMap(([, f]) => f);
+  for (let i = 0; i < google.length; i += 15) {   // split into a few CSS requests
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?' +
+      google.slice(i, i + 15).map(f => 'family=' + f.replace(/ /g, '+')).join('&') + '&display=swap';
+    document.head.appendChild(l);
+  }
+  const sel = document.getElementById('scriptFont'), grid = document.getElementById('fontGrid');
+  for (const [grp, list] of Object.entries(SCRIPT_FONTS)) {
+    const og = document.createElement('optgroup'); og.label = grp;
+    const gh = document.createElement('div'); gh.className = 'grp'; gh.textContent = grp; grid.appendChild(gh);
+    for (const f of list) {
+      const o = document.createElement('option'); o.value = o.textContent = f; og.appendChild(o);
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.font = f;
+      b.innerHTML = `<span class="sample" style="font-family:'${f}',cursive">Anna &amp; Junior</span><span class="fname">${f}</span>`;
+      b.onclick = () => { sel.value = f; sel.dispatchEvent(new Event('input')); };
+      grid.appendChild(b);
+    }
+    sel.appendChild(og);
+  }
+  sel.value = 'Great Vibes';
+})();
+function syncGrid() {
+  const v = document.getElementById('scriptFont').value;
+  document.querySelectorAll('#fontGrid button').forEach(b => b.classList.toggle('on', b.dataset.font === v));
+  const sample = document.getElementById('names').value || 'Anna & Junior';
+  document.querySelectorAll('#fontGrid .sample').forEach(s => s.textContent = sample);
+}
+
+const W = 1080, H = 1920;
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const $ = id => document.getElementById(id);
+const fields = ['mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+  'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
+const defaults = {};
+fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
+
+function get(f) { const el = $(f); return el.type === 'checkbox' ? el.checked : (el.type === 'range' ? +el.value : el.value); }
+
+function spaced(txt, x, y, spacing) {
+  const chars = [...txt];
+  const widths = chars.map(ch => ctx.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+  let cx = x - total / 2;
+  ctx.textAlign = 'left';
+  chars.forEach((ch, i) => { ctx.fillText(ch, cx, y); cx += widths[i] + spacing; });
+  ctx.textAlign = 'center';
+  return total;
+}
+
+function draw(forExport = false) {
+  ctx.clearRect(0, 0, W, H);
+  const col = get('color'), serif = `"${get('serifFont')}", "Times New Roman", serif`,
+        script = `"${get('scriptFont')}", "Segoe Script", cursive`;
+
+  if (get('shade')) {
+    const g = ctx.createLinearGradient(0, H * 0.68, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
+    ctx.fillStyle = g; ctx.fillRect(0, H * 0.68, W, H * 0.32);
+  }
+
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // frame
+  const m = get('margin'), T = m * 1.98, L = m, R = W - m, B = H - m * 1.55, r = get('radius');
+  ctx.lineWidth = get('lineW');
+  ctx.beginPath(); ctx.roundRect(L, T, R - L, B - T, r); ctx.stroke();
+
+  // monogram + gap in top line
+  const showMono = get('showMono') && (get('mono1') || get('mono2'));
+  if (showMono) {
+    const ms = get('monoSize'), my = T - ms * 0.04;
+    const gapHalf = ms * 0.7;
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillRect(W / 2 - gapHalf, T - 12, gapHalf * 2, 24); ctx.restore();
+    ctx.font = `400 ${ms}px ${serif}`;
+    ctx.fillText(get('mono1'), W / 2 - ms * 0.05, my);
+    ctx.font = `${ms * 0.8}px ${script}`;
+    ctx.fillText(get('mono2'), W / 2 + ms * 0.1, my - ms * 0.02);
+  }
+
+  // vertical handle
+  if (get('showHandle') && get('handle')) {
+    ctx.save();
+    ctx.translate(L + 70, (T + B) / 2); ctx.rotate(-Math.PI / 2);
+    ctx.font = `600 30px Montserrat, "Segoe UI", sans-serif`;
+    ctx.globalAlpha = 0.92;
+    spaced(get('handle').toUpperCase(), 0, 0, 8);
+    ctx.restore();
+  }
+
+  // bottom text block
+  const ty = get('textY'), ns = get('nameSize');
+  ctx.font = `500 44px ${serif}`;
+  spaced(get('title'), W / 2, ty - get('gapTitle'), 3);
+  ctx.font = `${ns}px ${script}`;
+  let nameW = ctx.measureText(get('names')).width;
+  const maxW = R - L - 80;
+  if (nameW > maxW) ctx.font = `${ns * maxW / nameW}px ${script}`;
+  ctx.fillText(get('names'), W / 2, ty);
+  ctx.font = `500 38px ${serif}`;
+  spaced(get('date'), W / 2, ty + get('gapDate'), 4);
+
+  fields.forEach(f => { const v = $(f + 'V'); if (v) v.textContent = get(f); });
+  $('wrap').classList.toggle('checker', get('checker'));
+  syncGrid();
+}
+
+async function loadFontsThenDraw() {
+  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat'];
+  try { await Promise.all(fams.map(f => document.fonts.load(`60px "${f}"`, 'AaJj'))); } catch (e) {}
+  draw();
+}
+
+fields.forEach(f => $(f).addEventListener('input', loadFontsThenDraw));
+
+$('bgFile').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const url = URL.createObjectURL(file), vid = $('bgVid');
+  if (file.type.startsWith('video')) {
+    vid.src = url; vid.style.display = 'block'; $('wrap').style.backgroundImage = 'none';
+  } else {
+    vid.style.display = 'none'; vid.removeAttribute('src');
+    $('wrap').style.backgroundImage = `url(${url})`;
+  }
+  $('checker').checked = false; draw();
+});
+
+$('dl').addEventListener('click', () => {
+  draw(true);
+  const a = document.createElement('a');
+  const name = (get('names') || 'frame').replace(/[^\w]+/g, '_');
+  a.download = `frame_${name}_1080x1920.png`;
+  const url = c.toDataURL('image/png');
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iOS) { $('saveImg').src = url; $('saveModal').style.display = 'flex'; return; }
+  a.href = url; a.click();
+});
+
+$('save').addEventListener('click', () => {
+  const s = {}; fields.forEach(f => s[f] = get(f));
+  localStorage.setItem('weddingFrame', JSON.stringify(s));
+  $('save').textContent = 'Disimpan ✓'; setTimeout(() => $('save').textContent = 'Simpan tetapan', 1500);
+});
+
+$('reset').addEventListener('click', () => {
+  fields.forEach(f => { const el = $(f); el.type === 'checkbox' ? el.checked = defaults[f] : el.value = defaults[f]; });
+  localStorage.removeItem('weddingFrame'); loadFontsThenDraw();
+});
+
+$('recenter').addEventListener('click', () => {
+  ['textY', 'gapTitle', 'gapDate'].forEach(f => $(f).value = defaults[f]);
+  loadFontsThenDraw();
+});
+
+try {
+  const s = JSON.parse(localStorage.getItem('weddingFrame') || 'null');
+  if (s) fields.forEach(f => { if (f in s) { const el = $(f); el.type === 'checkbox' ? el.checked = s[f] : el.value = s[f]; } });
+} catch (e) {}
+
+// Font available? Compare width against generic fallback.
+function hasFont(fam) {
+  const t = 'AaJjWwmmQq 0123', m = document.createElement('canvas').getContext('2d');
+  return ['monospace', 'serif'].some(base => {
+    m.font = `60px ${base}`; const w0 = m.measureText(t).width;
+    m.font = `60px "${fam}", ${base}`; return m.measureText(t).width !== w0;
+  });
+}
+const wanted = { scriptFont: $('scriptFont').value, serifFont: $('serifFont').value };
+['scriptFont', 'serifFont'].forEach(f => $(f).addEventListener('input', () => wanted[f] = $(f).value));
+async function markFonts() {
+  for (const sel of ['scriptFont', 'serifFont']) {
+    const opts = [...$(sel).options];
+    await Promise.all(opts.map(o => document.fonts.load(`60px "${o.value}"`, 'Aa').catch(() => {})));
+    for (const opt of opts) {
+      const ok = hasFont(opt.value);
+      opt.disabled = !ok;
+      opt.textContent = opt.value + (ok ? '' : ' (perlu internet)');
+      const b = document.querySelector(`#fontGrid button[data-font="${opt.value}"]`);
+      if (b) { b.disabled = !ok; b.title = ok ? '' : 'Perlu internet'; }
+    }
+    const s = $(sel);
+    const w = [...s.options].find(o => o.value === wanted[sel]);
+    if (w && !w.disabled) s.value = wanted[sel];
+    else if (s.selectedOptions[0] && s.selectedOptions[0].disabled) {
+      const first = [...s.options].find(o => !o.disabled); if (first) s.value = first.value;
+    }
+  }
+  loadFontsThenDraw();
+}
+
+document.fonts.ready.then(markFonts);
+setTimeout(markFonts, 2500);
+setTimeout(markFonts, 8000);
+draw();
+</script>
+</body>
+</html>
