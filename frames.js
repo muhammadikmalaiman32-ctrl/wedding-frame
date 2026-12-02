@@ -9,6 +9,8 @@
       thumbBg: 'linear-gradient(180deg, #f3e9dc 0%, #ead3b9 42%, #b89676 66%, #5a473a 82%, #3a2e27 100%)' },
     { id: 'senja', name: 'Senja', desc: 'Tajuk script dua baris dengan tanda petik dan sub tajuk.',
       thumbBg: 'linear-gradient(180deg, #4b5672 0%, #8a7f98 20%, #d99a8e 32%, #e7b48f 38%, #6f6e70 52%, #4a4a4d 75%, #2a2a2c 100%)' },
+    { id: 'setem', name: 'Setem', desc: 'Latar penuh berwarna, video dalam bingkai setem bergerigi.',
+      thumbBg: 'radial-gradient(60% 40% at 50% 45%, #6b5a4a 0%, #3b2c24 60%, #1d1512 100%)' },
   ];
 
   const DEFAULTS = {
@@ -25,6 +27,9 @@
     qColorTop: '#3b2414', qColorBottom: '#ffffff',
     sLine1: 'Melihat', sLine2: 'Senja', sSub: 'mengumpul memori\ndi setiap kilometer',
     sTitleSize: 190, sTitleY: 270, sGap: 215, sQuotes: true, sColor: '#ffffff', sSans: 'Poppins',
+    tLine1: 'A Love That Brought', tLine2: 'Us Home Together', tBg1: '#5c1016', tBg2: '#260407',
+    tBgImg: null, tBgTint: 55, tStampW: 620, tStampY: 900, tBorder: 44, tPerf: 13,
+    tTextSize: 30, tTextColor: '#f3e6e0', tSwoosh: true,
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -110,6 +115,59 @@
 
   }
 
+  // "Setem" frame: opaque background, white stamp with perforated edges,
+  // transparent window inside the stamp where the video shows through.
+  function renderSetem(ctx, o) {
+    const sw = o.tStampW, sh = sw * 1.277, x = (W - sw) / 2, y = o.tStampY - sh / 2;
+    const r = o.tPerf, step = r * 2.55;
+
+    // 1. stamp paper
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, sw, sh);
+    // 2. perforations: half-circles bitten out along every edge
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    const bite = (cx, cy) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); };
+    const nx = Math.max(2, Math.round(sw / step)), ny = Math.max(2, Math.round(sh / step));
+    for (let i = 0; i <= nx; i++) { const cx = x + sw * i / nx; bite(cx, y); bite(cx, y + sh); }
+    for (let j = 1; j < ny; j++) { const cy = y + sh * j / ny; bite(x, cy); bite(x + sw, cy); }
+    ctx.restore();
+    // 3. background everywhere outside the stamp (drawn behind it)
+    ctx.save(); ctx.globalCompositeOperation = 'destination-over';
+    if (o.tBgImg && o.tBgImg.width) {
+      ctx.fillStyle = `rgba(0,0,0,${o.tBgTint / 100})`; ctx.fillRect(0, 0, W, H);
+      const im = o.tBgImg, k = Math.max(W / im.width, H / im.height);
+      ctx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+    } else {
+      const g = ctx.createRadialGradient(W * 0.45, H * 0.4, 50, W / 2, H / 2, H * 0.75);
+      g.addColorStop(0, o.tBg1); g.addColorStop(1, o.tBg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+    // 4. window for the video
+    const b = o.tBorder;
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillRect(x + b, y + b, sw - b * 2, sh - b * 2);
+    ctx.restore();
+
+    // 5. caption under the stamp, right of centre
+    const ts = o.tTextSize, tx = W / 2 + sw * 0.18, ty = y + sh + ts * 1.5;
+    ctx.fillStyle = o.tTextColor; ctx.strokeStyle = o.tTextColor;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `italic 500 ${ts}px ${o._serif}`;
+    const ls = ts * 0.12;
+    const drawLs = (t, yy) => { let cx = tx; for (const ch of t) { ctx.fillText(ch, cx, yy); cx += ctx.measureText(ch).width + ls; } return cx - ls; };
+    drawLs(o.tLine1, ty);
+    const end = o.tLine2 ? drawLs(o.tLine2, ty + ts * 1.25) : tx;
+    if (o.tSwoosh && o.tLine2) {
+      const sy = ty + ts * 1.95, sx = tx + (end - tx) * 0.45;
+      ctx.save(); ctx.lineWidth = Math.max(1.5, ts * 0.06); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(sx, sy + ts * 0.1);
+      ctx.bezierCurveTo(sx + (end - sx) * 0.35, sy - ts * 0.25, sx + (end - sx) * 0.7, sy + ts * 0.15, end + ts * 0.1, sy - ts * 0.12);
+      ctx.stroke(); ctx.restore();
+    }
+    ctx.textAlign = 'center';
+  }
+
   function render(ctx, input) {
     const o = Object.assign({}, DEFAULTS, input);
     o._serif = `"${o.serifFont}", "Times New Roman", serif`;
@@ -124,6 +182,7 @@
     }
     if (o.style === 'quote') { renderQuote(ctx, o); return; }
     if (o.style === 'senja') { renderSenja(ctx, o); return; }
+    if (o.style === 'setem') { renderSetem(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
