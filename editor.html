@@ -178,11 +178,57 @@ di setiap kilometer</textarea>
   <label class="chk"><input type="checkbox" id="tSwoosh" checked> Garis lengkung bawah teks</label>
   </div>
 
+  <div data-for="kolaj">
+  <h2>Gambar kolaj</h2>
+  <div class="hint" style="margin:0 0 6px">Petak kosong kekal lutsinar, jadi video nampak di situ. Gambar yang dimuat naik masuk dalam PNG.</div>
+  <label>Petak 1 (besar, atas kanan)</label><input type="file" id="kPhoto1" accept="image/*">
+  <label>Petak 2 (kecil, kiri)</label><input type="file" id="kPhoto2" accept="image/*">
+  <label>Petak 3 (lebar, tengah kiri)</label><input type="file" id="kPhoto3" accept="image/*">
+  <label>Petak 4 (tinggi, tengah kanan)</label><input type="file" id="kPhoto4" accept="image/*">
+  <label>Petak 5 (tinggi, bawah)</label><input type="file" id="kPhoto5" accept="image/*">
+  <button class="ghost" id="kClear" type="button">Buang semua gambar</button>
+  <label>Gerak kolaj (atas/bawah) <span class="val" id="kShiftYV"></span></label>
+  <input type="range" id="kShiftY" min="-200" max="150" value="0">
+  <label>Tebal bingkai <span class="val" id="kBorderV"></span></label>
+  <input type="range" id="kBorder" min="1" max="10" value="3">
+
+  <h2>Teks atas kiri</h2>
+  <label>Pembuka</label><input type="text" id="kFrom" value="Dari pernikahan'">
+  <div class="row">
+    <div><label>Nama 1 (script)</label><input type="text" id="kName1" value="Aiman"></div>
+    <div><label>Nama 2 (script)</label><input type="text" id="kName2" value="Farah"></div>
+  </div>
+  <label>Penyambung kecil</label><input type="text" id="kJoin" value="dan">
+  <label>Saiz nama <span class="val" id="kNameSizeV"></span></label>
+  <input type="range" id="kNameSize" min="50" max="130" value="80">
+  <div class="row">
+    <div><label>Label kredit</label><input type="text" id="kRole" value="Makeup"></div>
+    <div><label>Nama kredit (tebal)</label><input type="text" id="kCredit" value="Nama Makeup Artist"></div>
+  </div>
+
+  <h2>Teks atas kanan</h2>
+  <label>Nota (Enter = baris baru)</label>
+  <textarea id="kPara" rows="5">Dua hati dipertemukan dengan izin-Nya,
+dan hari ini kami memulakan
+perjalanan baru bersama.
+Terima kasih atas doa
+dan kasih sayang
+semua yang hadir.</textarea>
+
+  <h2>Kredit bawah</h2>
+  <label class="chk"><input type="checkbox" id="kShowBrands" checked> Tunjuk kredit bawah</label>
+  <div class="row">
+    <div><label>Kiri</label><input type="text" id="kBrand1" value="@photographer"></div>
+    <div><label>Kanan</label><input type="text" id="kBrand2" value="STUDIO NAME"></div>
+  </div>
+  <label>Warna teks &amp; bingkai</label><input type="color" id="kColor" value="#ffffff">
+  </div>
+
   <h2>Font</h2>
   <label>Font script</label>
   <select id="scriptFont"></select>
   <div id="fontGrid"></div>
-  <div data-for="classic setem"><label>Font serif</label>
+  <div data-for="classic setem kolaj"><label>Font serif</label>
   <select id="serifFont">
     <option>Cormorant Garamond</option><option>Playfair Display</option><option>Cinzel</option>
     <option>Times New Roman</option><option>Georgia</option>
@@ -218,7 +264,7 @@ di setiap kilometer</textarea>
   style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=7"></script>
+<script src="frames.js?v=8"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -268,7 +314,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -289,7 +335,7 @@ function spaced(txt, x, y, spacing) {
 function draw(forExport = false) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
-  o.tBgImg = tBgImg;
+  o.tBgImg = tBgImg; o.kImgs = kImgs;
   FRAMES.render(ctx, o);
   document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(o.style));
   if (!$('wrap').dataset.userbg) {   // preview backdrop suited to the frame (not exported)
@@ -345,6 +391,12 @@ $('reset').addEventListener('click', () => {
   localStorage.removeItem('weddingFrame'); loadFontsThenDraw();
 });
 
+var kImgs = [];   // Kolaj slot photos (kept in memory, not saved)
+[1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const im = new Image(); im.onload = () => { kImgs[n - 1] = im; draw(); }; im.src = URL.createObjectURL(file);
+}));
+$('kClear').addEventListener('click', () => { kImgs = []; [1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).value = ''); draw(); });
 var tBgImg = null;   // Setem background picture (kept in memory, not saved)
 $('tBgFile').addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return;

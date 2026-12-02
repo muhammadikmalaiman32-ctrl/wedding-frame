@@ -11,6 +11,17 @@
       thumbBg: 'linear-gradient(180deg, #4b5672 0%, #8a7f98 20%, #d99a8e 32%, #e7b48f 38%, #6f6e70 52%, #4a4a4d 75%, #2a2a2c 100%)' },
     { id: 'setem', name: 'Setem', desc: 'Latar penuh berwarna, video dalam bingkai setem bergerigi.',
       thumbBg: 'radial-gradient(60% 40% at 50% 45%, #6b5a4a 0%, #3b2c24 60%, #1d1512 100%)' },
+    { id: 'kolaj', name: 'Kolaj', desc: 'Lima petak gambar berbingkai putih, nama dan kredit di atas.',
+      thumbBg: 'radial-gradient(80% 60% at 60% 40%, #8a8f84 0%, #55604f 45%, #2c3329 100%)' },
+  ];
+
+  // Kolaj photo slots (x, y, w, h) on the 1080x1920 canvas.
+  const KOLAJ_SLOTS = [
+    [406, 264, 396, 613],   // 1 big, top right
+    [201, 579, 197, 298],   // 2 small, left
+    [173, 886, 428, 299],   // 3 wide, middle left
+    [609, 886, 298, 459],   // 4 tall, middle right
+    [304, 1194, 297, 459],  // 5 tall, bottom
   ];
 
   const DEFAULTS = {
@@ -30,6 +41,11 @@
     tLine1: 'A Love That Brought', tLine2: 'Us Home Together', tBg1: '#5c1016', tBg2: '#260407',
     tBgImg: null, tBgTint: 55, tStampW: 620, tStampY: 900, tBorder: 44, tPerf: 13,
     tTextSize: 30, tTextColor: '#f3e6e0', tSwoosh: true,
+    kFrom: "Dari pernikahan'", kName1: 'Aiman', kJoin: 'dan', kName2: 'Farah',
+    kRole: 'Makeup', kCredit: 'Nama Makeup Artist',
+    kPara: 'Dua hati dipertemukan dengan izin-Nya,\ndan hari ini kami memulakan\nperjalanan baru bersama.\nTerima kasih atas doa\ndan kasih sayang\nsemua yang hadir.',
+    kBrand1: '@photographer', kBrand2: 'STUDIO NAME', kShowBrands: true,
+    kNameSize: 80, kShiftY: 0, kColor: '#ffffff', kBorder: 3, kImgs: [],
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -168,6 +184,52 @@
     ctx.textAlign = 'center';
   }
 
+  // "Kolaj" frame: five bordered photo slots (photos optional; empty slots stay
+  // transparent so the video shows), names + credit top-left, note top-right, credits at the bottom.
+  function renderKolaj(ctx, o) {
+    const dy = o.kShiftY, imgs = o.kImgs || [];
+    ctx.strokeStyle = o.kColor; ctx.fillStyle = o.kColor;
+
+    KOLAJ_SLOTS.forEach(([x, y, w, h], i) => {
+      y += dy;
+      const im = imgs[i];
+      if (im && im.width) {
+        const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+        ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+        ctx.restore();
+      }
+      ctx.lineWidth = o.kBorder; ctx.strokeRect(x, y, w, h);
+    });
+
+    // top-left: names and credit
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const L = 92, ns = o.kNameSize;
+    ctx.font = `400 25px ${o._serif}`; ctx.fillText(o.kFrom, L, 122);
+    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName1, L + 4, 122 + ns * 0.95);
+    ctx.font = `${ns * 0.38}px ${o._script}`; ctx.fillText(o.kJoin, L + 6, 122 + ns * 1.48);
+    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName2, L + ns * 0.55, 122 + ns * 1.7);
+    const cy = 122 + ns * 1.7 + 62;
+    ctx.font = `400 25px ${o._serif}`;
+    ctx.fillText('-', L, cy); ctx.fillText('-', L, cy + 32);
+    ctx.fillText(o.kRole, L, cy + 72);
+    ctx.font = `700 27px ${o._serif}`; ctx.fillText(o.kCredit, L, cy + 104);
+
+    // top-right: short note, right aligned
+    ctx.textAlign = 'right'; ctx.font = `400 17px ${o._serif}`;
+    String(o.kPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 983, 140 + i * 21));
+
+    // bottom: credits
+    if (o.kShowBrands) {
+      const by = 1795;
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      ctx.font = `italic 600 22px ${o._serif}`; ctx.fillText(o.kBrand1, 396, by);
+      ctx.font = `400 22px ${o._serif}`; ctx.fillText('x', 572, by);
+      ctx.font = `500 26px ${o._serif}`; spaced(ctx, o.kBrand2, 720, by, 2);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  }
+
   function render(ctx, input) {
     const o = Object.assign({}, DEFAULTS, input);
     o._serif = `"${o.serifFont}", "Times New Roman", serif`;
@@ -183,6 +245,7 @@
     if (o.style === 'quote') { renderQuote(ctx, o); return; }
     if (o.style === 'senja') { renderSenja(ctx, o); return; }
     if (o.style === 'setem') { renderSetem(ctx, o); return; }
+    if (o.style === 'kolaj') { renderKolaj(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
