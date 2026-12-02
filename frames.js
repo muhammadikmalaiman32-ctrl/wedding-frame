@@ -5,9 +5,6 @@
 
   const FRAME_LIST = [
     { id: 'classic', name: 'Klasik', desc: 'Garisan bucu bulat, monogram memecah garisan atas.' },
-    { id: 'double', name: 'Garisan Berkembar', desc: 'Dua garisan selari untuk rupa lebih formal.' },
-    { id: 'arch', name: 'Gerbang', desc: 'Atas melengkung macam pintu gerbang, monogram di dalam.' },
-    { id: 'corners', name: 'Bucu Minimal', desc: 'Hanya bucu sudut, ruang video paling luas.' },
   ];
 
   const DEFAULTS = {
@@ -48,39 +45,6 @@
     classic(ctx, o, b) {
       ctx.beginPath(); ctx.roundRect(b.L, b.T, b.R - b.L, b.B - b.T, o.radius); ctx.stroke();
       if (o._mono) { cutGap(ctx, b.T, o.monoSize * 0.7, 24); monogram(ctx, o, b.T - o.monoSize * 0.04); }
-    },
-    double(ctx, o, b) {
-      const d = 16 + o.lineW * 2;
-      ctx.beginPath(); ctx.roundRect(b.L, b.T, b.R - b.L, b.B - b.T, o.radius); ctx.stroke();
-      ctx.save(); ctx.lineWidth = Math.max(1, o.lineW * 0.6);
-      ctx.beginPath(); ctx.roundRect(b.L + d, b.T + d, b.R - b.L - d * 2, b.B - b.T - d * 2, Math.max(0, o.radius - d / 2)); ctx.stroke();
-      ctx.restore();
-      if (o._mono) { cutGap(ctx, b.T + d / 2, o.monoSize * 0.7, d + 24); monogram(ctx, o, b.T + d / 2 - o.monoSize * 0.04); }
-    },
-    arch(ctx, o, b) {
-      const w = b.R - b.L, ar = w / 2, top = b.T + o.monoSize * 0.2, r = o.radius;
-      ctx.beginPath();
-      ctx.moveTo(b.L, top + ar);
-      ctx.arc(b.L + ar, top + ar, ar, Math.PI, 0);
-      ctx.lineTo(b.R, b.B - r);
-      ctx.arcTo(b.R, b.B, b.R - r, b.B, r);
-      ctx.lineTo(b.L + r, b.B);
-      ctx.arcTo(b.L, b.B, b.L, b.B - r, r);
-      ctx.closePath(); ctx.stroke();
-      if (o._mono) monogram(ctx, o, top + o.monoSize * 0.85);
-    },
-    corners(ctx, o, b) {
-      const len = 150 + o.radius * 2, r = o.radius;
-      const corner = (x, y, sx, sy) => {
-        ctx.beginPath();
-        ctx.moveTo(x, y + sy * len);
-        ctx.lineTo(x, y + sy * r);
-        ctx.quadraticCurveTo(x, y, x + sx * r, y);
-        ctx.lineTo(x + sx * len, y);
-        ctx.stroke();
-      };
-      corner(b.L, b.T, 1, 1); corner(b.R, b.T, -1, 1); corner(b.L, b.B, 1, -1); corner(b.R, b.B, -1, -1);
-      if (o._mono) monogram(ctx, o, b.T);
     },
   };
 
