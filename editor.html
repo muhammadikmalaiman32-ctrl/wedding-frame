@@ -140,18 +140,9 @@ di setiap kilometer</textarea>
   <label>Jarak baris 1 ↔ baris 2 <span class="val" id="sGapV"></span></label>
   <input type="range" id="sGap" min="80" max="400" value="215">
   <label>Warna</label><input type="color" id="sColor" value="#ffffff">
-  <label>Font sub tajuk &amp; tag</label>
+  <label>Font sub tajuk</label>
   <select id="sSans"><option>Poppins</option><option>Jost</option><option>Montserrat</option><option>Raleway</option></select>
 
-  <h2>Tag nama</h2>
-  <label class="chk"><input type="checkbox" id="sShowTags" checked> Tunjuk tag berpanah</label>
-  <div class="row">
-    <div><label>Tag kiri</label><input type="text" id="sTag1" value="username1"></div>
-    <div><label>Tag kanan</label><input type="text" id="sTag2" value="username2"></div>
-  </div>
-  <label>Kedudukan tag (atas/bawah) <span class="val" id="sTagYV"></span></label>
-  <input type="range" id="sTagY" min="500" max="1700" value="1075">
-  <label class="chk"><input type="checkbox" id="sDoodle" checked> Coretan hiasan putus-putus</label>
   <button class="ghost" id="sRecenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
   </div>
 
@@ -195,7 +186,7 @@ di setiap kilometer</textarea>
   style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=4"></script>
+<script src="frames.js?v=5"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -245,7 +236,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','sShowTags','sTag1','sTag2','sTagY','sDoodle','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -322,7 +313,7 @@ $('reset').addEventListener('click', () => {
 });
 
 $('sRecenter').addEventListener('click', () => {
-  ['sTitleY', 'sGap', 'sTagY'].forEach(f => $(f).value = defaults[f]);
+  ['sTitleY', 'sGap'].forEach(f => $(f).value = defaults[f]);
   loadFontsThenDraw();
 });
 $('qRecenter').addEventListener('click', () => {

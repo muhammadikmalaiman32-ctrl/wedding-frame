@@ -7,7 +7,7 @@
     { id: 'classic', name: 'Klasik', desc: 'Garisan bucu bulat, monogram memecah garisan atas.' },
     { id: 'quote', name: 'Quote', desc: 'Tajuk besar di atas, petikan di bawah, tanpa garisan.',
       thumbBg: 'linear-gradient(180deg, #f3e9dc 0%, #ead3b9 42%, #b89676 66%, #5a473a 82%, #3a2e27 100%)' },
-    { id: 'senja', name: 'Senja', desc: 'Tajuk script dua baris dengan tanda petik, tag nama berpanah.',
+    { id: 'senja', name: 'Senja', desc: 'Tajuk script dua baris dengan tanda petik dan sub tajuk.',
       thumbBg: 'linear-gradient(180deg, #4b5672 0%, #8a7f98 20%, #d99a8e 32%, #e7b48f 38%, #6f6e70 52%, #4a4a4d 75%, #2a2a2c 100%)' },
   ];
 
@@ -25,7 +25,6 @@
     qColorTop: '#3b2414', qColorBottom: '#ffffff',
     sLine1: 'Melihat', sLine2: 'Senja', sSub: 'mengumpul memori\ndi setiap kilometer',
     sTitleSize: 190, sTitleY: 270, sGap: 215, sQuotes: true, sColor: '#ffffff', sSans: 'Poppins',
-    sTag1: 'username1', sTag2: 'username2', sTagY: 1075, sShowTags: true, sDoodle: true,
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -88,42 +87,7 @@
     }
   }
 
-  // "Senja" frame: two-line script title with quote marks, small subtitle,
-  // two name tags with dashed arrows, optional hand-drawn dash doodles.
-  function tagPill(ctx, o, txt, cx, cy, sans) {
-    ctx.font = `500 19px ${sans}`;
-    const label = txt + '  ›', tw = ctx.measureText(label).width, h = 38, w = tw + 62;
-    const x = cx - w / 2, y = cy - h / 2;
-    ctx.save();
-    ctx.fillStyle = 'rgba(38,38,40,0.82)';
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.beginPath(); ctx.arc(x + 21, cy, 12, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
-    ctx.fillText(label, x + 41, cy + 1);
-    ctx.restore();
-    return { x, y, w, h };
-  }
-  function dashedArrow(ctx, x1, y1, cx, cy, x2, y2) {   // from (x1,y1) curving to (x2,y2), head at end
-    ctx.save(); ctx.setLineDash([9, 8]); ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
-    ctx.setLineDash([]);
-    const a = Math.atan2(y2 - cy, x2 - cx), s = 16;
-    ctx.beginPath();
-    ctx.moveTo(x2 - s * Math.cos(a - 0.5), y2 - s * Math.sin(a - 0.5));
-    ctx.lineTo(x2, y2);
-    ctx.lineTo(x2 - s * Math.cos(a + 0.5), y2 - s * Math.sin(a + 0.5));
-    ctx.stroke(); ctx.restore();
-  }
-  function doodleArc(ctx, cx, cy, rx, ry, from, to, n) {   // broken brush strokes along an ellipse
-    ctx.save(); ctx.lineWidth = 7; ctx.lineCap = 'round';
-    const step = (to - from) / n;
-    for (let i = 0; i < n; i++) {
-      const a0 = from + i * step, a1 = a0 + step * 0.62;
-      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke();
-    }
-    ctx.restore();
-  }
+  // "Senja" frame: two-line script title with quote marks and a small subtitle.
   function renderSenja(ctx, o) {
     const sans = `"${o.sSans}", "Segoe UI", sans-serif`, T = o.sTitleY, fs = o.sTitleSize;
     ctx.fillStyle = o.sColor; ctx.strokeStyle = o.sColor;
@@ -144,19 +108,6 @@
       lines.forEach((ln, i) => ctx.fillText(ln, W / 2 - fs * 0.45, T + o.sGap + fs * 0.62 + i * lh));
     }
 
-    if (o.sShowTags) {
-      const y = o.sTagY;
-      const p1 = tagPill(ctx, o, o.sTag1, 280, y, sans);
-      const p2 = tagPill(ctx, o, o.sTag2, 862, y - 30, sans);
-      ctx.strokeStyle = o.sColor;
-      dashedArrow(ctx, W / 2 - 70, y + 90, W / 2 - 150, y + 20, p1.x + p1.w + 8, y + 10);
-      dashedArrow(ctx, W / 2 + 90, y + 80, W / 2 + 170, y - 20, p2.x - 8, y - 30);
-    }
-    if (o.sDoodle) {
-      doodleArc(ctx, 60, 1180, 205, 118, -Math.PI * 0.62, Math.PI * 0.62, 6);   // around side mirror
-      doodleArc(ctx, 655, 1345, 95, 95, -Math.PI * 0.4, Math.PI * 0.4, 3);      // around speedometer
-      doodleArc(ctx, 875, 1420, 150, 135, -Math.PI * 0.45, Math.PI * 0.5, 5);   // around right handle
-    }
   }
 
   function render(ctx, input) {
