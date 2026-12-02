@@ -20,7 +20,7 @@
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
   const MOMEN_SLOTS = [
     [183, 418, 286, 452], [502, 386, 235, 374], [760, 494, 156, 247],
-    [518, 782, 408, 282], [136, 885, 451, 314], [616, 1098, 264, 421],
+    [518, 782, 408, 282], [116, 885, 386, 314], [616, 1098, 264, 421],
     [84, 1246, 213, 337], [324, 1258, 266, 423], [646, 1545, 348, 244],
   ];
 
@@ -84,7 +84,7 @@
     qFooter: 'Instagram.com/yourhandle', qSans: 'Jost',
     qTitleSize: 96, qTitleY: 467, qGapSub: 80, qBodyY: 1650, qBodySize: 21,
     qColorTop: '#3b2414', qColorBottom: '#ffffff',
-    sLine1: 'Watching', sLine2: 'Senja', sSub: 'collecting memories\nwith every kilometre',
+    sLine1: 'Watching', sLine2: 'Sunset', sSub: 'collecting memories\nwith every kilometre',
     sTitleSize: 190, sTitleY: 270, sGap: 215, sQuotes: true, sColor: '#ffffff', sSans: 'Poppins',
     tLine1: 'A Love That Brought', tLine2: 'Us Home Together', tBg1: '#5c1016', tBg2: '#260407',
     tBgImg: null, tBgTint: 55, tStampW: 620, tStampY: 900, tBorder: 44, tPerf: 13,
@@ -140,7 +140,7 @@
 
     ctx.fillStyle = o.qColorTop;
     if (o.qLabel) { ctx.font = `600 23px ${sans}`; ctx.fillText(o.qLabel, W / 2, 95); }
-    if (o.qBy) { ctx.font = `36px ${o._script}`; ctx.fillText(o.qBy, W / 2, 132); }
+    if (o.qBy) { ctx.font = `36px ${o._script}`; ctx.fillText(o.qBy, W / 2, 142); }
     if (o.qTitle) {
       ctx.font = `500 ${o.qTitleSize}px ${sans}`;
       const tw = ctx.measureText(o.qTitle).width, maxW = W - 120;
@@ -253,10 +253,10 @@
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     const L = 92, ns = o.kNameSize;
     ctx.font = `400 25px ${o._serif}`; ctx.fillText(o.kFrom, L, 122);
-    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName1, L + 4, 122 + ns * 0.95);
-    ctx.font = `${ns * 0.38}px ${o._script}`; ctx.fillText(o.kJoin, L + 6, 122 + ns * 1.48);
-    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName2, L + ns * 0.55, 122 + ns * 1.7);
-    const cy = 122 + ns * 1.7 + 62;
+    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName1, L + 4, 122 + ns * 1.15);
+    ctx.font = `${ns * 0.38}px ${o._script}`; ctx.fillText(o.kJoin, L + 6, 122 + ns * 1.7);
+    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName2, L + ns * 0.55, 122 + ns * 1.95);
+    const cy = 122 + ns * 1.95 + 58;
     ctx.font = `400 25px ${o._serif}`;
     ctx.fillText('-', L, cy); ctx.fillText('-', L, cy + 32);
     ctx.fillText(o.kRole, L, cy + 72);
@@ -307,12 +307,12 @@
     const ns = o.mNameSize;
     ctx.font = `500 24px ${sans}`; ctx.fillText(o.mLabel, 232, 145);
     ctx.font = `${ns}px ${o._script}`;
-    ctx.fillText(o.mName1, 100, 145 + ns * 0.78);
-    ctx.fillText(o.mName2, 100 + ns * 2.2, 145 + ns * 1.6);
+    ctx.fillText(o.mName1, 100, 145 + ns * 1.0);
+    ctx.fillText(o.mName2, 100 + ns * 3.1, 145 + ns * 1.95);
 
     ctx.font = `400 19px ${sans}`;
     String(o.mNote || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 759, 400 + dy + i * 28));
-    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 79, 1636 + dy + i * 28));
+    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 79, 1722 + dy + i * 28));
 
     if (o.mShowBrand && o.mBrand) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
