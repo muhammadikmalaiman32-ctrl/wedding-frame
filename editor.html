@@ -6,7 +6,7 @@
 <title>Editor · Wedding Frame</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@400;500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=Quicksand:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -224,6 +224,60 @@ semua yang hadir.</textarea>
   <label>Warna teks &amp; bingkai</label><input type="color" id="kColor" value="#ffffff">
   </div>
 
+  <div data-for="momen">
+  <h2>Gambar</h2>
+  <div class="hint" style="margin:0 0 6px">Petak kosong jadi lubang lutsinar, jadi video nampak di situ. Gambar yang dimuat naik masuk dalam PNG.</div>
+  <label>Petak 1 (besar kiri)</label><input type="file" id="mPhoto1" accept="image/*">
+  <label>Petak 2 (tengah atas)</label><input type="file" id="mPhoto2" accept="image/*">
+  <label>Petak 3 (kecil kanan)</label><input type="file" id="mPhoto3" accept="image/*">
+  <label>Petak 4 (lebar kanan)</label><input type="file" id="mPhoto4" accept="image/*">
+  <label>Petak 5 (lebar kiri)</label><input type="file" id="mPhoto5" accept="image/*">
+  <label>Petak 6 (tinggi kanan)</label><input type="file" id="mPhoto6" accept="image/*">
+  <label>Petak 7 (bawah kiri)</label><input type="file" id="mPhoto7" accept="image/*">
+  <label>Petak 8 (bawah tengah)</label><input type="file" id="mPhoto8" accept="image/*">
+  <label>Petak 9 (bawah kanan)</label><input type="file" id="mPhoto9" accept="image/*">
+  <button class="ghost" id="mClear" type="button">Buang semua gambar</button>
+  <label>Gerak petak (atas/bawah) <span class="val" id="mShiftYV"></span></label>
+  <input type="range" id="mShiftY" min="-150" max="150" value="0">
+  <label>Tebal bingkai <span class="val" id="mBorderV"></span></label>
+  <input type="range" id="mBorder" min="1" max="10" value="3">
+
+  <h2>Latar</h2>
+  <label class="chk"><input type="checkbox" id="mBgOn" checked> Latar penuh (off = lutsinar, video nampak di belakang)</label>
+  <div class="row">
+    <div><label>Warna tengah</label><input type="color" id="mBg1" value="#24463a"></div>
+    <div><label>Warna tepi</label><input type="color" id="mBg2" value="#0e221b"></div>
+  </div>
+  <label>Gambar latar (masuk dalam PNG, ganti warna)</label>
+  <input type="file" id="mBgFile" accept="image/*">
+  <label>Gelapkan gambar latar <span class="val" id="mBgTintV"></span></label>
+  <input type="range" id="mBgTint" min="0" max="90" value="60">
+  <button class="ghost" id="mBgClear" type="button">Buang gambar latar</button>
+
+  <h2>Teks</h2>
+  <label>Label atas</label><input type="text" id="mLabel" value="Wedding Moment">
+  <div class="row">
+    <div><label>Nama baris 1</label><input type="text" id="mName1" value="Aiman &amp;"></div>
+    <div><label>Nama baris 2</label><input type="text" id="mName2" value="Farah"></div>
+  </div>
+  <label>Saiz nama <span class="val" id="mNameSizeV"></span></label>
+  <input type="range" id="mNameSize" min="60" max="170" value="110">
+  <label>Nota kanan (Enter = baris baru)</label>
+  <textarea id="mNote" rows="3">Perkara terindah
+untuk digenggam ialah
+satu sama lain</textarea>
+  <label>Nota bawah kiri (Enter = baris baru)</label>
+  <textarea id="mPara" rows="4">Cinta terbaik ialah cinta yang
+menenangkan jiwa, mendorong kita
+menjadi lebih baik, dan membawa
+ketenangan ke dalam hati kita</textarea>
+  <label class="chk"><input type="checkbox" id="mShowBrand" checked> Tunjuk nama studio di bawah</label>
+  <label>Nama studio</label><input type="text" id="mBrand" value="Studio Name">
+  <label>Font teks</label>
+  <select id="mSans"><option>Montserrat</option><option>Poppins</option><option>Jost</option><option>Quicksand</option></select>
+  <label>Warna teks &amp; bingkai</label><input type="color" id="mColor" value="#ffffff">
+  </div>
+
   <h2>Font</h2>
   <label>Font script</label>
   <select id="scriptFont"></select>
@@ -264,7 +318,7 @@ semua yang hadir.</textarea>
   style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=8"></script>
+<script src="frames.js?v=10"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -314,7 +368,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -335,7 +389,7 @@ function spaced(txt, x, y, spacing) {
 function draw(forExport = false) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
-  o.tBgImg = tBgImg; o.kImgs = kImgs;
+  o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg;
   FRAMES.render(ctx, o);
   document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(o.style));
   if (!$('wrap').dataset.userbg) {   // preview backdrop suited to the frame (not exported)
@@ -348,7 +402,7 @@ function draw(forExport = false) {
 }
 
 async function loadFontsThenDraw() {
-  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans')];
+  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans'), get('mSans')];
   try { await Promise.all(fams.map(f => document.fonts.load(`60px "${f}"`, 'AaJj'))); } catch (e) {}
   draw();
 }
@@ -391,6 +445,14 @@ $('reset').addEventListener('click', () => {
   localStorage.removeItem('weddingFrame'); loadFontsThenDraw();
 });
 
+var mImgs = [], mBgImg = null;   // Momen photos + background (kept in memory, not saved)
+const loadImg = (file, done) => { const im = new Image(); im.onload = () => { done(im); draw(); }; im.src = URL.createObjectURL(file); };
+[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(n => $('mPhoto' + n).addEventListener('change', e => {
+  const f = e.target.files[0]; if (f) loadImg(f, im => mImgs[n - 1] = im);
+}));
+$('mClear').addEventListener('click', () => { mImgs = []; for (let n = 1; n <= 9; n++) $('mPhoto' + n).value = ''; draw(); });
+$('mBgFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadImg(f, im => mBgImg = im); });
+$('mBgClear').addEventListener('click', () => { mBgImg = null; $('mBgFile').value = ''; draw(); });
 var kImgs = [];   // Kolaj slot photos (kept in memory, not saved)
 [1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return;

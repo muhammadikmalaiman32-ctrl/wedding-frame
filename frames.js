@@ -13,7 +13,23 @@
       thumbBg: 'radial-gradient(60% 40% at 50% 45%, #6b5a4a 0%, #3b2c24 60%, #1d1512 100%)' },
     { id: 'kolaj', name: 'Kolaj', desc: 'Lima petak gambar berbingkai putih, nama dan kredit di atas.',
       thumbBg: 'radial-gradient(80% 60% at 60% 40%, #8a8f84 0%, #55604f 45%, #2c3329 100%)' },
+    { id: 'momen', name: 'Momen', desc: 'Latar hijau gelap, sembilan petak gambar, nama script besar.',
+      thumbBg: 'radial-gradient(70% 50% at 50% 50%, #7d8a80 0%, #4b5a50 60%, #2a332d 100%)' },
   ];
+
+  // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
+  const MOMEN_SLOTS = [
+    [183, 418, 286, 452], [502, 386, 235, 374], [760, 494, 156, 247],
+    [518, 782, 408, 282], [136, 885, 451, 314], [616, 1098, 264, 421],
+    [84, 1246, 213, 337], [324, 1258, 266, 423], [646, 1545, 348, 244],
+  ];
+
+  function coverImage(ctx, im, x, y, w, h) {
+    const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+    ctx.restore();
+  }
 
   // Kolaj photo slots (x, y, w, h) on the 1080x1920 canvas.
   const KOLAJ_SLOTS = [
@@ -46,6 +62,11 @@
     kPara: 'Dua hati dipertemukan dengan izin-Nya,\ndan hari ini kami memulakan\nperjalanan baru bersama.\nTerima kasih atas doa\ndan kasih sayang\nsemua yang hadir.',
     kBrand1: '@photographer', kBrand2: 'STUDIO NAME', kShowBrands: true,
     kNameSize: 80, kShiftY: 0, kColor: '#ffffff', kBorder: 3, kImgs: [],
+    mLabel: 'Wedding Moment', mName1: 'Aiman &', mName2: 'Farah', mNameSize: 110,
+    mNote: 'Perkara terindah\nuntuk digenggam ialah\nsatu sama lain',
+    mPara: 'Cinta terbaik ialah cinta yang\nmenenangkan jiwa, mendorong kita\nmenjadi lebih baik, dan membawa\nketenangan ke dalam hati kita',
+    mBrand: 'Studio Name', mShowBrand: true, mSans: 'Montserrat', mColor: '#ffffff', mBorder: 3,
+    mBgOn: true, mBg1: '#24463a', mBg2: '#0e221b', mBgImg: null, mBgTint: 60, mShiftY: 0, mImgs: [],
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -230,6 +251,50 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
 
+  // "Momen" frame: optional opaque background (colour or picture), nine bordered
+  // photo slots (empty slots are cut out so the video shows), script names, notes, brand.
+  function renderMomen(ctx, o) {
+    const dy = o.mShiftY, imgs = o.mImgs || [], sans = `"${o.mSans}", "Segoe UI", sans-serif`;
+    if (o.mBgOn) {
+      if (o.mBgImg && o.mBgImg.width) {
+        coverImage(ctx, o.mBgImg, 0, 0, W, H);
+        ctx.fillStyle = `rgba(0,0,0,${o.mBgTint / 100})`; ctx.fillRect(0, 0, W, H);
+      } else {
+        const g = ctx.createRadialGradient(W * 0.55, H * 0.35, 80, W / 2, H / 2, H * 0.8);
+        g.addColorStop(0, o.mBg1); g.addColorStop(1, o.mBg2);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+    }
+    const has = i => imgs[i] && imgs[i].width;
+    if (o.mBgOn) {   // empty slots become see-through holes
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+      MOMEN_SLOTS.forEach(([x, y, w, h], i) => { if (!has(i)) ctx.fillRect(x, y + dy, w, h); });
+      ctx.restore();
+    }
+    ctx.strokeStyle = o.mColor; ctx.lineWidth = o.mBorder;
+    MOMEN_SLOTS.forEach(([x, y, w, h], i) => {   // in order, so a later photo overlaps an earlier one
+      if (has(i)) coverImage(ctx, imgs[i], x, y + dy, w, h);
+      ctx.strokeRect(x, y + dy, w, h);
+    });
+
+    ctx.fillStyle = o.mColor; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const ns = o.mNameSize;
+    ctx.font = `500 24px ${sans}`; ctx.fillText(o.mLabel, 232, 145);
+    ctx.font = `${ns}px ${o._script}`;
+    ctx.fillText(o.mName1, 100, 145 + ns * 0.78);
+    ctx.fillText(o.mName2, 100 + ns * 2.2, 145 + ns * 1.6);
+
+    ctx.font = `400 19px ${sans}`;
+    String(o.mNote || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 759, 400 + dy + i * 28));
+    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 79, 1636 + dy + i * 28));
+
+    if (o.mShowBrand && o.mBrand) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `500 24px ${sans}`; ctx.fillText(o.mBrand, W / 2, 1870);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  }
+
   function render(ctx, input) {
     const o = Object.assign({}, DEFAULTS, input);
     o._serif = `"${o.serifFont}", "Times New Roman", serif`;
@@ -246,6 +311,7 @@
     if (o.style === 'senja') { renderSenja(ctx, o); return; }
     if (o.style === 'setem') { renderSetem(ctx, o); return; }
     if (o.style === 'kolaj') { renderKolaj(ctx, o); return; }
+    if (o.style === 'momen') { renderMomen(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
