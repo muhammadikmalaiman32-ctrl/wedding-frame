@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wedding Frame</title>
-<meta name="description" content="Pilih frame putih, tukar nama dan tarikh, download PNG transparent 1080x1920 untuk video portrait.">
+<meta name="description" content="Pick a frame, change the text, add your photo or video and a song, then export a 10 s video or a transparent PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -49,23 +49,23 @@
 <body>
 <main>
   <header>
-    <span class="eyebrow">Overlay video portrait · 1080 × 1920</span>
+    <span class="eyebrow">Portrait video frames · 1080 × 1920</span>
     <h1>Wedding Frame</h1>
-    <p class="lead">Pilih frame putih untuk video Reels, TikTok atau Story. Tukar nama, tarikh dan font, kemudian download PNG transparent dan letak sebagai overlay atas video.</p>
+    <p class="lead">Frames for Reels, TikTok and Stories. Change the names, date and fonts, add your photo or video and a song, then export a 10-second 1080p video or a transparent PNG.</p>
   </header>
 
   <ol class="steps">
-    <li>Pilih frame</li>
-    <li>Edit teks &amp; font</li>
-    <li>Download PNG</li>
+    <li>Pick a frame</li>
+    <li>Edit text, photo &amp; song</li>
+    <li>Export video or PNG</li>
   </ol>
 
-  <section class="grid" id="grid" aria-label="Senarai frame"></section>
+  <section class="grid" id="grid" aria-label="Frames"></section>
 
-  <footer>PNG transparent 1080×1920 · Guna dalam CapCut, VN, InShot, Premiere atau Canva.</footer>
+  <footer>Video: MP4 1080×1920, 30fps, 10 s · PNG: transparent 1080×1920 for CapCut, VN, InShot, Premiere or Canva.</footer>
 </main>
 
-<script src="frames.js?v=11"></script>
+<script src="frames.js?v=13"></script>
 <script>
   const grid = document.getElementById('grid');
   const canvases = [];
@@ -73,7 +73,7 @@
     const a = document.createElement('a');
     a.className = 'card'; a.href = 'editor.html?f=' + f.id;
     a.innerHTML = `<div class="thumb"><canvas width="${FRAMES.W}" height="${FRAMES.H}" aria-hidden="true"></canvas></div>
-      <div class="meta"><h2></h2><p></p><span class="go">Guna frame ini &rarr;</span></div>`;
+      <div class="meta"><h2></h2><p></p><span class="go">Use this frame &rarr;</span></div>`;
     a.querySelector('h2').textContent = f.name;
     a.querySelector('p').textContent = f.desc;
     grid.appendChild(a);

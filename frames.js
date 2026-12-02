@@ -4,16 +4,16 @@
   const W = 1080, H = 1920;
 
   const FRAME_LIST = [
-    { id: 'classic', name: 'Klasik', desc: 'Garisan bucu bulat, monogram memecah garisan atas.' },
-    { id: 'quote', name: 'Quote', desc: 'Tajuk besar di atas, petikan di bawah, tanpa garisan.',
+    { id: 'classic', name: 'Classic', desc: 'Rounded line border, monogram breaking the top line.' },
+    { id: 'quote', name: 'Quote', desc: 'Big title on top, quote at the bottom, no border.',
       thumbBg: 'linear-gradient(180deg, #f3e9dc 0%, #ead3b9 42%, #b89676 66%, #5a473a 82%, #3a2e27 100%)' },
-    { id: 'senja', name: 'Senja', desc: 'Tajuk script dua baris dengan tanda petik dan sub tajuk.',
+    { id: 'senja', name: 'Sunset', desc: 'Two-line script title with quote marks and a subtitle.',
       thumbBg: 'linear-gradient(180deg, #4b5672 0%, #8a7f98 20%, #d99a8e 32%, #e7b48f 38%, #6f6e70 52%, #4a4a4d 75%, #2a2a2c 100%)' },
-    { id: 'setem', name: 'Setem', desc: 'Latar penuh berwarna, video dalam bingkai setem bergerigi.',
+    { id: 'setem', name: 'Stamp', desc: 'Full coloured background, video inside a perforated stamp.',
       thumbBg: 'radial-gradient(60% 40% at 50% 45%, #6b5a4a 0%, #3b2c24 60%, #1d1512 100%)' },
-    { id: 'kolaj', name: 'Kolaj', desc: 'Lima petak gambar berbingkai putih, nama dan kredit di atas.',
+    { id: 'kolaj', name: 'Collage', desc: 'Five white-bordered photo slots, names and credit on top.',
       thumbBg: 'radial-gradient(80% 60% at 60% 40%, #8a8f84 0%, #55604f 45%, #2c3329 100%)' },
-    { id: 'momen', name: 'Momen', desc: 'Latar hijau gelap, sembilan petak gambar, nama script besar.',
+    { id: 'momen', name: 'Moment', desc: 'Dark green background, nine photo slots, big script names.',
       thumbBg: 'radial-gradient(70% 50% at 50% 50%, #7d8a80 0%, #4b5a50 60%, #2a332d 100%)' },
   ];
 
@@ -28,6 +28,31 @@
   const mediaW = m => m ? (m.videoWidth || m.naturalWidth || m.width || 0) : 0;
   const mediaH = m => m ? (m.videoHeight || m.naturalHeight || m.height || 0) : 0;
   const ready = m => mediaW(m) > 0 && mediaH(m) > 0;
+
+  // Blurred cover-fit draw. Uses canvas filter where supported; otherwise a
+  // downscale/upscale blur (works on older Safari). `scale` = canvas pixels per unit.
+  const FILTER_OK = (() => { try { const t = document.createElement('canvas').getContext('2d'); t.filter = 'blur(2px)'; return t.filter === 'blur(2px)'; } catch (e) { return false; } })();
+  let tmp = null;
+  function blurCover(ctx, im, x, y, w, h, amount, scale = 1) {
+    if (!ready(im)) return;
+    if (!(amount > 0)) { coverImage(ctx, im, x, y, w, h); return; }
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    if (FILTER_OK) {
+      const pad = amount * 2;   // draw past the edges so the blur doesn't fade them
+      ctx.filter = `blur(${amount * scale}px)`;
+      coverImage(ctx, im, x - pad, y - pad, w + pad * 2, h + pad * 2);
+      ctx.filter = 'none';
+    } else {
+      const f = Math.max(2, amount / 2);
+      const sw = Math.max(4, Math.round(w / f)), sh = Math.max(4, Math.round(h / f));
+      tmp = tmp || document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      coverImage(tmp.getContext('2d'), im, 0, 0, sw, sh);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tmp, x, y, w, h);
+    }
+    ctx.restore();
+  }
 
   function coverImage(ctx, im, x, y, w, h) {
     const mw = mediaW(im), mh = mediaH(im);
@@ -47,30 +72,31 @@
   ];
 
   const DEFAULTS = {
+    bgBlur: 30, _scale: 1,
     style: 'classic', mono1: 'A', mono2: 'J', monoSize: 180, showMono: true,
     title: 'WEDDING', names: 'Anna e Junior', date: '15.05.2026',
     nameSize: 100, textY: 1610, gapTitle: 100, gapDate: 95,
     handle: '@YOURHANDLE', showHandle: true,
     scriptFont: 'Great Vibes', serifFont: 'Cormorant Garamond',
     color: '#ffffff', lineW: 3, margin: 69, radius: 24, shade: false,
-    qLabel: 'Quote by', qBy: 'Aiman & Farah', qTitle: 'SEHIDUP SEMATI', qSub: 'Dalam satu doa',
-    qBody: 'Kita tidak dipertemukan secara kebetulan,\ntapi dengan izin-Nya pada waktu yang paling tepat.\n" Semoga kekal bersama hingga ke syurga "',
+    qLabel: 'Quote by', qBy: 'Aiman & Farah', qTitle: 'TOGETHER FOREVER', qSub: 'In one prayer',
+    qBody: 'We did not meet by chance,\nbut by His will, at exactly the right time.\n" May we stay together until paradise "',
     qFooter: 'Instagram.com/yourhandle', qSans: 'Jost',
     qTitleSize: 96, qTitleY: 467, qGapSub: 80, qBodyY: 1650, qBodySize: 21,
     qColorTop: '#3b2414', qColorBottom: '#ffffff',
-    sLine1: 'Melihat', sLine2: 'Senja', sSub: 'mengumpul memori\ndi setiap kilometer',
+    sLine1: 'Watching', sLine2: 'Senja', sSub: 'collecting memories\nwith every kilometre',
     sTitleSize: 190, sTitleY: 270, sGap: 215, sQuotes: true, sColor: '#ffffff', sSans: 'Poppins',
     tLine1: 'A Love That Brought', tLine2: 'Us Home Together', tBg1: '#5c1016', tBg2: '#260407',
     tBgImg: null, tBgTint: 55, tStampW: 620, tStampY: 900, tBorder: 44, tPerf: 13,
     tTextSize: 30, tTextColor: '#f3e6e0', tSwoosh: true,
-    kFrom: "Dari pernikahan'", kName1: 'Aiman', kJoin: 'dan', kName2: 'Farah',
-    kRole: 'Makeup', kCredit: 'Nama Makeup Artist',
-    kPara: 'Dua hati dipertemukan dengan izin-Nya,\ndan hari ini kami memulakan\nperjalanan baru bersama.\nTerima kasih atas doa\ndan kasih sayang\nsemua yang hadir.',
+    kFrom: "The wedding of'", kName1: 'Aiman', kJoin: 'and', kName2: 'Farah',
+    kRole: 'Makeup', kCredit: 'Makeup Artist Name',
+    kPara: 'Two hearts brought together by His will,\nand today we begin\na new journey together.\nThank you for the prayers\nand the love of\neveryone who came.',
     kBrand1: '@photographer', kBrand2: 'STUDIO NAME', kShowBrands: true,
     kNameSize: 80, kShiftY: 0, kColor: '#ffffff', kBorder: 3, kImgs: [],
     mLabel: 'Wedding Moment', mName1: 'Aiman &', mName2: 'Farah', mNameSize: 110,
-    mNote: 'Perkara terindah\nuntuk digenggam ialah\nsatu sama lain',
-    mPara: 'Cinta terbaik ialah cinta yang\nmenenangkan jiwa, mendorong kita\nmenjadi lebih baik, dan membawa\nketenangan ke dalam hati kita',
+    mNote: 'The best thing\nto hold onto in life\nis each other',
+    mPara: 'The best love is the kind that\ncalms the soul, pushes us\nto become better, and brings\npeace into our hearts',
     mBrand: 'Studio Name', mShowBrand: true, mSans: 'Montserrat', mColor: '#ffffff', mBorder: 3,
     mBgOn: true, mBg1: '#24463a', mBg2: '#0e221b', mBgImg: null, mBgTint: 60, mShiftY: 0, mImgs: [],
   };
@@ -178,7 +204,7 @@
     ctx.save(); ctx.globalCompositeOperation = 'destination-over';
     if (ready(o.tBgImg)) {
       ctx.fillStyle = `rgba(0,0,0,${o.tBgTint / 100})`; ctx.fillRect(0, 0, W, H);
-      coverImage(ctx, o.tBgImg, 0, 0, W, H);
+      blurCover(ctx, o.tBgImg, 0, 0, W, H, o.bgBlur, o._scale);
     } else {
       const g = ctx.createRadialGradient(W * 0.45, H * 0.4, 50, W / 2, H / 2, H * 0.75);
       g.addColorStop(0, o.tBg1); g.addColorStop(1, o.tBg2);
@@ -257,7 +283,7 @@
     const dy = o.mShiftY, imgs = o.mImgs || [], sans = `"${o.mSans}", "Segoe UI", sans-serif`;
     if (o.mBgOn) {
       if (ready(o.mBgImg)) {
-        coverImage(ctx, o.mBgImg, 0, 0, W, H);
+        blurCover(ctx, o.mBgImg, 0, 0, W, H, o.bgBlur, o._scale);
         ctx.fillStyle = `rgba(0,0,0,${o.mBgTint / 100})`; ctx.fillRect(0, 0, W, H);
       } else {
         const g = ctx.createRadialGradient(W * 0.55, H * 0.35, 80, W / 2, H / 2, H * 0.8);
@@ -339,5 +365,5 @@
     spaced(ctx, o.date, W / 2, ty + o.gapDate, 4);
   }
 
-  window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render };
+  window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render, blurCover };
 })();

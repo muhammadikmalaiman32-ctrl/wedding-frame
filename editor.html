@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,221 +67,221 @@
 </head>
 <body>
 <div id="panel">
-  <a class="back" href="./">&larr; Semua frame</a>
+  <a class="back" href="./">&larr; All frames</a>
   <h1>Wedding Frame</h1>
-  <label>Gaya frame</label>
+  <label>Frame style</label>
   <select id="style"></select>
 
   <div data-for="classic">
   <h2>Monogram</h2>
   <div class="row">
-    <div><label>Huruf besar</label><input type="text" id="mono1" value="A" maxlength="2"></div>
-    <div><label>Huruf script</label><input type="text" id="mono2" value="J" maxlength="2"></div>
+    <div><label>Big letter</label><input type="text" id="mono1" value="A" maxlength="2"></div>
+    <div><label>Script letter</label><input type="text" id="mono2" value="J" maxlength="2"></div>
   </div>
-  <label>Saiz monogram <span class="val" id="monoSizeV"></span></label>
+  <label>Monogram size <span class="val" id="monoSizeV"></span></label>
   <input type="range" id="monoSize" min="100" max="260" value="180">
-  <label class="chk"><input type="checkbox" id="showMono" checked> Tunjuk monogram</label>
+  <label class="chk"><input type="checkbox" id="showMono" checked> Show monogram</label>
 
-  <h2>Teks bawah</h2>
-  <label>Tajuk</label><input type="text" id="title" value="WEDDING">
-  <label>Nama</label><input type="text" id="names" value="Anna e Junior">
-  <label>Tarikh</label><input type="text" id="date" value="15.05.2026">
-  <label>Saiz nama <span class="val" id="nameSizeV"></span></label>
+  <h2>Bottom text</h2>
+  <label>Title</label><input type="text" id="title" value="WEDDING">
+  <label>Names</label><input type="text" id="names" value="Anna e Junior">
+  <label>Date</label><input type="text" id="date" value="15.05.2026">
+  <label>Name size <span class="val" id="nameSizeV"></span></label>
   <input type="range" id="nameSize" min="50" max="160" value="100">
-  <label>Kedudukan teks (atas/bawah) <span class="val" id="textYV"></span></label>
+  <label>Text position (up/down) <span class="val" id="textYV"></span></label>
   <input type="range" id="textY" min="1100" max="1760" value="1610">
-  <label>Jarak tajuk ↔ nama <span class="val" id="gapTitleV"></span></label>
+  <label>Space title ↔ names <span class="val" id="gapTitleV"></span></label>
   <input type="range" id="gapTitle" min="20" max="250" value="100">
-  <label>Jarak nama ↔ tarikh <span class="val" id="gapDateV"></span></label>
+  <label>Space names ↔ date <span class="val" id="gapDateV"></span></label>
   <input type="range" id="gapDate" min="20" max="250" value="95">
-  <button class="ghost" id="recenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
+  <button class="ghost" id="recenter" type="button">↺ Recenter (original position &amp; spacing)</button>
 
-  <h2>Teks tepi</h2>
-  <label>Handle / teks menegak</label><input type="text" id="handle" value="@YOURHANDLE">
-  <label class="chk"><input type="checkbox" id="showHandle" checked> Tunjuk teks menegak</label>
+  <h2>Side text</h2>
+  <label>Handle / vertical text</label><input type="text" id="handle" value="@YOURHANDLE">
+  <label class="chk"><input type="checkbox" id="showHandle" checked> Show vertical text</label>
   </div>
 
   <div data-for="quote">
-  <h2>Teks atas</h2>
-  <label>Label kecil</label><input type="text" id="qLabel" value="Quote by">
-  <label>Nama (script)</label><input type="text" id="qBy" value="Aiman &amp; Farah">
-  <label>Tajuk besar</label><input type="text" id="qTitle" value="SEHIDUP SEMATI">
-  <label>Sub tajuk (script)</label><input type="text" id="qSub" value="Dalam satu doa">
-  <label>Saiz tajuk <span class="val" id="qTitleSizeV"></span></label>
+  <h2>Top text</h2>
+  <label>Small label</label><input type="text" id="qLabel" value="Quote by">
+  <label>Names (script)</label><input type="text" id="qBy" value="Aiman &amp; Farah">
+  <label>Big title</label><input type="text" id="qTitle" value="TOGETHER FOREVER">
+  <label>Subtitle (script)</label><input type="text" id="qSub" value="In one prayer">
+  <label>Title size <span class="val" id="qTitleSizeV"></span></label>
   <input type="range" id="qTitleSize" min="50" max="160" value="96">
-  <label>Kedudukan tajuk (atas/bawah) <span class="val" id="qTitleYV"></span></label>
+  <label>Title position (up/down) <span class="val" id="qTitleYV"></span></label>
   <input type="range" id="qTitleY" min="250" max="1200" value="467">
-  <label>Jarak tajuk ↔ sub tajuk <span class="val" id="qGapSubV"></span></label>
+  <label>Space title ↔ subtitle <span class="val" id="qGapSubV"></span></label>
   <input type="range" id="qGapSub" min="30" max="200" value="80">
-  <label>Warna teks atas</label><input type="color" id="qColorTop" value="#3b2414">
+  <label>Top text colour</label><input type="color" id="qColorTop" value="#3b2414">
 
-  <h2>Teks bawah</h2>
-  <label>Petikan (Enter = baris baru)</label>
-  <textarea id="qBody" rows="4">Kita tidak dipertemukan secara kebetulan,
-tapi dengan izin-Nya pada waktu yang paling tepat.
-" Semoga kekal bersama hingga ke syurga "</textarea>
+  <h2>Bottom text</h2>
+  <label>Quote (Enter = new line)</label>
+  <textarea id="qBody" rows="4">We did not meet by chance,
+but by His will, at exactly the right time.
+" May we stay together until paradise "</textarea>
   <label>Footer</label><input type="text" id="qFooter" value="Instagram.com/yourhandle">
-  <label>Saiz petikan <span class="val" id="qBodySizeV"></span></label>
+  <label>Quote size <span class="val" id="qBodySizeV"></span></label>
   <input type="range" id="qBodySize" min="14" max="40" value="21">
-  <label>Kedudukan petikan (atas/bawah) <span class="val" id="qBodyYV"></span></label>
+  <label>Quote position (up/down) <span class="val" id="qBodyYV"></span></label>
   <input type="range" id="qBodyY" min="1100" max="1800" value="1650">
-  <label>Warna teks bawah</label><input type="color" id="qColorBottom" value="#ffffff">
-  <label>Font tajuk &amp; petikan</label>
+  <label>Bottom text colour</label><input type="color" id="qColorBottom" value="#ffffff">
+  <label>Title &amp; quote font</label>
   <select id="qSans"><option>Jost</option><option>Montserrat</option><option>Poppins</option><option>Josefin Sans</option><option>Raleway</option></select>
-  <button class="ghost" id="qRecenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
+  <button class="ghost" id="qRecenter" type="button">↺ Recenter (original position &amp; spacing)</button>
   </div>
 
   <div data-for="senja">
-  <h2>Tajuk</h2>
-  <label>Baris 1 (script)</label><input type="text" id="sLine1" value="Melihat">
-  <label>Baris 2 (script)</label><input type="text" id="sLine2" value="Senja">
-  <label class="chk"><input type="checkbox" id="sQuotes" checked> Tanda petik “ ”</label>
-  <label>Sub tajuk (Enter = baris baru)</label>
-  <textarea id="sSub" rows="2">mengumpul memori
-di setiap kilometer</textarea>
-  <label>Saiz tajuk <span class="val" id="sTitleSizeV"></span></label>
+  <h2>Title</h2>
+  <label>Line 1 (script)</label><input type="text" id="sLine1" value="Watching">
+  <label>Line 2 (script)</label><input type="text" id="sLine2" value="Senja">
+  <label class="chk"><input type="checkbox" id="sQuotes" checked> Quote marks “ ”</label>
+  <label>Subtitle (Enter = new line)</label>
+  <textarea id="sSub" rows="2">collecting memories
+with every kilometre</textarea>
+  <label>Title size <span class="val" id="sTitleSizeV"></span></label>
   <input type="range" id="sTitleSize" min="100" max="280" value="190">
-  <label>Kedudukan tajuk (atas/bawah) <span class="val" id="sTitleYV"></span></label>
+  <label>Title position (up/down) <span class="val" id="sTitleYV"></span></label>
   <input type="range" id="sTitleY" min="150" max="1300" value="270">
-  <label>Jarak baris 1 ↔ baris 2 <span class="val" id="sGapV"></span></label>
+  <label>Space line 1 ↔ line 2 <span class="val" id="sGapV"></span></label>
   <input type="range" id="sGap" min="80" max="400" value="215">
-  <label>Warna</label><input type="color" id="sColor" value="#ffffff">
-  <label>Font sub tajuk</label>
+  <label>Colour</label><input type="color" id="sColor" value="#ffffff">
+  <label>Subtitle font</label>
   <select id="sSans"><option>Poppins</option><option>Jost</option><option>Montserrat</option><option>Raleway</option></select>
 
-  <button class="ghost" id="sRecenter" type="button">↺ Recenter (kedudukan &amp; jarak asal)</button>
+  <button class="ghost" id="sRecenter" type="button">↺ Recenter (original position &amp; spacing)</button>
   </div>
 
   <div data-for="setem">
-  <h2>Setem</h2>
-  <label>Lebar setem <span class="val" id="tStampWV"></span></label>
+  <h2>Stamp</h2>
+  <label>Stamp width <span class="val" id="tStampWV"></span></label>
   <input type="range" id="tStampW" min="360" max="960" value="620">
-  <label>Kedudukan setem (atas/bawah) <span class="val" id="tStampYV"></span></label>
+  <label>Stamp position (up/down) <span class="val" id="tStampYV"></span></label>
   <input type="range" id="tStampY" min="500" max="1400" value="900">
-  <label>Tebal kertas putih <span class="val" id="tBorderV"></span></label>
+  <label>White paper width <span class="val" id="tBorderV"></span></label>
   <input type="range" id="tBorder" min="16" max="90" value="44">
-  <label>Saiz gerigi <span class="val" id="tPerfV"></span></label>
+  <label>Perforation size <span class="val" id="tPerfV"></span></label>
   <input type="range" id="tPerf" min="6" max="24" value="13">
-  <button class="ghost" id="tRecenter" type="button">↺ Recenter (saiz &amp; kedudukan asal)</button>
+  <button class="ghost" id="tRecenter" type="button">↺ Recenter (original size &amp; position)</button>
 
-  <h2>Latar</h2>
+  <h2>Frame background</h2>
   <div class="row">
-    <div><label>Warna tengah</label><input type="color" id="tBg1" value="#5c1016"></div>
-    <div><label>Warna tepi</label><input type="color" id="tBg2" value="#260407"></div>
+    <div><label>Centre colour</label><input type="color" id="tBg1" value="#5c1016"></div>
+    <div><label>Edge colour</label><input type="color" id="tBg2" value="#260407"></div>
   </div>
-  <label>Gambar / video latar (ganti warna)</label>
+  <label>Background photo / video (replaces colour, auto blurred)</label>
   <input type="file" id="tBgFile" accept="image/*,video/*">
-  <label>Gelapkan latar <span class="val" id="tBgTintV"></span></label>
+  <label>Darken background <span class="val" id="tBgTintV"></span></label>
   <input type="range" id="tBgTint" min="0" max="90" value="55">
-  <button class="ghost" id="tBgClear" type="button">Buang latar</button>
+  <button class="ghost" id="tBgClear" type="button">Remove background</button>
 
-  <h2>Teks</h2>
-  <label>Baris 1</label><input type="text" id="tLine1" value="A Love That Brought">
-  <label>Baris 2</label><input type="text" id="tLine2" value="Us Home Together">
-  <label>Saiz teks <span class="val" id="tTextSizeV"></span></label>
+  <h2>Text</h2>
+  <label>Line 1</label><input type="text" id="tLine1" value="A Love That Brought">
+  <label>Line 2</label><input type="text" id="tLine2" value="Us Home Together">
+  <label>Text size <span class="val" id="tTextSizeV"></span></label>
   <input type="range" id="tTextSize" min="16" max="60" value="30">
-  <label>Warna teks</label><input type="color" id="tTextColor" value="#f3e6e0">
-  <label class="chk"><input type="checkbox" id="tSwoosh" checked> Garis lengkung bawah teks</label>
+  <label>Text colour</label><input type="color" id="tTextColor" value="#f3e6e0">
+  <label class="chk"><input type="checkbox" id="tSwoosh" checked> Curved line under text</label>
   </div>
 
   <div data-for="kolaj">
-  <h2>Gambar kolaj</h2>
-  <div class="hint" style="margin:0 0 6px">Setiap petak boleh letak gambar atau video. Petak kosong kekal lutsinar, jadi video latar nampak di situ.</div>
-  <label>Petak 1 (besar, atas kanan)</label><input type="file" id="kPhoto1" accept="image/*,video/*">
-  <label>Petak 2 (kecil, kiri)</label><input type="file" id="kPhoto2" accept="image/*,video/*">
-  <label>Petak 3 (lebar, tengah kiri)</label><input type="file" id="kPhoto3" accept="image/*,video/*">
-  <label>Petak 4 (tinggi, tengah kanan)</label><input type="file" id="kPhoto4" accept="image/*,video/*">
-  <label>Petak 5 (tinggi, bawah)</label><input type="file" id="kPhoto5" accept="image/*,video/*">
-  <button class="ghost" id="kClear" type="button">Kosongkan semua petak</button>
-  <label>Gerak kolaj (atas/bawah) <span class="val" id="kShiftYV"></span></label>
+  <h2>Collage photos</h2>
+  <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. Empty slots stay transparent, so the background shows there.</div>
+  <label>Slot 1 (big, top right)</label><input type="file" id="kPhoto1" accept="image/*,video/*">
+  <label>Slot 2 (small, left)</label><input type="file" id="kPhoto2" accept="image/*,video/*">
+  <label>Slot 3 (wide, middle left)</label><input type="file" id="kPhoto3" accept="image/*,video/*">
+  <label>Slot 4 (tall, middle right)</label><input type="file" id="kPhoto4" accept="image/*,video/*">
+  <label>Slot 5 (tall, bottom)</label><input type="file" id="kPhoto5" accept="image/*,video/*">
+  <button class="ghost" id="kClear" type="button">Clear all slots</button>
+  <label>Move collage (up/down) <span class="val" id="kShiftYV"></span></label>
   <input type="range" id="kShiftY" min="-200" max="150" value="0">
-  <label>Tebal bingkai <span class="val" id="kBorderV"></span></label>
+  <label>Border width <span class="val" id="kBorderV"></span></label>
   <input type="range" id="kBorder" min="1" max="10" value="3">
 
-  <h2>Teks atas kiri</h2>
-  <label>Pembuka</label><input type="text" id="kFrom" value="Dari pernikahan'">
+  <h2>Top-left text</h2>
+  <label>Opening line</label><input type="text" id="kFrom" value="The wedding of'">
   <div class="row">
-    <div><label>Nama 1 (script)</label><input type="text" id="kName1" value="Aiman"></div>
-    <div><label>Nama 2 (script)</label><input type="text" id="kName2" value="Farah"></div>
+    <div><label>Name 1 (script)</label><input type="text" id="kName1" value="Aiman"></div>
+    <div><label>Name 2 (script)</label><input type="text" id="kName2" value="Farah"></div>
   </div>
-  <label>Penyambung kecil</label><input type="text" id="kJoin" value="dan">
-  <label>Saiz nama <span class="val" id="kNameSizeV"></span></label>
+  <label>Small joiner</label><input type="text" id="kJoin" value="and">
+  <label>Name size <span class="val" id="kNameSizeV"></span></label>
   <input type="range" id="kNameSize" min="50" max="130" value="80">
   <div class="row">
-    <div><label>Label kredit</label><input type="text" id="kRole" value="Makeup"></div>
-    <div><label>Nama kredit (tebal)</label><input type="text" id="kCredit" value="Nama Makeup Artist"></div>
+    <div><label>Credit label</label><input type="text" id="kRole" value="Makeup"></div>
+    <div><label>Credit name (bold)</label><input type="text" id="kCredit" value="Makeup Artist Name"></div>
   </div>
 
-  <h2>Teks atas kanan</h2>
-  <label>Nota (Enter = baris baru)</label>
-  <textarea id="kPara" rows="5">Dua hati dipertemukan dengan izin-Nya,
-dan hari ini kami memulakan
-perjalanan baru bersama.
-Terima kasih atas doa
-dan kasih sayang
-semua yang hadir.</textarea>
+  <h2>Top-right text</h2>
+  <label>Note (Enter = new line)</label>
+  <textarea id="kPara" rows="5">Two hearts brought together by His will,
+and today we begin
+a new journey together.
+Thank you for the prayers
+and the love of
+everyone who came.</textarea>
 
-  <h2>Kredit bawah</h2>
-  <label class="chk"><input type="checkbox" id="kShowBrands" checked> Tunjuk kredit bawah</label>
+  <h2>Bottom credits</h2>
+  <label class="chk"><input type="checkbox" id="kShowBrands" checked> Show bottom credits</label>
   <div class="row">
-    <div><label>Kiri</label><input type="text" id="kBrand1" value="@photographer"></div>
-    <div><label>Kanan</label><input type="text" id="kBrand2" value="STUDIO NAME"></div>
+    <div><label>Left</label><input type="text" id="kBrand1" value="@photographer"></div>
+    <div><label>Right</label><input type="text" id="kBrand2" value="STUDIO NAME"></div>
   </div>
-  <label>Warna teks &amp; bingkai</label><input type="color" id="kColor" value="#ffffff">
+  <label>Text &amp; border colour</label><input type="color" id="kColor" value="#ffffff">
   </div>
 
   <div data-for="momen">
-  <h2>Gambar</h2>
-  <div class="hint" style="margin:0 0 6px">Setiap petak boleh letak gambar atau video. Petak kosong jadi lubang lutsinar, jadi video latar nampak di situ.</div>
-  <label>Petak 1 (besar kiri)</label><input type="file" id="mPhoto1" accept="image/*,video/*">
-  <label>Petak 2 (tengah atas)</label><input type="file" id="mPhoto2" accept="image/*,video/*">
-  <label>Petak 3 (kecil kanan)</label><input type="file" id="mPhoto3" accept="image/*,video/*">
-  <label>Petak 4 (lebar kanan)</label><input type="file" id="mPhoto4" accept="image/*,video/*">
-  <label>Petak 5 (lebar kiri)</label><input type="file" id="mPhoto5" accept="image/*,video/*">
-  <label>Petak 6 (tinggi kanan)</label><input type="file" id="mPhoto6" accept="image/*,video/*">
-  <label>Petak 7 (bawah kiri)</label><input type="file" id="mPhoto7" accept="image/*,video/*">
-  <label>Petak 8 (bawah tengah)</label><input type="file" id="mPhoto8" accept="image/*,video/*">
-  <label>Petak 9 (bawah kanan)</label><input type="file" id="mPhoto9" accept="image/*,video/*">
-  <button class="ghost" id="mClear" type="button">Kosongkan semua petak</button>
-  <label>Gerak petak (atas/bawah) <span class="val" id="mShiftYV"></span></label>
+  <h2>Photos</h2>
+  <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. Empty slots become transparent holes, so the background shows there.</div>
+  <label>Slot 1 (big left)</label><input type="file" id="mPhoto1" accept="image/*,video/*">
+  <label>Slot 2 (top middle)</label><input type="file" id="mPhoto2" accept="image/*,video/*">
+  <label>Slot 3 (small right)</label><input type="file" id="mPhoto3" accept="image/*,video/*">
+  <label>Slot 4 (wide right)</label><input type="file" id="mPhoto4" accept="image/*,video/*">
+  <label>Slot 5 (wide left)</label><input type="file" id="mPhoto5" accept="image/*,video/*">
+  <label>Slot 6 (tall right)</label><input type="file" id="mPhoto6" accept="image/*,video/*">
+  <label>Slot 7 (bottom left)</label><input type="file" id="mPhoto7" accept="image/*,video/*">
+  <label>Slot 8 (bottom middle)</label><input type="file" id="mPhoto8" accept="image/*,video/*">
+  <label>Slot 9 (bottom right)</label><input type="file" id="mPhoto9" accept="image/*,video/*">
+  <button class="ghost" id="mClear" type="button">Clear all slots</button>
+  <label>Move slots (up/down) <span class="val" id="mShiftYV"></span></label>
   <input type="range" id="mShiftY" min="-150" max="150" value="0">
-  <label>Tebal bingkai <span class="val" id="mBorderV"></span></label>
+  <label>Border width <span class="val" id="mBorderV"></span></label>
   <input type="range" id="mBorder" min="1" max="10" value="3">
 
-  <h2>Latar</h2>
-  <label class="chk"><input type="checkbox" id="mBgOn" checked> Latar penuh (off = lutsinar, video nampak di belakang)</label>
+  <h2>Frame background</h2>
+  <label class="chk"><input type="checkbox" id="mBgOn" checked> Full background (off = transparent, background shows behind)</label>
   <div class="row">
-    <div><label>Warna tengah</label><input type="color" id="mBg1" value="#24463a"></div>
-    <div><label>Warna tepi</label><input type="color" id="mBg2" value="#0e221b"></div>
+    <div><label>Centre colour</label><input type="color" id="mBg1" value="#24463a"></div>
+    <div><label>Edge colour</label><input type="color" id="mBg2" value="#0e221b"></div>
   </div>
-  <label>Gambar / video latar (ganti warna)</label>
+  <label>Background photo / video (replaces colour, auto blurred)</label>
   <input type="file" id="mBgFile" accept="image/*,video/*">
-  <label>Gelapkan latar <span class="val" id="mBgTintV"></span></label>
+  <label>Darken background <span class="val" id="mBgTintV"></span></label>
   <input type="range" id="mBgTint" min="0" max="90" value="60">
-  <button class="ghost" id="mBgClear" type="button">Buang latar</button>
+  <button class="ghost" id="mBgClear" type="button">Remove background</button>
 
-  <h2>Teks</h2>
-  <label>Label atas</label><input type="text" id="mLabel" value="Wedding Moment">
+  <h2>Text</h2>
+  <label>Top label</label><input type="text" id="mLabel" value="Wedding Moment">
   <div class="row">
-    <div><label>Nama baris 1</label><input type="text" id="mName1" value="Aiman &amp;"></div>
-    <div><label>Nama baris 2</label><input type="text" id="mName2" value="Farah"></div>
+    <div><label>Name line 1</label><input type="text" id="mName1" value="Aiman &amp;"></div>
+    <div><label>Name line 2</label><input type="text" id="mName2" value="Farah"></div>
   </div>
-  <label>Saiz nama <span class="val" id="mNameSizeV"></span></label>
+  <label>Name size <span class="val" id="mNameSizeV"></span></label>
   <input type="range" id="mNameSize" min="60" max="170" value="110">
-  <label>Nota kanan (Enter = baris baru)</label>
-  <textarea id="mNote" rows="3">Perkara terindah
-untuk digenggam ialah
-satu sama lain</textarea>
-  <label>Nota bawah kiri (Enter = baris baru)</label>
-  <textarea id="mPara" rows="4">Cinta terbaik ialah cinta yang
-menenangkan jiwa, mendorong kita
-menjadi lebih baik, dan membawa
-ketenangan ke dalam hati kita</textarea>
-  <label class="chk"><input type="checkbox" id="mShowBrand" checked> Tunjuk nama studio di bawah</label>
-  <label>Nama studio</label><input type="text" id="mBrand" value="Studio Name">
-  <label>Font teks</label>
+  <label>Right note (Enter = new line)</label>
+  <textarea id="mNote" rows="3">The best thing
+to hold onto in life
+is each other</textarea>
+  <label>Bottom-left note (Enter = new line)</label>
+  <textarea id="mPara" rows="4">The best love is the kind that
+calms the soul, pushes us
+to become better, and brings
+peace into our hearts</textarea>
+  <label class="chk"><input type="checkbox" id="mShowBrand" checked> Show studio name at the bottom</label>
+  <label>Studio name</label><input type="text" id="mBrand" value="Studio Name">
+  <label>Text font</label>
   <select id="mSans"><option>Montserrat</option><option>Poppins</option><option>Jost</option><option>Quicksand</option></select>
-  <label>Warna teks &amp; bingkai</label><input type="color" id="mColor" value="#ffffff">
+  <label>Text &amp; border colour</label><input type="color" id="mColor" value="#ffffff">
   </div>
 
   <h2>Font</h2>
@@ -296,65 +296,67 @@ ketenangan ke dalam hati kita</textarea>
 
   <h2>Frame</h2>
   <div data-for="classic">
-  <label>Warna</label><input type="color" id="color" value="#ffffff">
-  <label>Tebal garisan <span class="val" id="lineWV"></span></label>
+  <label>Colour</label><input type="color" id="color" value="#ffffff">
+  <label>Line width <span class="val" id="lineWV"></span></label>
   <input type="range" id="lineW" min="1" max="10" value="3">
-  <label>Jarak tepi <span class="val" id="marginV"></span></label>
+  <label>Edge margin <span class="val" id="marginV"></span></label>
   <input type="range" id="margin" min="20" max="160" value="69">
-  <label>Bucu bulat <span class="val" id="radiusV"></span></label>
+  <label>Corner radius <span class="val" id="radiusV"></span></label>
   <input type="range" id="radius" min="0" max="120" value="24">
   </div>
-  <label class="chk"><input type="checkbox" id="shade"> Gelap lembut di bawah (teks lebih jelas)</label>
+  <label class="chk"><input type="checkbox" id="shade"> Soft dark fade at the bottom (easier to read)</label>
 
-  <h2>Video &amp; lagu (10 saat)</h2>
-  <label>Video atau gambar latar</label>
+  <h2>Background, video &amp; song (10 s)</h2>
+  <label>Background photo or video (auto blurred)</label>
   <input type="file" id="bgFile" accept="video/*,image/*">
-  <label>Mula video dari saat <span class="val" id="vidStartV">0</span></label>
+  <label>Background blur <span class="val" id="bgBlurV"></span></label>
+  <input type="range" id="bgBlur" min="0" max="60" value="30">
+  <label>Video starts at second <span class="val" id="vidStartV">0</span></label>
   <input type="range" id="vidStart" min="0" max="0" value="0" step="0.1" disabled>
-  <label>Lagu</label>
+  <label>Song</label>
   <input type="file" id="songFile" accept="audio/*">
-  <label>Mula lagu dari saat <span class="val" id="songStartV">0</span></label>
+  <label>Song starts at second <span class="val" id="songStartV">0</span></label>
   <input type="range" id="songStart" min="0" max="0" value="0" step="0.1" disabled>
-  <button class="ghost" id="songTest" type="button" disabled>▶ Dengar 10 saat lagu</button>
-  <label>Kuat lagu <span class="val" id="songVolV">100</span></label>
+  <button class="ghost" id="songTest" type="button" disabled>▶ Play 10 s of the song</button>
+  <label>Song volume <span class="val" id="songVolV">100</span></label>
   <input type="range" id="songVol" min="0" max="100" value="100">
-  <label class="chk"><input type="checkbox" id="keepVidAudio"> Kekalkan bunyi asal video</label>
-  <label class="chk"><input type="checkbox" id="checker"> Latar petak (lihat transparent)</label>
-  <button class="primary" id="exportVid" type="button">Export video 10 saat (1080×1920, 30fps)</button>
+  <label class="chk"><input type="checkbox" id="keepVidAudio"> Keep the video’s own sound</label>
+  <label class="chk"><input type="checkbox" id="checker"> Checkerboard (see transparency)</label>
+  <button class="primary" id="exportVid" type="button">Export 10 s video (1080×1920, 30fps)</button>
   <div id="exportBox" hidden>
     <div class="bar"><i id="exportBar"></i></div>
     <div class="hint" id="exportMsg"></div>
   </div>
   <div id="exportResult" hidden>
     <video id="exportPreview" controls playsinline></video>
-    <a class="dlbtn" id="exportLink" download>Simpan video</a>
+    <a class="dlbtn" id="exportLink" download>Save video</a>
   </div>
 
   <button class="primary" id="dl">Download PNG (1080×1920)</button>
-  <button class="ghost" id="save">Simpan tetapan</button>
+  <button class="ghost" id="save">Save settings</button>
   <button class="ghost" id="reset">Reset</button>
-  <div class="hint">Export video: frame + video + lagu dijadikan satu fail 10 saat. Jangan tutup atau tukar tab masa merakam.<br>
-  PNG transparent. Letak sebagai overlay atas video dalam CapCut / Premiere / VN.<br>
-  Font Google perlukan internet kali pertama buka.</div>
+  <div class="hint">Export video: frame + background + song in one 10 s file. Do not close or switch tabs while recording.<br>
+  Transparent PNG. Use it as an overlay on your video in CapCut / Premiere / VN.<br>
+  Google fonts need internet.</div>
 </div>
 
-<div id="saveModal"><img id="saveImg" alt="Frame PNG"><div>Tekan lama gambar &rarr; <b>Save to Photos</b> / <b>Simpan imej</b></div>
-  <button class="primary" type="button" onclick="document.getElementById('saveModal').style.display='none'">Tutup</button></div>
-<div id="stage"><div id="wrap"><video id="bgVid" muted loop autoplay playsinline
-  style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+<div id="saveModal"><img id="saveImg" alt="Frame PNG"><div>Press and hold the image &rarr; <b>Save to Photos</b></div>
+  <button class="primary" type="button" onclick="document.getElementById('saveModal').style.display='none'">Close</button></div>
+<div id="stage"><div id="wrap"><video id="bgVid" muted loop playsinline hidden></video>
+  <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=11"></script>
+<script src="frames.js?v=13"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
-  'Elegant / halus': ['Great Vibes', 'Pinyon Script', 'Parisienne', 'Allura', 'Alex Brush', 'Italianno',
+  'Elegant / fine': ['Great Vibes', 'Pinyon Script', 'Parisienne', 'Allura', 'Alex Brush', 'Italianno',
     'Tangerine', 'Monsieur La Doulaise', 'Mrs Saint Delafield', 'Herr Von Muellerhoff', 'Petit Formal Script',
     'Rouge Script', 'Arizonia', 'Qwigley', 'Mr De Haviland', 'Miss Fajardose', 'Euphoria Script', 'Bonheur Royale'],
-  'Mewah / berbunga': ['Imperial Script', 'Corinthia', 'Luxurious Script', 'Ballet', 'Lovers Quarrel',
+  'Luxury / flourish': ['Imperial Script', 'Corinthia', 'Luxurious Script', 'Ballet', 'Lovers Quarrel',
     'Passions Conflict', 'Island Moments', 'Ephesis', 'Fleur De Leah', 'Birthstone', 'Moon Dance', 'Mea Culpa',
     'WindSong', 'Whisper', 'The Nautigal', 'Ms Madi', 'Send Flowers'],
-  'Moden / santai': ['Sacramento', 'Dancing Script', 'Satisfy', 'Cookie', 'Yesteryear', 'Kaushan Script',
+  'Modern / casual': ['Sacramento', 'Dancing Script', 'Satisfy', 'Cookie', 'Yesteryear', 'Kaushan Script',
     'Style Script', 'Meow Script', 'Birthstone Bounce', 'Hurricane', 'Water Brush', 'Vujahday Script', 'Rochester'],
   'Offline (Windows)': ['Segoe Script', 'Gabriola'],
 };
@@ -394,7 +396,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -438,14 +440,7 @@ $('style').addEventListener('input', () => history.replaceState(null, '', '?f=' 
 
 $('bgFile').addEventListener('change', e => {
   const file = e.target.files[0]; if (!file) return;
-  const url = URL.createObjectURL(file), vid = $('bgVid');
   $('wrap').dataset.userbg = '1'; $('wrap').style.background = '';
-  if (file.type.startsWith('video')) {
-    vid.src = url; vid.style.display = 'block'; $('wrap').style.backgroundImage = 'none';
-  } else {
-    vid.style.display = 'none'; vid.removeAttribute('src');
-    $('wrap').style.backgroundImage = `url(${url})`;
-  }
   $('checker').checked = false; draw();
 });
 
@@ -463,7 +458,7 @@ $('dl').addEventListener('click', () => {
 $('save').addEventListener('click', () => {
   const s = {}; fields.forEach(f => s[f] = get(f));
   localStorage.setItem('weddingFrame', JSON.stringify(s));
-  $('save').textContent = 'Disimpan ✓'; setTimeout(() => $('save').textContent = 'Simpan tetapan', 1500);
+  $('save').textContent = 'Saved ✓'; setTimeout(() => $('save').textContent = 'Save settings', 1500);
 });
 
 $('reset').addEventListener('click', () => {
@@ -550,9 +545,9 @@ async function markFonts() {
     for (const opt of opts) {
       const ok = hasFont(opt.value);
       opt.disabled = !ok;
-      opt.textContent = opt.value + (ok ? '' : ' (perlu internet)');
+      opt.textContent = opt.value + (ok ? '' : ' (needs internet)');
       const b = document.querySelector(`#fontGrid button[data-font="${opt.value}"]`);
-      if (b) { b.disabled = !ok; b.title = ok ? '' : 'Perlu internet'; }
+      if (b) { b.disabled = !ok; b.title = ok ? '' : 'Needs internet'; }
     }
     const s = $(sel);
     const w = [...s.options].find(o => o.value === wanted[sel]);
@@ -575,14 +570,15 @@ draw();
   const DUR = 10, out = document.createElement('canvas');
   out.width = 1080; out.height = 1920;
   const octx = out.getContext('2d');
-  const expVid = document.createElement('video');   // separate element: its audio goes through WebAudio only
-  expVid.playsInline = true; expVid.preload = 'auto';
+  const expVid = document.createElement('video');   // background video: preview (muted) + export (audio via WebAudio)
+  expVid.playsInline = true; expVid.preload = 'auto'; expVid.muted = true; expVid.loop = true;
+  const bctx = $('bgCanvas').getContext('2d');
   const songEl = new Audio(); songEl.preload = 'auto';
   let bgImg = null, actx = null, srcVid = null, srcSong = null, busy = false, testTimer = null;
 
   const once = (el, ev) => new Promise(r => el.addEventListener(ev, r, { once: true }));
   const fmt = t => (+t).toFixed(1);
-  const testLabel = '▶ Dengar 10 saat lagu';
+  const testLabel = '▶ Play 10 s of the song';
   function setRange(id, dur) {
     const r = $(id), max = Math.max(0, Math.floor((dur - DUR) * 10) / 10);
     r.max = max; r.value = 0; r.disabled = !(max > 0); $(id + 'V').textContent = '0';
@@ -593,20 +589,33 @@ draw();
     return actx.resume();
   }
 
+  const bgSrc = () => (expVid.currentSrc ? expVid : bgImg);
+  function paintBg() {   // preview at half size; the blur scales with it
+    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, 540, 960);
+    const src = bgSrc(); if (!src) return;
+    bctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    FRAMES.blurCover(bctx, src, 0, 0, 1080, 1920, +$('bgBlur').value, 0.5);
+  }
+  (function bgLoop() {
+    if (expVid.currentSrc && !expVid.paused && !busy) paintBg();
+    setTimeout(() => requestAnimationFrame(bgLoop), 1000 / 30);
+  })();
+  $('bgBlur').addEventListener('input', paintBg);
+
   $('bgFile').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
     const url = URL.createObjectURL(f);
     if (f.type.startsWith('video')) {
       bgImg = null; expVid.src = url;
-      once(expVid, 'loadedmetadata').then(() => setRange('vidStart', expVid.duration));
+      once(expVid, 'loadeddata').then(() => { setRange('vidStart', expVid.duration); expVid.play().catch(() => {}); paintBg(); });
     } else {
       expVid.removeAttribute('src'); expVid.load();
-      const im = new Image(); im.src = url; bgImg = im; setRange('vidStart', 0);
+      const im = new Image(); im.onload = paintBg; im.src = url; bgImg = im; setRange('vidStart', 0);
     }
   });
   $('vidStart').addEventListener('input', () => {
     $('vidStartV').textContent = fmt($('vidStart').value);
-    const v = $('bgVid'); if (v.src) v.currentTime = +$('vidStart').value;
+    if (expVid.currentSrc) { expVid.currentTime = +$('vidStart').value; paintBg(); }
   });
   $('songFile').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
@@ -624,7 +633,7 @@ draw();
     srcSong = srcSong || actx.createMediaElementSource(songEl);
     srcSong.disconnect(); srcSong.connect(actx.destination);
     songEl.currentTime = +$('songStart').value; await songEl.play();
-    $('songTest').textContent = '■ Berhenti';
+    $('songTest').textContent = '■ Stop';
     testTimer = setTimeout(stopTest, DUR * 1000);
   });
 
@@ -642,7 +651,7 @@ draw();
 
   $('exportVid').addEventListener('click', async () => {
     if (busy) return;
-    if (!window.MediaRecorder || !out.captureStream) { msg('Browser ini tak boleh rakam video. Cuba Chrome atau Safari terbaru.'); return; }
+    if (!window.MediaRecorder || !out.captureStream) { msg('This browser cannot record video. Try the latest Chrome or Safari.'); return; }
     busy = true; $('exportVid').disabled = true; $('exportResult').hidden = true; stopTest();
     try {
       await ensureAudio();
@@ -655,10 +664,10 @@ draw();
       if (hasVid) {
         srcVid = srcVid || actx.createMediaElementSource(expVid); srcVid.disconnect();
         if ($('keepVidAudio').checked) srcVid.connect(gVid);
-        expVid.loop = true; expVid.currentTime = +$('vidStart').value; await once(expVid, 'seeked');
+        expVid.pause(); expVid.muted = false; expVid.currentTime = +$('vidStart').value; await once(expVid, 'seeked');
       }
       if (hasSong) { songEl.currentTime = +$('songStart').value; await once(songEl, 'seeked'); }
-      msg('Merakam… jangan tutup atau tukar tab.');
+      msg('Recording… do not close or switch tabs.');
       $('exportBar').style.width = '0%';
 
       window.exportBusy = true;
@@ -667,7 +676,7 @@ draw();
       if (moving) window.restartMedia();
       const frame = () => {
         octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
-        const src = hasVid ? expVid : bgImg; if (src) cover(src);
+        const src = hasVid ? expVid : bgImg; if (src) FRAMES.blurCover(octx, src, 0, 0, 1080, 1920, +$('bgBlur').value);
         if (moving) draw();          // slot videos change every frame, so redraw the frame layer too
         octx.drawImage(c, 0, 0);
       };
@@ -713,12 +722,13 @@ draw();
       $('exportLink').href = url;
       $('exportLink').download = 'frame_' + base + '.' + ext;
       $('exportResult').hidden = false;
-      msg('Siap: ' + ext.toUpperCase() + ', 1080×1920, 30fps, 10 saat, ' + (blob.size / 1048576).toFixed(1) + ' MB.' +
-          (ext === 'webm' ? ' Browser ini simpan sebagai WEBM. CapCut dan kebanyakan app boleh buka.' : ''));
+      msg('Done: ' + ext.toUpperCase() + ', 1080×1920, 30fps, 10 s, ' + (blob.size / 1048576).toFixed(1) + ' MB.' +
+          (ext === 'webm' ? ' This browser saves WEBM. CapCut and most apps can open it.' : ''));
     } catch (err) {
-      msg('Export gagal: ' + (err && err.message ? err.message : err));
+      msg('Export failed: ' + (err && err.message ? err.message : err));
     } finally {
       busy = false; window.exportBusy = false; $('exportVid').disabled = false;
+      expVid.muted = true; if (expVid.currentSrc) expVid.play().catch(() => {});
     }
   });
 })();
