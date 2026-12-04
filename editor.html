@@ -78,6 +78,14 @@
   <label>Frame style</label>
   <select id="style"></select>
 
+  <div data-for="kolaj momen">
+  <h2>Layout</h2>
+  <label class="chk"><input type="checkbox" id="editLayout"> ✋ Move &amp; resize (drag in the preview)</label>
+  <div class="hint" style="margin:0 0 6px">Drag a box or a text block to move it. Drag the white square at a box's bottom-right corner to resize it. Arrow keys nudge the selected item (hold Shift for 10 px). Boxes that overlap turn red. Your layout is saved automatically.</div>
+  <div class="upl" id="layoutInfo">Turn on Move &amp; resize, then tap a box or text in the preview.</div>
+  <button class="ghost" id="layoutReset" type="button">↺ Reset layout</button>
+  </div>
+
   <div data-for="classic">
   <h2>Monogram</h2>
   <div class="row">
@@ -352,7 +360,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=18"></script>
+<script src="frames.js?v=19"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -425,7 +433,10 @@ function draw(forExport = false) {
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
   o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg;
   o._preview = !forExport && !window.exportBusy;
+  o.layouts = window.getLayouts ? window.getLayouts() : null;
+  if (o._preview) o._hits = [];
   FRAMES.render(ctx, o);
+  if (o._preview && window.afterRender) window.afterRender(o);
   document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(o.style));
   if (!$('wrap').dataset.userbg) {   // preview backdrop suited to the frame (not exported)
     const fr = FRAMES.list.find(f => f.id === o.style);
@@ -786,6 +797,116 @@ draw();
       expVid.muted = true; if (expVid.currentSrc) expVid.play().catch(() => {});
     }
   });
+})();
+</script>
+<script>
+/* ---- Layout editor: drag boxes and text in the preview (Collage, Moment) ---- */
+(function () {
+  const KEY = 'dwk_layouts', canvas = $('c');
+  let layouts = {};
+  try { layouts = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(layouts)); } catch (e) {} };
+  window.getLayouts = () => layouts;
+
+  let hits = [], sel = null, drag = null;
+  const editing = () => $('editLayout').checked && !!FRAMES.layoutDefaults(get('style'));
+  function lay() {
+    const id = get('style'); if (!FRAMES.layoutDefaults(id)) return null;
+    const d = FRAMES.layoutDefaults(id), L = layouts[id] || (layouts[id] = {});
+    for (const k in d) if (!L[k]) L[k] = d[k];
+    return L;
+  }
+  const getItem = (L, id) => id.startsWith('slots.') ? L.slots[+id.split('.')[1]] : L[id];
+
+  function overlaps(list) {
+    const out = new Set(), pairs = [];
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) { out.add(a.id); out.add(b.id); pairs.push(a.label + ' & ' + b.label); }
+    }
+    return { ids: out, pairs };
+  }
+
+  window.afterRender = function (o) {
+    hits = o._hits || [];
+    if (!editing()) { canvas.style.cursor = ''; canvas.style.touchAction = ''; return; }
+    canvas.style.touchAction = 'none';
+    const slots = hits.filter(h => h.resizable), ov = overlaps(slots);
+    ctx.save();
+    ctx.lineWidth = 4;
+    hits.forEach(h => {
+      const isSel = sel === h.id, bad = ov.ids.has(h.id);
+      ctx.setLineDash(isSel ? [] : [14, 10]);
+      ctx.strokeStyle = bad ? '#ff4d4d' : isSel ? '#4da3ff' : 'rgba(77,163,255,0.55)';
+      ctx.lineWidth = isSel || bad ? 6 : 3;
+      ctx.strokeRect(h.x - 4, h.y - 4, h.w + 8, h.h + 8);
+      if (h.resizable) {   // resize handle
+        ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.strokeStyle = isSel ? '#4da3ff' : '#333'; ctx.lineWidth = 3;
+        ctx.fillRect(h.x + h.w - 22, h.y + h.h - 22, 40, 40); ctx.strokeRect(h.x + h.w - 22, h.y + h.h - 22, 40, 40);
+      }
+    });
+    ctx.restore();
+    const s = hits.find(h => h.id === sel);
+    let info = s ? 'Selected: ' + s.label + ' · x ' + Math.round(s.x) + ', y ' + Math.round(s.y) + (s.resizable ? ' · ' + Math.round(s.w) + '×' + Math.round(s.h) : '')
+                 : 'Tap a box or text in the preview to select it.';
+    if (ov.pairs.length) info += '  ⚠ Overlapping: ' + ov.pairs.join(', ');
+    $('layoutInfo').textContent = info;
+    $('layoutInfo').dataset.state = ov.pairs.length ? 'err' : (s ? 'ok' : '');
+  };
+
+  function toCanvas(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * FRAMES.W / r.width, y: (e.clientY - r.top) * FRAMES.H / r.height };
+  }
+  function find(pt) {
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const h = hits[i];
+      if (h.resizable && Math.abs(pt.x - (h.x + h.w)) < 46 && Math.abs(pt.y - (h.y + h.h)) < 46) return { h, mode: 'resize' };
+    }
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const h = hits[i];
+      if (pt.x >= h.x - 6 && pt.x <= h.x + h.w + 6 && pt.y >= h.y - 6 && pt.y <= h.y + h.h + 6) return { h, mode: 'move' };
+    }
+    return null;
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (!editing()) return;
+    const pt = toCanvas(e), f = find(pt), L = lay();
+    if (!f) { sel = null; draw(); return; }
+    e.preventDefault();
+    sel = f.h.id;
+    drag = { mode: f.mode, start: pt, orig: getItem(L, sel).slice() };
+    canvas.setPointerCapture(e.pointerId);
+    draw();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!editing()) return;
+    const pt = toCanvas(e);
+    if (!drag) { const f = find(pt); canvas.style.cursor = f ? (f.mode === 'resize' ? 'nwse-resize' : 'move') : 'default'; return; }
+    const L = lay(), it = getItem(L, sel), dx = Math.round(pt.x - drag.start.x), dy = Math.round(pt.y - drag.start.y);
+    if (drag.mode === 'resize') { it[2] = Math.max(60, drag.orig[2] + dx); it[3] = Math.max(60, drag.orig[3] + dy); }
+    else { it[0] = drag.orig[0] + dx; it[1] = drag.orig[1] + dy; }
+    draw();
+  });
+  const end = () => { if (drag) { drag = null; save(); draw(); } };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  document.addEventListener('keydown', e => {
+    if (!editing() || !sel || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    const step = e.shiftKey ? 10 : 1, k = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    const it = getItem(lay(), sel); it[0] += k[0]; it[1] += k[1]; save(); draw();
+  });
+
+  $('editLayout').addEventListener('change', () => { sel = null; draw(); });
+  $('style').addEventListener('input', () => { sel = null; });
+  $('layoutReset').addEventListener('click', () => {
+    const id = get('style'); if (!FRAMES.layoutDefaults(id)) return;
+    layouts[id] = FRAMES.layoutDefaults(id); sel = null; save(); draw();
+  });
+  draw();
 })();
 </script>
 </body>

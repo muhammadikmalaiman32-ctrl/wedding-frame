@@ -249,50 +249,72 @@
 
   // "Kolaj" frame: five bordered photo slots (photos optional; empty slots stay
   // transparent so the video shows), names + credit top-left, note top-right, credits at the bottom.
+  // ---- Editable layouts (Collage, Moment): slot rectangles and text anchors ----
+  const LAYOUT_DEFAULTS = {
+    kolaj: () => ({ slots: KOLAJ_SLOTS.map(r => r.slice()), names: [92, 122], note: [983, 140], brands: [396, 1795] }),
+    momen: () => ({ slots: MOMEN_SLOTS.map(r => r.slice()), label: [232, 145], names: [100, 145],
+                    note: [759, 400], para: [79, 1722], brand: [540, 1870] }),
+  };
+  function layoutOf(o, id) {
+    const d = LAYOUT_DEFAULTS[id](), L = o.layouts && o.layouts[id];
+    if (!L) return d;
+    for (const k in d) if (L[k]) d[k] = JSON.parse(JSON.stringify(L[k]));
+    return d;
+  }
+  // Remember where each movable thing was drawn, for drag-to-move in the editor.
+  function hit(o, id, label, x, y, w, h, resizable) { if (o._hits) o._hits.push({ id, label, x, y, w, h, resizable: !!resizable }); }
+  const widest = (ctx, lines) => Math.max(1, ...lines.map(l => ctx.measureText(l).width));
+
   function renderKolaj(ctx, o) {
-    const dy = o.kShiftY, imgs = o.kImgs || [];
+    const dy = o.kShiftY, imgs = o.kImgs || [], lay = layoutOf(o, 'kolaj');
     ctx.strokeStyle = o.kColor; ctx.fillStyle = o.kColor;
 
-    KOLAJ_SLOTS.forEach(([x, y, w, h], i) => {
+    lay.slots.forEach(([x, y, w, h], i) => {
       y += dy;
       const im = imgs[i];
       if (ready(im)) coverImage(ctx, im, x, y, w, h);
       else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, o.kColor);
       ctx.lineWidth = o.kBorder; ctx.strokeRect(x, y, w, h);
+      hit(o, 'slots.' + i, 'Slot ' + (i + 1), x, y, w, h, true);
     });
 
     // top-left: names and credit
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    const L = 92, ns = o.kNameSize;
-    ctx.font = `400 25px ${o._serif}`; ctx.fillText(o.kFrom, L, 122);
-    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName1, L + 4, 122 + ns * 1.15);
-    ctx.font = `${ns * 0.38}px ${o._script}`; ctx.fillText(o.kJoin, L + 6, 122 + ns * 1.7);
-    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName2, L + ns * 0.55, 122 + ns * 1.95);
-    const cy = 122 + ns * 1.95 + 58;
+    const [L, T] = lay.names, ns = o.kNameSize;
+    const ws = [];
+    ctx.font = `400 25px ${o._serif}`; ctx.fillText(o.kFrom, L, T); ws.push(ctx.measureText(o.kFrom).width);
+    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName1, L + 4, T + ns * 1.15); ws.push(4 + ctx.measureText(o.kName1).width);
+    ctx.font = `${ns * 0.38}px ${o._script}`; ctx.fillText(o.kJoin, L + 6, T + ns * 1.7);
+    ctx.font = `${ns}px ${o._script}`; ctx.fillText(o.kName2, L + ns * 0.55, T + ns * 1.95); ws.push(ns * 0.55 + ctx.measureText(o.kName2).width);
+    const cy = T + ns * 1.95 + 58;
     ctx.font = `400 25px ${o._serif}`;
     ctx.fillText('-', L, cy); ctx.fillText('-', L, cy + 32);
-    ctx.fillText(o.kRole, L, cy + 72);
-    ctx.font = `700 27px ${o._serif}`; ctx.fillText(o.kCredit, L, cy + 104);
+    ctx.fillText(o.kRole, L, cy + 72); ws.push(ctx.measureText(o.kRole).width);
+    ctx.font = `700 27px ${o._serif}`; ctx.fillText(o.kCredit, L, cy + 104); ws.push(ctx.measureText(o.kCredit).width);
+    hit(o, 'names', 'Names & credit', L - 6, T - 28, Math.max(...ws) + 16, cy + 104 + 14 - (T - 28));
 
     // top-right: short note, right aligned
     ctx.textAlign = 'right'; ctx.font = `400 17px ${o._serif}`;
-    String(o.kPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 983, 140 + i * 21));
+    const [nx, ny] = lay.note, nl = String(o.kPara || '').split('\n'), nw = widest(ctx, nl);
+    nl.forEach((ln, i) => ctx.fillText(ln, nx, ny + i * 21));
+    hit(o, 'note', 'Note', nx - nw - 6, ny - 18, nw + 12, nl.length * 21 + 10);
 
-    // bottom: credits
+    // bottom: credits (anchor = left credit's centre)
     if (o.kShowBrands) {
-      const by = 1795;
+      const [bx, by] = lay.brands;
       ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-      ctx.font = `italic 600 22px ${o._serif}`; ctx.fillText(o.kBrand1, 396, by);
-      ctx.font = `400 22px ${o._serif}`; ctx.fillText('x', 572, by);
-      ctx.font = `500 26px ${o._serif}`; spaced(ctx, o.kBrand2, 720, by, 2);
+      ctx.font = `italic 600 22px ${o._serif}`; ctx.fillText(o.kBrand1, bx, by);
+      const w1 = ctx.measureText(o.kBrand1).width;
+      ctx.font = `400 22px ${o._serif}`; ctx.fillText('x', bx + 176, by);
+      ctx.font = `500 26px ${o._serif}`; spaced(ctx, o.kBrand2, bx + 324, by, 2);
+      const w2 = ctx.measureText(o.kBrand2).width + 2 * o.kBrand2.length;
+      hit(o, 'brands', 'Bottom credits', bx - w1 / 2 - 8, by - 22, 324 + w2 / 2 + w1 / 2 + 16, 44);
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
-
-  // "Momen" frame: optional opaque background (colour or picture), nine bordered
-  // photo slots (empty slots are cut out so the video shows), script names, notes, brand.
   function renderMomen(ctx, o) {
     const dy = o.mShiftY, imgs = o.mImgs || [], sans = `"${o.mSans}", "Segoe UI", sans-serif`;
+    const lay = layoutOf(o, 'momen'), S = lay.slots;
     if (o.mBgOn) {
       if (ready(o.mBgImg)) {
         blurCover(ctx, o.mBgImg, 0, 0, W, H, o.bgBlur, o._scale);
@@ -306,30 +328,43 @@
     const has = i => ready(imgs[i]);
     if (o.mBgOn) {   // empty slots become see-through holes
       ctx.save(); ctx.globalCompositeOperation = 'destination-out';
-      MOMEN_SLOTS.forEach(([x, y, w, h], i) => { if (!has(i)) ctx.fillRect(x, y + dy, w, h); });
+      S.forEach(([x, y, w, h], i) => { if (!has(i)) ctx.fillRect(x, y + dy, w, h); });
       ctx.restore();
     }
     ctx.strokeStyle = o.mColor; ctx.lineWidth = o.mBorder;
-    MOMEN_SLOTS.forEach(([x, y, w, h], i) => {   // in order, so a later photo overlaps an earlier one
+    S.forEach(([x, y, w, h], i) => {   // in order, so a later photo overlaps an earlier one
       if (has(i)) coverImage(ctx, imgs[i], x, y + dy, w, h);
       else if (o._preview) slotNumber(ctx, i + 1, x, y + dy, w, h, o.mColor);
       ctx.strokeRect(x, y + dy, w, h);
+      hit(o, 'slots.' + i, 'Slot ' + (i + 1), x, y + dy, w, h, true);
     });
 
     ctx.fillStyle = o.mColor; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     const ns = o.mNameSize;
-    ctx.font = `500 24px ${sans}`; ctx.fillText(o.mLabel, 232, 145);
+    const [lx, ly] = lay.label;
+    ctx.font = `500 24px ${sans}`; ctx.fillText(o.mLabel, lx, ly);
+    hit(o, 'label', 'Top label', lx - 6, ly - 26, ctx.measureText(o.mLabel).width + 12, 36);
+    const [nx, ny] = lay.names;
     ctx.font = `${ns}px ${o._script}`;
-    ctx.fillText(o.mName1, 100, 145 + ns * 1.0);
-    ctx.fillText(o.mName2, 100 + ns * 3.1, 145 + ns * 1.95);
+    ctx.fillText(o.mName1, nx, ny + ns * 1.0);
+    ctx.fillText(o.mName2, nx + ns * 3.1, ny + ns * 1.95);
+    const nW = Math.max(ctx.measureText(o.mName1).width, ns * 3.1 + ctx.measureText(o.mName2).width);
+    hit(o, 'names', 'Names', nx - 6, ny + ns * 0.25, nW + 12, ns * 1.95);
 
     ctx.font = `400 19px ${sans}`;
-    String(o.mNote || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 759, 400 + dy + i * 28));
-    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 79, 1722 + dy + i * 28));
+    const [tx, ty] = lay.note, tl = String(o.mNote || '').split('\n');
+    tl.forEach((ln, i) => ctx.fillText(ln, tx, ty + dy + i * 28));
+    hit(o, 'note', 'Right note', tx - 6, ty + dy - 22, widest(ctx, tl) + 12, tl.length * 28 + 8);
+    const [px, py] = lay.para, pl = String(o.mPara || '').split('\n');
+    pl.forEach((ln, i) => ctx.fillText(ln, px, py + dy + i * 28));
+    hit(o, 'para', 'Bottom note', px - 6, py + dy - 22, widest(ctx, pl) + 12, pl.length * 28 + 8);
 
     if (o.mShowBrand && o.mBrand) {
+      const [bx, by] = lay.brand;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `500 24px ${sans}`; ctx.fillText(o.mBrand, W / 2, 1870);
+      ctx.font = `500 24px ${sans}`; ctx.fillText(o.mBrand, bx, by);
+      const bw = ctx.measureText(o.mBrand).width;
+      hit(o, 'brand', 'Studio name', bx - bw / 2 - 8, by - 20, bw + 16, 40);
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
@@ -378,5 +413,6 @@
     spaced(ctx, o.date, W / 2, ty + o.gapDate, 4);
   }
 
-  window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render, blurCover };
+  window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render, blurCover,
+    layoutDefaults: id => LAYOUT_DEFAULTS[id] ? LAYOUT_DEFAULTS[id]() : null };
 })();
