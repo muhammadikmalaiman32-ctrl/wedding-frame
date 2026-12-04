@@ -15,6 +15,8 @@
       thumbBg: 'radial-gradient(80% 60% at 60% 40%, #8a8f84 0%, #55604f 45%, #2c3329 100%)' },
     { id: 'momen', name: 'Moment', desc: 'Dark green background, nine photo slots, big script names.',
       thumbBg: 'radial-gradient(70% 50% at 50% 50%, #7d8a80 0%, #4b5a50 60%, #2a332d 100%)' },
+    { id: 'flourish', name: 'Flourish', desc: 'Thin line border with scroll corners, names joined by a heart.',
+      thumbBg: 'radial-gradient(70% 55% at 45% 40%, #8a8475 0%, #5b5547 55%, #2f2b24 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -110,6 +112,8 @@
     mPara: 'The best love is the kind that\ncalms the soul, pushes us\nto become better, and brings\npeace into our hearts',
     mBrand: 'Studio Name', mShowBrand: true, mSans: 'Montserrat', mColor: '#ffffff', mBorder: 3,
     mBgOn: true, mBg1: '#24463a', mBg2: '#0e221b', mBgImg: null, mBgTint: 60, mShiftY: 0, mImgs: [],
+    fName1: 'Aiman', fName2: 'Farah', fDate: '22.04.2026', fColor: '#ffffff', fNameSize: 100,
+    fTextY: 1632, fGapDate: 128, fHeartLine: true, fOpenSides: true, fMargin: 80, fOrn: 140, fLineW: 3,
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -369,6 +373,102 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
 
+  // ---- "Flourish" frame: thin line border, scroll ornaments in the corners, names joined by a heart ----
+  function heartPath(ctx, cx, cy, s) {   // s = width; point at the bottom
+    const h = s * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + h * 0.5);
+    ctx.bezierCurveTo(cx - s * 0.62, cy + h * 0.02, cx - s * 0.55, cy - h * 0.6, cx, cy - h * 0.22);
+    ctx.bezierCurveTo(cx + s * 0.55, cy - h * 0.6, cx + s * 0.62, cy + h * 0.02, cx, cy + h * 0.5);
+    ctx.closePath();
+  }
+  function spiral(ctx, cx, cy, r, turns, start, dir) {   // r shrinks to 0 over `turns`
+    const steps = Math.ceil(turns * 40);
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, a = start + dir * t * turns * Math.PI * 2, rr = r * (1 - t * 0.85);
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // One corner ornament in local space: the frame lines run along +x (top) and +y (left) from (0,0).
+  function cornerOrnament(ctx) {
+    // corner knot: a curl sitting on the corner
+    spiral(ctx, 16, 16, 24, 1.15, Math.PI * 1.25, 1);
+    for (const flip of [false, true]) {   // the same scroll along the top edge and down the side
+      ctx.save();
+      if (flip) { ctx.transform(0, 1, 1, 0, 0, 0); }
+      ctx.beginPath();
+      ctx.moveTo(-1, -1);                                   // joins the corner curl's outer end
+      ctx.bezierCurveTo(8, -12, 24, -14, 34, -6);
+      ctx.bezierCurveTo(52, -26, 74, -24, 80, -8);          // first wave, outside the line
+      ctx.bezierCurveTo(86, 8, 104, 12, 120, 0);            // second wave, inside the line
+      ctx.stroke();
+      spiral(ctx, 66, -14, 9, 0.9, Math.PI * 0.2, -1);      // curl on the first wave
+      spiral(ctx, 100, 10, 7, 0.9, Math.PI * 1.2, 1);       // curl on the second wave
+      ctx.beginPath(); ctx.arc(46, 10, 3.2, 0, Math.PI * 2); ctx.fill();   // small dot
+      ctx.restore();
+    }
+  }
+  function renderFlourish(ctx, o) {
+    const m = o.fMargin, L = m, T = m, R = W - m, B = H - m * 1.1, k = o.fOrn / 100, reach = 120 * k;
+    ctx.strokeStyle = o.fColor; ctx.fillStyle = o.fColor; ctx.lineWidth = o.fLineW;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+    // straight lines between the ornaments; the sides can stay open in the middle like the reference
+    const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    line(L + reach, T, R - reach, T);
+    line(L + reach, B, R - reach, B);
+    if (o.fOpenSides) {
+      const topEnd = T + (B - T) * 0.25, botStart = T + (B - T) * 0.68;
+      line(L, T + reach, L, topEnd); line(L, botStart, L, B - reach);
+      line(R, T + reach, R, topEnd); line(R, botStart, R, B - reach);
+    } else {
+      line(L, T + reach, L, B - reach); line(R, T + reach, R, B - reach);
+    }
+    // four mirrored corner ornaments
+    for (const [x, y, sx, sy] of [[L, T, 1, 1], [R, T, -1, 1], [L, B, 1, -1], [R, B, -1, -1]]) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sx * k, sy * k);
+      ctx.lineWidth = o.fLineW / k;
+      cornerOrnament(ctx);
+      ctx.restore();
+    }
+
+    // names joined by an outlined heart, with a swash after the second name
+    const ns = o.fNameSize, ty = o.fTextY;
+    ctx.font = `${ns}px ${o._script}`; ctx.textBaseline = 'alphabetic';
+    const w1 = ctx.measureText(o.fName1).width, w2 = ctx.measureText(o.fName2).width, hw = ns * 0.8;
+    let total = w1 + hw + w2;
+    const maxW = R - L - 120;
+    let fs = ns;
+    if (total > maxW) { fs = ns * maxW / total; ctx.font = `${fs}px ${o._script}`; }
+    const s = fs / ns, x0 = W / 2 - total * s / 2;
+    ctx.textAlign = 'left';
+    ctx.fillText(o.fName1, x0, ty);
+    const hx = x0 + w1 * s + hw * s / 2, hy = ty - fs * 0.3;
+    ctx.save(); ctx.lineWidth = Math.max(2.5, fs * 0.035);
+    heartPath(ctx, hx, hy, fs * 0.7); ctx.stroke();
+    const x2 = hx + hw * s / 2;
+    ctx.fillText(o.fName2, x2, ty);
+    const ex = x2 + w2 * s;   // swash trailing after the second name
+    ctx.beginPath(); ctx.moveTo(ex - fs * 0.05, ty - fs * 0.05);
+    ctx.bezierCurveTo(ex + fs * 0.35, ty - fs * 0.2, ex + fs * 0.55, ty - fs * 0.02, ex + fs * 0.9, ty - fs * 0.12);
+    ctx.stroke(); ctx.restore();
+
+    // thin line with a small filled heart in the middle
+    if (o.fHeartLine) {
+      const ly = ty + ns * 0.42, half = Math.min(300, total * s / 2 + 20), gap = 26;
+      ctx.save(); ctx.lineWidth = Math.max(1.5, o.fLineW * 0.8);
+      line(W / 2 - half, ly, W / 2 - gap, ly); line(W / 2 + gap, ly, W / 2 + half, ly);
+      heartPath(ctx, W / 2, ly - 2, 30); ctx.fill();
+      ctx.restore();
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `500 ${Math.round(ns * 0.62)}px ${o._serif}`;
+    spaced(ctx, o.fDate, W / 2, ty + o.fGapDate, 3);
+  }
+
   function render(ctx, input) {
     const o = Object.assign({}, DEFAULTS, input);
     o._serif = `"${o.serifFont}", "Times New Roman", serif`;
@@ -386,6 +486,7 @@
     if (o.style === 'setem') { renderSetem(ctx, o); return; }
     if (o.style === 'kolaj') { renderKolaj(ctx, o); return; }
     if (o.style === 'momen') { renderMomen(ctx, o); return; }
+    if (o.style === 'flourish') { renderFlourish(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
