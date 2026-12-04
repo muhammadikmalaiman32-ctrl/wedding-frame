@@ -266,7 +266,7 @@
   const widest = (ctx, lines) => Math.max(1, ...lines.map(l => ctx.measureText(l).width));
 
   function renderKolaj(ctx, o) {
-    const dy = o.kShiftY, imgs = o.kImgs || [], lay = layoutOf(o, 'kolaj');
+    const dy = o.kShiftY, imgs = o.kImgs || [], lay = LAYOUT_DEFAULTS.kolaj();
     ctx.strokeStyle = o.kColor; ctx.fillStyle = o.kColor;
 
     lay.slots.forEach(([x, y, w, h], i) => {
@@ -414,5 +414,5 @@
   }
 
   window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render, blurCover,
-    layoutDefaults: id => LAYOUT_DEFAULTS[id] ? LAYOUT_DEFAULTS[id]() : null };
+    layoutDefaults: id => (id === 'momen' && LAYOUT_DEFAULTS[id]) ? LAYOUT_DEFAULTS[id]() : null };   // only Moment is editable
 })();
