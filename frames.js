@@ -113,7 +113,7 @@
     mBrand: 'Studio Name', mShowBrand: true, mSans: 'Montserrat', mColor: '#ffffff', mBorder: 3,
     mBgOn: true, mBg1: '#24463a', mBg2: '#0e221b', mBgImg: null, mBgTint: 60, mShiftY: 0, mImgs: [],
     fName1: 'Aiman', fName2: 'Farah', fDate: '22.04.2026', fColor: '#ffffff', fNameSize: 100,
-    fTextY: 1632, fGapDate: 128, fHeartLine: true, fOpenSides: true, fMargin: 80, fOrn: 140, fLineW: 3,
+    fTextY: 1632, fGapDate: 128, fHeartLine: true, fOpenSides: true, fMargin: 80, fOrn: 100, fLineW: 3, fDouble: true,
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -392,32 +392,61 @@
     }
     ctx.stroke();
   }
-  // One corner ornament in local space: the frame lines run along +x (top) and +y (left) from (0,0).
+  // One corner ornament, drawn in "reference units" (1 unit = 1/6 px of the 675-wide reference).
+  // Origin = the corner; the top line runs along +x and the side line along +y. Symmetric across the diagonal.
   function cornerOrnament(ctx) {
-    // corner knot: a curl sitting on the corner
-    spiral(ctx, 16, 16, 24, 1.15, Math.PI * 1.25, 1);
-    for (const flip of [false, true]) {   // the same scroll along the top edge and down the side
+    const sp = (x, y, r, t, a, d) => spiral(ctx, x, y, r, t, a, d);
+    // two big lobes; each starts where the heart outline ends, so the knot reads as one line
+    sp(52, -48, 70, 1.45, -Math.PI / 2, -1);
+    sp(-48, 52, 70, 1.45, Math.PI, 1);
+    // the heart's outer line: from the top of the upper lobe, round the corner, to the side lobe
+    ctx.beginPath();
+    ctx.moveTo(52, -118);
+    ctx.bezierCurveTo(150, -120, 180, 40, 105, 105);
+    ctx.bezierCurveTo(40, 180, -120, 150, -118, 52);
+    ctx.stroke();
+    // little four-point star inside the knot
+    ctx.beginPath();
+    const cx = 50, cy = 46, a = 16, b = 5;
+    ctx.moveTo(cx, cy - a); ctx.lineTo(cx + b, cy - b); ctx.lineTo(cx + a, cy); ctx.lineTo(cx + b, cy + b);
+    ctx.lineTo(cx, cy + a); ctx.lineTo(cx - b, cy + b); ctx.lineTo(cx - a, cy); ctx.lineTo(cx - b, cy - b);
+    ctx.closePath(); ctx.fill();
+
+    for (const flip of [false, true]) {   // the chain of small scrolls along the top, mirrored down the side
       ctx.save();
-      if (flip) { ctx.transform(0, 1, 1, 0, 0, 0); }
+      if (flip) ctx.transform(0, 1, 1, 0, 0, 0);
+      // hook from the heart into the first small curl
       ctx.beginPath();
-      ctx.moveTo(-1, -1);                                   // joins the corner curl's outer end
-      ctx.bezierCurveTo(8, -12, 24, -14, 34, -6);
-      ctx.bezierCurveTo(52, -26, 74, -24, 80, -8);          // first wave, outside the line
-      ctx.bezierCurveTo(86, 8, 104, 12, 120, 0);            // second wave, inside the line
+      ctx.moveTo(138, 30);
+      ctx.bezierCurveTo(160, 40, 192, 34, 206, 22);
       ctx.stroke();
-      spiral(ctx, 66, -14, 9, 0.9, Math.PI * 0.2, -1);      // curl on the first wave
-      spiral(ctx, 100, 10, 7, 0.9, Math.PI * 1.2, 1);       // curl on the second wave
-      ctx.beginPath(); ctx.arc(46, 10, 3.2, 0, Math.PI * 2); ctx.fill();   // small dot
+      sp(206, -12, 34, 1.55, Math.PI / 2, -1);
+      // S-scroll: curl, wave, curl, then the border line
+      sp(300, -12, 34, 1.55, Math.PI / 2, 1);
+      ctx.beginPath();
+      ctx.moveTo(300, 22);
+      ctx.bezierCurveTo(345, 24, 352, -42, 395, -44);
+      ctx.bezierCurveTo(425, -46, 440, -40, 446, -36);
+      ctx.stroke();
+      sp(446, -4, 32, 1.55, -Math.PI / 2, 1);
       ctx.restore();
     }
   }
   function renderFlourish(ctx, o) {
-    const m = o.fMargin, L = m, T = m, R = W - m, B = H - m * 1.1, k = o.fOrn / 100, reach = 120 * k;
+    const m = o.fMargin, L = m, T = m, R = W - m, B = H - m * 1.1, k = o.fOrn / 100 * (1.6 / 6), reach = 500 * k;
     ctx.strokeStyle = o.fColor; ctx.fillStyle = o.fColor; ctx.lineWidth = o.fLineW;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
     // straight lines between the ornaments; the sides can stay open in the middle like the reference
-    const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    const single = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    const line = (x1, y1, x2, y2) => {   // border lines: one line, or two thin parallel lines
+      if (!o.fDouble) return single(x1, y1, x2, y2);
+      const g = Math.max(3, o.fLineW * 1.4), vx = x1 === x2, lw = ctx.lineWidth;
+      ctx.lineWidth = Math.max(1, lw * 0.6);
+      single(x1 - (vx ? g : 0), y1 - (vx ? 0 : g), x2 - (vx ? g : 0), y2 - (vx ? 0 : g));
+      single(x1 + (vx ? g : 0), y1 + (vx ? 0 : g), x2 + (vx ? g : 0), y2 + (vx ? 0 : g));
+      ctx.lineWidth = lw;
+    };
     line(L + reach, T, R - reach, T);
     line(L + reach, B, R - reach, B);
     if (o.fOpenSides) {
@@ -430,7 +459,7 @@
     // four mirrored corner ornaments
     for (const [x, y, sx, sy] of [[L, T, 1, 1], [R, T, -1, 1], [L, B, 1, -1], [R, B, -1, -1]]) {
       ctx.save(); ctx.translate(x, y); ctx.scale(sx * k, sy * k);
-      ctx.lineWidth = o.fLineW / k;
+      ctx.lineWidth = o.fLineW * 1.35 / k;   // the scrolls are a little bolder than the lines, as in the reference
       cornerOrnament(ctx);
       ctx.restore();
     }
@@ -460,7 +489,7 @@
     if (o.fHeartLine) {
       const ly = ty + ns * 0.42, half = Math.min(300, total * s / 2 + 20), gap = 26;
       ctx.save(); ctx.lineWidth = Math.max(1.5, o.fLineW * 0.8);
-      line(W / 2 - half, ly, W / 2 - gap, ly); line(W / 2 + gap, ly, W / 2 + half, ly);
+      single(W / 2 - half, ly, W / 2 - gap, ly); single(W / 2 + gap, ly, W / 2 + half, ly);
       heartPath(ctx, W / 2, ly - 2, 30); ctx.fill();
       ctx.restore();
     }
