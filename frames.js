@@ -18,11 +18,11 @@
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
-  // Three tight columns (x 90 / 404 / 708), 14 px gaps, all ending at y 1618.
+  // Original scattered layout from the reference; slot 5 is narrowed so it no longer covers slot 4.
   const MOMEN_SLOTS = [
-    [90, 400, 300, 460],  [404, 400, 290, 360], [708, 400, 282, 250],   // 1 top left, 2 top middle, 3 top right
-    [404, 774, 290, 300], [90, 874, 300, 330],  [708, 664, 282, 520],   // 4 centre, 5 middle left, 6 middle right
-    [90, 1218, 300, 400], [404, 1088, 290, 530], [708, 1198, 282, 420], // 7 bottom left, 8 bottom middle, 9 bottom right
+    [183, 418, 286, 452], [502, 386, 235, 374], [760, 494, 156, 247],   // 1 big left, 2 top middle, 3 small right
+    [518, 782, 408, 282], [116, 885, 386, 314], [616, 1098, 264, 421],  // 4 wide right, 5 wide left, 6 tall right
+    [84, 1246, 213, 337], [324, 1258, 266, 423], [646, 1545, 348, 244], // 7 bottom left, 8 bottom middle, 9 bottom right
   ];
 
   // Editor preview only: number the empty slots so it is clear which upload goes where.
@@ -324,8 +324,8 @@
     ctx.fillText(o.mName2, 100 + ns * 3.1, 145 + ns * 1.95);
 
     ctx.font = `400 19px ${sans}`;
-    String(o.mNote || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 760, 230 + i * 28));
-    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 90, 1680 + dy + i * 28));
+    String(o.mNote || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 759, 400 + dy + i * 28));
+    String(o.mPara || '').split('\n').forEach((ln, i) => ctx.fillText(ln, 79, 1722 + dy + i * 28));
 
     if (o.mShowBrand && o.mBrand) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
