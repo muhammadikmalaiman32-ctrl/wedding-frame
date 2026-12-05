@@ -89,7 +89,8 @@
     style: 'classic', mono1: 'A', mono2: 'J', monoSize: 180, showMono: true,
     title: 'WEDDING', names: 'Anna e Junior', date: '15.05.2026',
     nameSize: 100, textY: 1610, gapTitle: 100, gapDate: 95,
-    handle: '@YOURHANDLE', showHandle: true,
+    handle: '@YOURHANDLE', showHandle: true, handleSize: 30, handlePos: 'left', handleEdge: 139,
+    handleShift: 0, handleColor: '#ffffff', handleOpacity: 92, handleCaps: true,
     scriptFont: 'Great Vibes', serifFont: 'Cormorant Garamond',
     color: '#ffffff', lineW: 3, margin: 69, radius: 24, shade: false,
     qLabel: 'Quote by', qBy: 'Aiman & Farah', qTitle: 'TOGETHER FOREVER', qSub: 'In one prayer',
@@ -498,8 +499,32 @@
     spaced(ctx, o.fDate, W / 2, ty + o.fGapDate, 3);
   }
 
+  // Handle (@username): one layer for every frame. Size, place and colour are adjustable.
+  function renderHandle(ctx, o) {
+    if (!o.showHandle || !o.handle) return;
+    const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
+    ctx.save();
+    ctx.fillStyle = o.handleColor; ctx.globalAlpha = o.handleOpacity / 100;
+    ctx.font = `600 ${size}px Montserrat, "Segoe UI", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const pos = o.handlePos, edge = o.handleEdge;
+    if (pos === 'left' || pos === 'right') {
+      ctx.translate(pos === 'left' ? edge : W - edge, H / 2 + o.handleShift);
+      ctx.rotate(pos === 'left' ? -Math.PI / 2 : Math.PI / 2);
+      spaced(ctx, txt, 0, 0, gap);
+    } else {
+      spaced(ctx, txt, W / 2 + o.handleShift, pos === 'top' ? edge : H - edge, gap);
+    }
+    ctx.restore();
+  }
+
   function render(ctx, input) {
     const o = Object.assign({}, DEFAULTS, input);
+    renderBase(ctx, o);
+    renderHandle(ctx, o);
+  }
+
+  function renderBase(ctx, o) {
     o._serif = `"${o.serifFont}", "Times New Roman", serif`;
     o._script = `"${o.scriptFont}", "Segoe Script", cursive`;
     o._mono = o.showMono && (o.mono1 || o.mono2);
@@ -522,15 +547,6 @@
 
     const m = o.margin, b = { L: m, T: m * 1.98, R: W - m, B: H - m * 1.55 };
     (SHAPES[o.style] || SHAPES.classic)(ctx, o, b);
-
-    if (o.showHandle && o.handle) {
-      ctx.save();
-      ctx.translate(b.L + 70, (b.T + b.B) / 2); ctx.rotate(-Math.PI / 2);
-      ctx.font = `600 30px Montserrat, "Segoe UI", sans-serif`;
-      ctx.globalAlpha = 0.92;
-      spaced(ctx, o.handle.toUpperCase(), 0, 0, 8);
-      ctx.restore();
-    }
 
     const ty = o.textY, ns = o.nameSize;
     ctx.font = `500 44px ${o._serif}`;

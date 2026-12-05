@@ -110,9 +110,6 @@
   <input type="range" id="gapDate" min="20" max="250" value="95">
   <button class="ghost" id="recenter" type="button">↺ Recenter (original position &amp; spacing)</button>
 
-  <h2>Side text</h2>
-  <label>Handle / vertical text</label><input type="text" id="handle" value="@YOURHANDLE">
-  <label class="chk"><input type="checkbox" id="showHandle" checked> Show vertical text</label>
   </div>
 
   <div data-for="quote">
@@ -326,6 +323,25 @@ peace into our hearts</textarea>
   <label>Text &amp; border colour</label><input type="color" id="mColor" value="#ffffff">
   </div>
 
+  <h2>Handle</h2>
+  <label class="chk"><input type="checkbox" id="showHandle" checked> Show handle on this frame</label>
+  <label>Handle text</label><input type="text" id="handle" value="@YOURHANDLE">
+  <label>Handle size <span class="val" id="handleSizeV"></span></label>
+  <input type="range" id="handleSize" min="12" max="90" value="30">
+  <div class="row">
+    <div><label>Position</label>
+      <select id="handlePos"><option value="left">Left side (vertical)</option><option value="right">Right side (vertical)</option>
+      <option value="bottom">Bottom</option><option value="top">Top</option></select></div>
+    <div><label>Colour</label><input type="color" id="handleColor" value="#ffffff"></div>
+  </div>
+  <label>Distance from edge <span class="val" id="handleEdgeV"></span></label>
+  <input type="range" id="handleEdge" min="20" max="400" value="139">
+  <label>Slide along the edge <span class="val" id="handleShiftV"></span></label>
+  <input type="range" id="handleShift" min="-800" max="800" value="0">
+  <label>Opacity <span class="val" id="handleOpacityV"></span></label>
+  <input type="range" id="handleOpacity" min="20" max="100" value="92">
+  <label class="chk"><input type="checkbox" id="handleCaps" checked> CAPITAL LETTERS</label>
+
   <h2>Font</h2>
   <label>Font script</label>
   <select id="scriptFont"></select>
@@ -388,7 +404,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=23"></script>
+<script src="frames.js?v=24"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -439,7 +455,7 @@ FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value =
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
 const fields = ['style','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
-  'showHandle','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
+  'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
 
@@ -939,6 +955,20 @@ draw();
     layouts[id] = FRAMES.layoutDefaults(id); sel = null; save(); draw();
   });
   draw();
+})();
+</script>
+<script>
+(function () {
+  const KEY = 'dwk_handleOn';
+  let on = { classic: true };
+  try { on = Object.assign(on, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const sync = () => { $('showHandle').checked = !!on[get('style')]; draw(); };
+  $('showHandle').addEventListener('change', () => {
+    on[get('style')] = $('showHandle').checked;
+    try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {}
+  });
+  $('style').addEventListener('input', sync);
+  sync();
 })();
 </script>
 </body>

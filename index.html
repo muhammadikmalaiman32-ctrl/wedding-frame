@@ -65,7 +65,7 @@
   <footer>Video: MP4 1080×1920, 30fps, 10 s · PNG: transparent 1080×1920 for CapCut, VN, InShot, Premiere or Canva.</footer>
 </main>
 
-<script src="frames.js?v=23"></script>
+<script src="frames.js?v=24"></script>
 <script>
   const grid = document.getElementById('grid');
   const canvases = [];
@@ -86,7 +86,7 @@
     cv.width = Math.round(FRAMES.W * k); cv.height = Math.round(FRAMES.H * k);
     const ctx = cv.getContext('2d');
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    FRAMES.render(ctx, { style: id, lineW: Math.max(3, 1.4 / k) });
+    FRAMES.render(ctx, { style: id, lineW: Math.max(3, 1.4 / k), showHandle: id === 'classic' });
   });
   paint();
   addEventListener('resize', paint);
