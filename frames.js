@@ -31,6 +31,8 @@
       thumbBg: 'radial-gradient(80% 60% at 50% 45%, #4f7a3a 0%, #2f5224 55%, #1a2e14 100%)' },
     { id: 'booth', name: 'Photo Strip', desc: 'Photo-booth strip of three boxes on a dark panel, names written across it.',
       thumbBg: 'linear-gradient(180deg, #4d7896 0%, #3c6582 60%, #6b7a4a 100%)' },
+    { id: 'quad', name: 'Quad 2×2', desc: 'Four 9:16 cells, some black & white, with a see-through info card on one of them.',
+      thumbBg: 'conic-gradient(from 90deg at 50% 50%, #6d0f1c 0 25%, #3a3a3a 0 50%, #6d0f1c 0 75%, #222 0)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -156,6 +158,9 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    uGap: 3, uGapColor: '#000000', uImgs: [], uGray: [true, false, false, true],
+    uCardOn: true, uCard: 2, uName1: 'AIMAN', uName2: 'FARAH', uLeft: 'Dowry RM 300', uRight: 'Gold Ring 5 g',
+    uDate: '15 August 2026', uNameSize: 64, uCardY: 50, uCardText: '#ffffff', uCardBg: '#000000', uCardAlpha: 18,
     bShape: '4:5', bW: 420, bPad: 16, bPanel: '#1c2836', bPanelAlpha: 88, bY: 960, bImgs: [],
     bName1: 'Aiman', bName2: 'Farah', bFont: 'Babylonica', bNameSize: 170, bName1Y: 960, bName2Y: 1330,
     bTop: 'ENGAGEMENTS', bFooter: 'YOURSTUDIO.COM', bColor: '#ffffff',
@@ -801,6 +806,42 @@
     ctx.textBaseline = 'middle';
   }
 
+  // ---- "Quad 2x2": four 9:16 cells, an info card on one of them ----
+  function quadCells(o) {
+    const g = o.uGap, w = (W - g) / 2, h = (H - g) / 2;
+    return [[0, 0, w, h], [w + g, 0, w, h], [0, h + g, w, h], [w + g, h + g, w, h]];
+  }
+  function renderQuad(ctx, o) {
+    const cells = quadCells(o), imgs = o.uImgs || [], gray = o.uGray || [];
+    ctx.fillStyle = o.uGapColor; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    cells.forEach(([x, y, w, h], i) => { if (!ready(imgs[i])) ctx.fillRect(x, y, w, h); });
+    ctx.restore();
+    cells.forEach(([x, y, w, h], i) => {
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['quad.' + (i + 1)], 0, o._scale, true, !!gray[i]);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, '#ffffff');
+    });
+    if (!o.uCardOn) return;
+    // see-through card with a thin border, names, two detail items and the date
+    const [cx, cy, cw, chh] = cells[Math.min(3, Math.max(0, o.uCard - 1))];
+    const kh = chh * 0.43, ky = cy + chh * (o.uCardY / 100) - kh / 2, kx = cx + 4, kw = cw - 8;
+    ctx.save();
+    ctx.globalAlpha = o.uCardAlpha / 100; ctx.fillStyle = o.uCardBg; ctx.fillRect(kx, ky, kw, kh);
+    ctx.globalAlpha = 0.45; ctx.strokeStyle = o.uCardText; ctx.lineWidth = 2; ctx.strokeRect(kx, ky, kw, kh);
+    ctx.globalAlpha = 1; ctx.fillStyle = o.uCardText; ctx.textBaseline = 'alphabetic';
+    const ns = o.uNameSize, serif = `"Playfair Display", ${o._serif}`;
+    ctx.textAlign = 'center';
+    ctx.font = `700 ${ns}px ${serif}`; ctx.fillText(o.uName1, cx + cw * 0.46, ky + kh * 0.24);
+    ctx.font = `700 ${ns * 0.55}px ${serif}`; ctx.fillText('&', cx + cw * 0.26, ky + kh * 0.36);
+    ctx.font = `700 ${ns}px ${serif}`; ctx.fillText(o.uName2, cx + cw * 0.6, ky + kh * 0.38);
+    ctx.font = `700 ${Math.round(ns * 0.33)}px Montserrat, "Segoe UI", sans-serif`;
+    ctx.fillText(o.uLeft, cx + cw * 0.3, ky + kh * 0.66);
+    ctx.fillText(o.uRight, cx + cw * 0.72, ky + kh * 0.66);
+    ctx.fillText(o.uDate, cx + cw * 0.5, ky + kh * 0.88);
+    ctx.restore();
+    ctx.textBaseline = 'middle';
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -849,6 +890,7 @@
     if (o.style === 'grid') { renderGrid(ctx, o); return; }
     if (o.style === 'strip') { renderStrip(ctx, o); return; }
     if (o.style === 'booth') { renderBooth(ctx, o); return; }
+    if (o.style === 'quad') { renderQuad(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;

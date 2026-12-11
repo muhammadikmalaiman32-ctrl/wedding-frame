@@ -6,7 +6,7 @@
 <title>Editor · Wedding Frame</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Babylonica&family=Kristi&family=Allison&family=Square+Peg&family=Mr+Dafoe&family=Herr+Von+Muellerhoff&family=Italiana&family=Bodoni+Moda:wght@400;500&family=Marcellus&family=Nothing+You+Could+Do&family=Reenie+Beanie&family=Homemade+Apple&family=Caveat:wght@500&family=Rock+Salt&family=Kalam:wght@400&family=Oswald:wght@600;700&family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,700&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=Quicksand:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Babylonica&family=Kristi&family=Allison&family=Square+Peg&family=Mr+Dafoe&family=Herr+Von+Muellerhoff&family=Italiana&family=Bodoni+Moda:wght@400;500&family=Marcellus&family=Nothing+You+Could+Do&family=Reenie+Beanie&family=Homemade+Apple&family=Caveat:wght@500&family=Rock+Salt&family=Kalam:wght@400&family=Oswald:wght@600;700&family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500;700&family=Cinzel:wght@400;500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,700&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=Quicksand:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -248,6 +248,48 @@ everyone who came.</textarea>
     <div><label>Right</label><input type="text" id="kBrand2" value="STUDIO NAME"></div>
   </div>
   <label>Text &amp; border colour</label><input type="color" id="kColor" value="#ffffff">
+  </div>
+
+  <div data-for="quad">
+  <h2>Cells</h2>
+  <div class="hint" style="margin:0 0 6px">Four 9:16 cells. Like the reference, cells 1 and 4 start black &amp; white. Empty cells stay see-through.</div>
+  <label>Cell 1 (top left)</label><input type="file" id="uPhoto1" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="uGray1" checked> Black &amp; white</label>
+  <label>Cell 2 (top right)</label><input type="file" id="uPhoto2" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="uGray2"> Black &amp; white</label>
+  <label>Cell 3 (bottom left)</label><input type="file" id="uPhoto3" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="uGray3"> Black &amp; white</label>
+  <label>Cell 4 (bottom right)</label><input type="file" id="uPhoto4" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="uGray4" checked> Black &amp; white</label>
+  <div class="row">
+    <div><label>Line width <span class="val" id="uGapV"></span></label><input type="range" id="uGap" min="0" max="30" value="3"></div>
+    <div><label>Line colour</label><input type="color" id="uGapColor" value="#000000"></div>
+  </div>
+
+  <h2>Info card</h2>
+  <label class="chk"><input type="checkbox" id="uCardOn" checked> Show the card</label>
+  <label>Card on cell</label>
+  <select id="uCard"><option value="1">Cell 1 (top left)</option><option value="2" selected>Cell 2 (top right)</option>
+    <option value="3">Cell 3 (bottom left)</option><option value="4">Cell 4 (bottom right)</option></select>
+  <div class="row">
+    <div><label>Name 1</label><input type="text" id="uName1" value="AIMAN"></div>
+    <div><label>Name 2</label><input type="text" id="uName2" value="FARAH"></div>
+  </div>
+  <div class="row">
+    <div><label>Detail left</label><input type="text" id="uLeft" value="Dowry RM 300"></div>
+    <div><label>Detail right</label><input type="text" id="uRight" value="Gold Ring 5 g"></div>
+  </div>
+  <label>Date</label><input type="text" id="uDate" value="15 August 2026">
+  <label>Name size <span class="val" id="uNameSizeV"></span></label>
+  <input type="range" id="uNameSize" min="30" max="110" value="64">
+  <label>Card position in the cell (%) <span class="val" id="uCardYV"></span></label>
+  <input type="range" id="uCardY" min="25" max="75" value="50">
+  <div class="row">
+    <div><label>Text colour</label><input type="color" id="uCardText" value="#ffffff"></div>
+    <div><label>Card tint</label><input type="color" id="uCardBg" value="#000000"></div>
+  </div>
+  <label>Card tint strength <span class="val" id="uCardAlphaV"></span></label>
+  <input type="range" id="uCardAlpha" min="0" max="80" value="18">
   </div>
 
   <div data-for="booth">
@@ -673,7 +715,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=40"></script>
+<script src="frames.js?v=41"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -742,7 +784,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -763,7 +805,8 @@ function spaced(txt, x, y, spacing) {
 function frameOptions(preview) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
-  o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg; o.zImgs = zImgs; o.aImgs = aImgs; o.gImgs = gImgs; o.lImgs = lImgs; o.bImgs = bImgs;
+  o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg; o.zImgs = zImgs; o.aImgs = aImgs; o.gImgs = gImgs; o.lImgs = lImgs; o.bImgs = bImgs; o.uImgs = uImgs;
+  o.uGray = [1, 2, 3, 4].map(n => get('uGray' + n)); o.uCard = +get('uCard');
   o.gGray = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => get('gGray' + n));
   o._preview = preview;
   o.layouts = window.getLayouts ? window.getLayouts() : null;
@@ -848,7 +891,7 @@ $('reset').addEventListener('click', () => {
 });
 
 // ---- Uploaded media for slots and frame backgrounds: picture or video (kept in memory, not saved) ----
-var mImgs = [], mBgImg = null, kImgs = [], tBgImg = null, zImgs = [], aImgs = [], gImgs = [], lImgs = [], bImgs = [];
+var mImgs = [], mBgImg = null, kImgs = [], tBgImg = null, zImgs = [], aImgs = [], gImgs = [], lImgs = [], bImgs = [], uImgs = [];
 const slotVideos = new Set();       // every slot/background <video> in use
 const pool = document.createElement('div');   // videos live in the page (invisible) so browsers keep decoding them
 pool.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none';
@@ -908,7 +951,7 @@ function loadMedia(input, key, done) {
 }
 function dropMedia(m) { if (m && m.pause) { m.pause(); m.removeAttribute('src'); m.load(); m.remove(); slotVideos.delete(m); } }
 function pruneVideos() {   // forget videos no longer placed anywhere
-  const used = new Set([...mImgs, ...kImgs, ...zImgs, ...aImgs, ...gImgs, ...lImgs, ...bImgs, mBgImg, tBgImg].filter(Boolean));
+  const used = new Set([...mImgs, ...kImgs, ...zImgs, ...aImgs, ...gImgs, ...lImgs, ...bImgs, ...uImgs, mBgImg, tBgImg].filter(Boolean));
   slotVideos.forEach(v => { if (!used.has(v)) dropMedia(v); });
 }
 window.hasMovingMedia = () => slotVideos.size > 0;
@@ -941,6 +984,10 @@ for (let n = 1; n <= 3; n++) {
 for (let n = 1; n <= 3; n++) {
   $('bPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'b' + n, m => { bImgs[n - 1] = m; }));
   mediaRemovers['bPhoto' + n] = () => { bImgs[n - 1] = null; latest['b' + n] = null; pruneVideos(); draw(); };
+}
+for (let n = 1; n <= 4; n++) {
+  $('uPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'u' + n, m => { uImgs[n - 1] = m; }));
+  mediaRemovers['uPhoto' + n] = () => { uImgs[n - 1] = null; latest['u' + n] = null; pruneVideos(); draw(); };
 }
 mediaRemovers.mBgFile = () => { mBgImg = null; latest.mBg = null; pruneVideos(); draw(); };
 mediaRemovers.tBgFile = () => { tBgImg = null; latest.tBg = null; pruneVideos(); draw(); };
@@ -1378,6 +1425,7 @@ draw();
     if (st === 'grid') for (let i = 1; i <= 9; i++) t.push(['grid.' + i, 'Cell ' + i]);
     if (st === 'strip') for (let i = 1; i <= 3; i++) t.push(['strip.' + i, 'Box ' + i]);
     if (st === 'booth') for (let i = 1; i <= 3; i++) t.push(['booth.' + i, 'Box ' + i]);
+    if (st === 'quad') for (let i = 1; i <= 4; i++) t.push(['quad.' + i, 'Cell ' + i]);
     return t;
   }
   function fillTargets() {
