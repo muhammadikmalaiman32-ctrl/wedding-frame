@@ -558,7 +558,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=34"></script>
+<script src="frames.js?v=35"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -587,16 +587,26 @@ const SCRIPT_FONTS = {
     for (const f of list) {
       const o = document.createElement('option'); o.value = o.textContent = f; og.appendChild(o);
       const b = document.createElement('button'); b.type = 'button'; b.dataset.font = f;
-      b.innerHTML = `<span class="sample" style="font-family:'${f}',cursive">Anna &amp; Junior</span><span class="fname">${f}</span>`;
+      b.innerHTML = `<span class="sample" data-font="${f}">Anna &amp; Junior</span><span class="fname">${f}</span>`;
       b.onclick = () => { sel.value = f; sel.dispatchEvent(new Event('input')); };
       grid.appendChild(b);
     }
     sel.appendChild(og);
   }
   sel.value = 'Great Vibes';
+  // Load each font's file only when its sample is actually on screen (saves ~60 downloads on phones).
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.style.fontFamily = `'${e.target.dataset.font}', cursive`; io.unobserve(e.target);
+  }), { root: grid, rootMargin: '120px' }) : null;
+  grid.querySelectorAll('.sample').forEach(sp => io ? io.observe(sp) : (sp.style.fontFamily = `'${sp.dataset.font}', cursive`));
 })();
+let gridKey = '';
 function syncGrid() {
   const v = document.getElementById('scriptFont').value;
+  const key = v + '|' + (document.getElementById('names').value || '');
+  if (key === gridKey) return;   // nothing changed for the font list
+  gridKey = key;
   document.querySelectorAll('#fontGrid button').forEach(b => b.classList.toggle('on', b.dataset.font === v));
   const sample = document.getElementById('names').value || 'Anna & Junior';
   document.querySelectorAll('#fontGrid .sample').forEach(s => s.textContent = sample);
@@ -604,6 +614,15 @@ function syncGrid() {
 
 const W = 1080, H = 1920;
 const c = document.getElementById('c'), ctx = c.getContext('2d');
+let full = null, fctx = null;   // 1080x1920 canvas, made only when a PNG or video is exported
+function fullCanvas() { if (!full) { full = document.createElement('canvas'); full.width = W; full.height = H; fctx = full.getContext('2d'); } return full; }
+let pScale = 1;   // preview pixels per frame unit
+function sizePreview() {
+  const r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(180, Math.min(W, Math.round((r.width || 360) * dpr)));
+  if (c.width !== w) { c.width = w; c.height = Math.round(w * H / W); }
+  pScale = c.width / W;
+}
 const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
@@ -626,17 +645,34 @@ function spaced(txt, x, y, spacing) {
   return total;
 }
 
-function draw(forExport = false) {
+function frameOptions(preview) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
   o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg; o.zImgs = zImgs; o.aImgs = aImgs;
-  o._preview = !forExport && !window.exportBusy;
+  o._preview = preview;
   o.layouts = window.getLayouts ? window.getLayouts() : null;
   o.adj = window.getAdj ? window.getAdj() : null;
-  if (o._preview) o._hits = [];
+  return o;
+}
+// Full-size frame for PNG and video export (never shown, no editing marks).
+function renderFull() {
+  fullCanvas(); fctx.setTransform(1, 0, 0, 1, 0, 0);
+  FRAMES.render(fctx, frameOptions(false));
+  return full;
+}
+window.renderFull = renderFull;
+let lastStyle = null;
+function draw(forExport = false) {
+  if (forExport) return renderFull();
+  const o = frameOptions(!window.exportBusy);
+  o._scale = pScale; o._hits = [];
+  ctx.setTransform(pScale, 0, 0, pScale, 0, 0);
   FRAMES.render(ctx, o);
-  if (o._preview && window.afterRender) window.afterRender(o);
-  document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(o.style));
+  if (window.afterRender) window.afterRender(o);
+  if (o.style !== lastStyle) {   // show only the controls for this frame
+    lastStyle = o.style;
+    document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(o.style));
+  }
   if (!$('wrap').dataset.userbg) {   // preview backdrop suited to the frame (not exported)
     const fr = FRAMES.list.find(f => f.id === o.style);
     $('wrap').style.background = (fr && fr.thumbBg) || '';
@@ -646,13 +682,25 @@ function draw(forExport = false) {
   syncGrid();
 }
 
+const fontsReady = new Set();
 async function loadFontsThenDraw() {
   const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans'), get('mSans'), get('pTitleFont'), 'Oswald', get('rTitleFont'), get('aTitleFont')];
-  try { await Promise.all(fams.map(f => document.fonts.load(`60px "${f}"`, 'AaJj'))); } catch (e) {}
+  const need = fams.filter(f => !fontsReady.has(f));
+  if (need.length) {
+    try { await Promise.all(need.map(f => document.fonts.load(`60px "${f}"`, 'AaJj').then(() => fontsReady.add(f)))); } catch (e) {}
+  }
   draw();
 }
-
-fields.forEach(f => $(f).addEventListener('input', loadFontsThenDraw));
+let drawQueued = false;
+function scheduleDraw() {   // sliders fire many times a frame; draw at most once per frame
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(() => { drawQueued = false; loadFontsThenDraw(); });
+}
+window.scheduleDraw = scheduleDraw;
+fields.forEach(f => $(f).addEventListener('input', scheduleDraw));
+if ('ResizeObserver' in window) new ResizeObserver(() => { sizePreview(); draw(); }).observe(c);
+sizePreview();
 $('style').addEventListener('input', () => history.replaceState(null, '', '?f=' + get('style')));
 
 $('bgFile').addEventListener('change', e => {
@@ -662,11 +710,11 @@ $('bgFile').addEventListener('change', e => {
 });
 
 $('dl').addEventListener('click', () => {
-  draw(true);
+  const out = renderFull();
   const a = document.createElement('a');
   const name = (get('names') || 'frame').replace(/[^\w]+/g, '_');
   a.download = `frame_${name}_1080x1920.png`;
-  const url = c.toDataURL('image/png');
+  const url = out.toDataURL('image/png');
   const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (iOS) { $('saveImg').src = url; $('saveModal').style.display = 'flex'; return; }
   a.href = url; a.click();
@@ -820,7 +868,7 @@ const wanted = { scriptFont: $('scriptFont').value, serifFont: $('serifFont').va
 ['scriptFont', 'serifFont'].forEach(f => $(f).addEventListener('input', () => wanted[f] = $(f).value));
 async function markFonts() {
   for (const sel of ['scriptFont', 'serifFont']) {
-    const opts = [...$(sel).options];
+    const opts = [...$(sel).options].filter(o => o.value === wanted[sel] || o.value === $(sel).value);
     await Promise.all(opts.map(o => document.fonts.load(`60px "${o.value}"`, 'Aa').catch(() => {})));
     for (const opt of opts) {
       const ok = hasFont(opt.value);
@@ -840,15 +888,14 @@ async function markFonts() {
 }
 
 document.fonts.ready.then(markFonts);
-setTimeout(markFonts, 2500);
-setTimeout(markFonts, 8000);
+setTimeout(markFonts, 4000);
 draw();
 </script>
 <script>
 /* ---- Video export: background video/image + current frame + song, 10 seconds ---- */
 (function () {
   const DUR = 10, out = document.createElement('canvas');
-  out.width = 1080; out.height = 1920;
+  out.width = 1; out.height = 1;   // grown to 1080x1920 only while exporting, to save phone memory
   const octx = out.getContext('2d');
   const expVid = document.createElement('video');   // background video: preview (muted) + export (audio via WebAudio)
   expVid.playsInline = true; expVid.preload = 'auto'; expVid.muted = true; expVid.loop = true;
@@ -870,11 +917,15 @@ draw();
   }
 
   const bgSrc = () => (expVid.currentSrc ? expVid : bgImg);
-  function paintBg() {   // preview at half size; the blur scales with it
-    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, 540, 960);
+  function paintBg() {   // preview at screen size; the blur scales with it
+    const bc = $('bgCanvas'), r = bc.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(120, Math.min(540, Math.round((r.width || 270) * dpr)));
+    if (bc.width !== w) { bc.width = w; bc.height = Math.round(w * 1920 / 1080); }
+    const k = bc.width / 1080;
+    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, bc.width, bc.height);
     const src = bgSrc(); if (!src) return;
-    bctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
-    FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, 0.5, true, $('bgGray').checked);
+    bctx.setTransform(k, 0, 0, k, 0, 0);
+    FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, k, true, $('bgGray').checked);
   }
   (function bgLoop() {
     if (window.previewPlaying && expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
@@ -982,14 +1033,16 @@ draw();
       $('exportBar').style.width = '0%';
 
       window.exportBusy = true;
-      await loadFontsThenDraw();   // make sure the frame layer (#c) is current
+      out.width = 1080; out.height = 1920;
+      await loadFontsThenDraw();
+      const layer = renderFull();   // full-size frame layer for the video
       const moving = window.hasMovingMedia && window.hasMovingMedia();
       if (moving) window.restartMedia();
       const frame = () => {
         octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
         const src = hasVid ? expVid : bgImg; if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, 1, true, $('bgGray').checked);
-        if (moving) draw();          // slot videos change every frame, so redraw the frame layer too
-        octx.drawImage(c, 0, 0);
+        if (moving) renderFull();   // slot videos change every frame, so redraw the frame layer too
+        octx.drawImage(layer, 0, 0);
       };
       frame();
 
@@ -1039,6 +1092,7 @@ draw();
       msg('Export failed: ' + (err && err.message ? err.message : err));
     } finally {
       busy = false; window.exportBusy = false; $('exportVid').disabled = false;
+      out.width = 1; out.height = 1;   // give the memory back
       expVid.muted = true;
       if (window.previewPlaying) { if (expVid.currentSrc) expVid.play().catch(() => {}); }
       else { expVid.pause(); if (window.pauseSlotVideos) window.pauseSlotVideos(); paintBg(); draw(); }
