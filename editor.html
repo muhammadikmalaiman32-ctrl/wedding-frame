@@ -6,7 +6,7 @@
 <title>Editor · Wedding Frame</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&family=Reenie+Beanie&family=Homemade+Apple&family=Caveat:wght@500&family=Rock+Salt&family=Kalam:wght@400&family=Oswald:wght@600;700&family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@400;500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=Quicksand:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Bodoni+Moda:wght@400;500&family=Marcellus&family=Nothing+You+Could+Do&family=Reenie+Beanie&family=Homemade+Apple&family=Caveat:wght@500&family=Rock+Salt&family=Kalam:wght@400&family=Oswald:wght@600;700&family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:wght@400;500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=Quicksand:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -241,6 +241,34 @@ everyone who came.</textarea>
   <label>Text &amp; border colour</label><input type="color" id="kColor" value="#ffffff">
   </div>
 
+  <div data-for="story">
+  <h2>Window (your video shows here)</h2>
+  <label>Window top <span class="val" id="rWinYV"></span></label>
+  <input type="range" id="rWinY" min="60" max="900" value="300">
+  <label>Window width <span class="val" id="rWinWV"></span></label>
+  <input type="range" id="rWinW" min="300" max="1080" value="868">
+  <label>Window height <span class="val" id="rWinHV"></span></label>
+  <input type="range" id="rWinH" min="300" max="1500" value="760">
+  <label>Page colour</label><input type="color" id="rBg" value="#4b0f12">
+
+  <h2>Text</h2>
+  <label>Title</label><input type="text" id="rTitle" value="Hold The Moments">
+  <label>Title font</label>
+  <select id="rTitleFont"><option>Italiana</option><option>Bodoni Moda</option><option>Cormorant Garamond</option>
+    <option>Playfair Display</option><option>Cinzel</option><option>Marcellus</option></select>
+  <label>Title size <span class="val" id="rTitleSizeV"></span></label>
+  <input type="range" id="rTitleSize" min="50" max="160" value="96">
+  <label>Space window ↔ title <span class="val" id="rTextGapV"></span></label>
+  <input type="range" id="rTextGap" min="80" max="400" value="175">
+  <label>Story (wraps automatically; Enter = new paragraph)</label>
+  <textarea id="rBody" rows="6">Some moments ask nothing of us except to be held a little longer. A hand reaching for yours, a quiet laugh, a promise made without words. We kept this one so that years from now, we can return to it and remember exactly how it felt to begin.</textarea>
+  <label>Story text size <span class="val" id="rBodySizeV"></span></label>
+  <input type="range" id="rBodySize" min="18" max="48" value="30">
+  <label>Footer</label><input type="text" id="rFooter" value="stories by yourname">
+  <label>Text colour</label><input type="color" id="rColor" value="#f4e9e4">
+  <button class="ghost" id="rRecenter" type="button">↺ Recenter (original window &amp; spacing)</button>
+  </div>
+
   <div data-for="poster">
   <h2>Title</h2>
   <div class="row">
@@ -382,7 +410,7 @@ peace into our hearts</textarea>
   <label>Font script</label>
   <select id="scriptFont"></select>
   <div id="fontGrid"></div>
-  <div data-for="classic setem kolaj flourish"><label>Font serif</label>
+  <div data-for="classic setem kolaj flourish story"><label>Font serif</label>
   <select id="serifFont">
     <option>Cormorant Garamond</option><option>Playfair Display</option><option>Cinzel</option>
     <option>Times New Roman</option><option>Georgia</option>
@@ -458,7 +486,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=29"></script>
+<script src="frames.js?v=30"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -508,7 +536,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -547,7 +575,7 @@ function draw(forExport = false) {
 }
 
 async function loadFontsThenDraw() {
-  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans'), get('mSans'), get('pTitleFont'), 'Oswald'];
+  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans'), get('mSans'), get('pTitleFont'), 'Oswald', get('rTitleFont')];
   try { await Promise.all(fams.map(f => document.fonts.load(`60px "${f}"`, 'AaJj'))); } catch (e) {}
   draw();
 }
@@ -654,6 +682,10 @@ $('tBgFile').addEventListener('change', e => loadMedia(e.target, 'tBg', m => { t
 $('tBgClear').addEventListener('click', () => { tBgImg = null; latest.tBg = null; pruneVideos(); clearInput('tBgFile'); draw(); });
 $('tRecenter').addEventListener('click', () => {
   ['tStampW', 'tStampY', 'tBorder', 'tPerf'].forEach(f => $(f).value = defaults[f]);
+  loadFontsThenDraw();
+});
+$('rRecenter').addEventListener('click', () => {
+  ['rWinY', 'rWinW', 'rWinH', 'rTextGap'].forEach(f => $(f).value = defaults[f]);
   loadFontsThenDraw();
 });
 $('pRecenter').addEventListener('click', () => {

@@ -19,6 +19,8 @@
       thumbBg: 'radial-gradient(70% 55% at 45% 40%, #8a8475 0%, #5b5547 55%, #2f2b24 100%)' },
     { id: 'poster', name: 'Movie Poster', desc: 'Handwritten film title, starring line and film credits in yellow.',
       thumbBg: 'radial-gradient(60% 45% at 50% 42%, #e9e2b8 0%, #9c9467 35%, #4b4a2e 70%, #1e2014 100%)' },
+    { id: 'story', name: 'Story', desc: 'Solid colour page, video in a window, title and a short story below.',
+      thumbBg: 'radial-gradient(60% 30% at 50% 28%, #6f8f55 0%, #3e5a30 60%, #24361c 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -141,6 +143,9 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    rBg: '#4b0f12', rWinY: 300, rWinW: 868, rWinH: 760, rTitle: 'Hold The Moments', rTitleFont: 'Italiana',
+    rTitleSize: 96, rTextGap: 175, rBodySize: 30, rColor: '#f4e9e4', rFooter: 'stories by yourname',
+    rBody: 'Some moments ask nothing of us except to be held a little longer. A hand reaching for yours, a quiet laugh, a promise made without words. We kept this one so that years from now, we can return to it and remember exactly how it felt to begin.',
     pCredit1: 'PHOTOGRAPHER // NAME', pCredit2: 'A FILM BY // STUDIO', pCredit3: 'VIDEOGRAPHER // NAME', pCreditY: 1790,
   };
 
@@ -574,6 +579,44 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
 
+  // ---- "Story": solid colour page with a window for the video, a title, a paragraph and a footer ----
+  function wrapLines(ctx, text, maxW) {
+    const out = [];
+    String(text || '').split('\n').forEach(par => {
+      let line = '';
+      par.split(/\s+/).filter(Boolean).forEach(w => {
+        const t = line ? line + ' ' + w : w;
+        if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function renderStory(ctx, o) {
+    const ww = o.rWinW, wh = o.rWinH, wx = (W - ww) / 2, wy = o.rWinY;
+    ctx.fillStyle = o.rBg; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(wx, wy, ww, wh); ctx.restore();
+    if (o._hits) o._hits.push({ id: 'window', label: 'Window', x: wx, y: wy, w: ww, h: wh });
+
+    ctx.fillStyle = o.rColor; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const ty = wy + wh + o.rTextGap;
+    ctx.font = `400 ${o.rTitleSize}px "${o.rTitleFont}", ${o._serif}`;
+    const tw = ctx.measureText(o.rTitle).width, maxT = W - 140;
+    if (tw > maxT) ctx.font = `400 ${o.rTitleSize * maxT / tw}px "${o.rTitleFont}", ${o._serif}`;
+    ctx.fillText(o.rTitle, W / 2, ty);
+
+    const bs = o.rBodySize, lh = bs * 1.42;
+    ctx.font = `400 ${bs}px ${o._serif}`;
+    const lines = wrapLines(ctx, o.rBody, Math.min(ww, W - 160));
+    lines.forEach((ln, i) => ctx.fillText(ln, W / 2, ty + bs * 2.6 + i * lh));
+
+    if (o.rFooter) {
+      ctx.font = `400 26px ${o._serif}`;
+      spaced(ctx, '-  ' + o.rFooter.split('').join(' ') + '  -', W / 2, H - 130, 7);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -616,6 +659,7 @@
     if (o.style === 'momen') { renderMomen(ctx, o); return; }
     if (o.style === 'flourish') { renderFlourish(ctx, o); return; }
     if (o.style === 'poster') { renderPoster(ctx, o); return; }
+    if (o.style === 'story') { renderStory(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
