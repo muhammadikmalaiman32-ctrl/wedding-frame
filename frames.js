@@ -1105,7 +1105,10 @@
       const gray = i >= 3 && i <= 5 ? o.wMidGray : o.wSideGray;
       if (!o.wPaperOn) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(x, y, w, h); ctx.restore(); }
       if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['mosaic.' + (i + 1)], 0, o._scale, true, gray);
-      else if (o._preview) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.06)'; ctx.fillRect(x, y, w, h); ctx.restore(); slotNumber(ctx, i + 1, x, y, w, h, '#888888'); }
+      else {   // empty box: soft grey so the layout shows (numbered in the editor preview)
+        if (o.wPaperOn) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.07)'; ctx.fillRect(x, y, w, h); ctx.restore(); }
+        if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, '#888888');
+      }
       if (o.wBorder > 0) { ctx.save(); ctx.strokeStyle = o.wColor; ctx.lineWidth = o.wBorder; ctx.strokeRect(x, y, w, h); ctx.restore(); }
     });
     ctx.fillStyle = o.wColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
