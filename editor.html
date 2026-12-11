@@ -838,7 +838,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=58"></script>
+<script src="frames.js?v=59"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1176,6 +1176,8 @@ async function loadMedia(input, key, done) {
     if (cur()) uploadStatus(input, 'err', '✗ Could not open this file' + (e && e.message ? ': ' + e.message : '') + '.');
   }
 }
+// A removed video/song keeps its old currentSrc in some browsers: only the src attribute says it is still there.
+function srcOf(el) { return el && el.getAttribute('src') ? (el.currentSrc || el.src) : ''; }
 function dropMedia(m) { if (m && m.pause) { m.pause(); m.removeAttribute('src'); m.load(); m.remove(); slotVideos.delete(m); } }
 function pruneVideos() {   // forget videos no longer placed anywhere
   const used = new Set([...wImgs, ...mImgs, ...kImgs, ...zImgs, ...aImgs, ...gImgs, ...lImgs, ...bImgs, ...uImgs, ...xImgs, ...vImgs, vBig, mBgImg, tBgImg].filter(Boolean));
@@ -1364,7 +1366,7 @@ draw();
     return actx.resume();
   }
 
-  const bgSrc = () => (expVid.currentSrc ? expVid : bgImg);
+  const bgSrc = () => (srcOf(expVid) ? expVid : bgImg);
   const bgBlurAmt = () => ($('bgBlurOn').checked ? +$('bgBlur').value : 0);
   // Cinematic light overlays (made for this site, light on black): added with "screen", so black = no change.
   const OVERLAYS = [['', 'None'], ['gold', 'Golden bokeh'], ['forest', 'Forest bokeh'], ['night', 'Night bokeh'],
@@ -1418,7 +1420,7 @@ draw();
     drawOverlay(bctx);
   }
   (function bgLoop() {
-    if (window.previewPlaying && expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
+    if (window.previewPlaying && srcOf(expVid) && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
     setTimeout(() => requestAnimationFrame(bgLoop), 1000 / 30);
   })();
   $('bgBlur').addEventListener('input', paintBg);
@@ -1465,7 +1467,7 @@ draw();
   let songLoop = null;
   window.songPreview = {
     play: async () => {
-      if (!songEl.currentSrc || busy) return;
+      if (!srcOf(songEl) || busy) return;
       await ensureAudio();
       if (srcSong) { srcSong.disconnect(); srcSong.connect(actx.destination); }   // make it audible again after an export
       const start = +$('songStart').value;
@@ -1476,10 +1478,10 @@ draw();
     },
     pause: () => { clearInterval(songLoop); songEl.pause(); }
   };
-  window.bgVideo = { play: () => { if (expVid.currentSrc) expVid.play().catch(() => {}); }, pause: () => { expVid.pause(); paintBg(); } };
+  window.bgVideo = { play: () => { if (srcOf(expVid)) expVid.play().catch(() => {}); }, pause: () => { expVid.pause(); paintBg(); } };
   $('vidStart').addEventListener('input', () => {
     $('vidStartV').textContent = fmt($('vidStart').value);
-    if (expVid.currentSrc) { expVid.currentTime = +$('vidStart').value; paintBg(); }
+    if (srcOf(expVid)) { expVid.currentTime = +$('vidStart').value; paintBg(); }
   });
   $('songFile').addEventListener('change', e => {
     const inp = e.target, f = inp.files[0]; if (!f) return;
@@ -1570,8 +1572,8 @@ draw();
         any = true;
       } catch (e) {}   // a video without sound, or a format the browser can't decode: just skip it
     }
-    if (songEl.currentSrc) await add(songEl.currentSrc, +$('songStart').value, +$('songVol').value / 100);
-    if (expVid.currentSrc && $('keepVidAudio').checked) await add(expVid.currentSrc, +$('vidStart').value, 1);
+    if (srcOf(songEl)) await add(srcOf(songEl), +$('songStart').value, +$('songVol').value / 100);
+    if (srcOf(expVid) && $('keepVidAudio').checked) await add(srcOf(expVid), +$('vidStart').value, 1);
     return any ? oac.startRendering() : null;
   }
   async function aacOK() {
@@ -1579,7 +1581,7 @@ draw();
     try { return (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 })).supported; } catch (e) { return false; }
   }
   let lastAudio = null;
-  const wantSoundNow = () => !!songEl.currentSrc || (!!expVid.currentSrc && $('keepVidAudio').checked);
+  const wantSoundNow = () => !!srcOf(songEl) || (!!srcOf(expVid) && $('keepVidAudio').checked);
   // Open the finished file like a player would: is there a picture, and is there sound?
   async function checkFile(blob) {
     const res = { pic: null, sound: null, dur: 0 };   // null = could not tell
@@ -1649,7 +1651,7 @@ draw();
       let ain;
       if (audio) { await ff.writeFile('a.wav', wavOf(audio)); ain = ['-i', 'a.wav']; }
       else {   // the browser couldn't decode the song itself: let the converter read the file
-        const raw = new Uint8Array(await (await fetch(songEl.currentSrc)).arrayBuffer());
+        const raw = new Uint8Array(await (await fetch(srcOf(songEl))).arrayBuffer());
         await ff.writeFile('a.bin', raw);
         const vol = +$('songVol').value / 100;
         ain = ['-ss', String(+$('songStart').value), '-t', String(DUR), '-i', 'a.bin'];
@@ -1681,23 +1683,31 @@ draw();
 
   function makeFrame(hasVid) {
     const layer = renderFull(), moving = window.hasMovingMedia && window.hasMovingMedia();
-    return () => {
-      octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
+    const paintBack = c => {
+      c.fillStyle = '#000'; c.fillRect(0, 0, 1080, 1920);
       const src = hasVid ? expVid : bgImg;
-      if (src) { FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), 1, true, $('bgGray').checked); drawDark(octx); }
-      drawOverlay(octx);
+      if (src) { FRAMES.placeMedia(c, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), 1, true, $('bgGray').checked); drawDark(c); }
+      drawOverlay(c);
+    };
+    // A photo background never changes: blur it once and reuse the finished picture for all 500 frames.
+    let back = null;
+    if (!hasVid) { back = document.createElement('canvas'); back.width = 1080; back.height = 1920; paintBack(back.getContext('2d')); }
+    return () => {
+      if (back) octx.drawImage(back, 0, 0); else paintBack(octx);
       if (moving) renderFull();   // slot videos change every frame, so redraw the frame layer too
       octx.drawImage(layer, 0, 0);
     };
   }
 
   async function exportExact(cfg) {
+    const T0 = performance.now(), tm = window.exportTimes = {};
     await loadMuxer();
     msg('Preparing sound…');
     const audio = await renderAudio(); lastAudio = audio;
     const aChunks = audio && await aacOK() ? await encodeAac(audio).catch(() => []) : [];
     const withAudio = aChunks.length > 0;
-    const hasVid = !!expVid.currentSrc;
+    if (!withAudio && audio) getFF().catch(() => {});   // sound will be joined by the converter: load it now, in parallel
+    const hasVid = !!srcOf(expVid);
     const vids = [...(window.slotVideos || [])]; if (hasVid) vids.push(expVid);
 
     const { Muxer, ArrayBufferTarget } = window.Mp4Muxer;
@@ -1748,7 +1758,8 @@ draw();
           const c = st.pool.pop() || Object.assign(document.createElement('canvas'), { width: cw, height: ch });
           c.getContext('2d').drawImage(v, 0, 0, cw, ch);
           st.q.push({ t: t + st.lap * st.dur, c });
-          if (st.q.length > 14 && !v.paused) v.pause();   // far ahead of the writer: wait
+          if (st.q.length > 8 && v.playbackRate > 0.25) v.playbackRate = Math.max(0.25, v.playbackRate * 0.8);   // writer is slower: ease off
+          if (st.q.length > 16 && !v.paused) v.pause();   // far ahead of the writer: wait
           v.requestVideoFrameCallback(grab);
         };
         v.requestVideoFrameCallback(grab);
@@ -1757,7 +1768,7 @@ draw();
         st.q.push({ t: st.start, c: c0 }); st.last = st.start;
       });
     }
-    let rate = 0.5;
+    let rate = exact ? 1 : 0.5;   // exact capture: full speed is safe, the copies carry their own times
     vids.forEach(v => { v.playbackRate = rate; });
     await Promise.all(vids.map(startPlaying));
 
@@ -1770,15 +1781,16 @@ draw();
         for (const v of vids) {   // wait until this video has shown the frame for this moment
           const st = caps.get(v), want = st.start + i / FPS;
           const t0 = performance.now();
-          while (!(st.q.length && st.q[st.q.length - 1].t >= want - st.step * 0.5)) {
+          while (!st.dead && !(st.q.length && st.q[st.q.length - 1].t >= want - st.step * 0.5)) {
             if (v.paused && st.q.length < 6) v.play().catch(() => {});
-            if (performance.now() - t0 > 4000) break;   // stuck video: keep its last frame
+            if (performance.now() - t0 > 4000) { st.dead = true; console.warn('export: a video stopped giving frames'); break; }   // keep its last frame, never wait for it again
             await sleep(4);
           }
           // newest copy that is not later than this moment
           let k = 0; while (k + 1 < st.q.length && st.q[k + 1].t <= want + st.step * 0.5) k++;
           for (let d = 0; d < k; d++) st.pool.push(st.q.shift().c);   // older copies get reused
           frameOf.set(v, st.q[0].c);
+          if (st.q.length < 3 && v.playbackRate < 1) v.playbackRate = Math.min(1, v.playbackRate * 1.25);   // writer caught up: speed back up
           if (v.paused && st.q.length < 6) v.play().catch(() => {});
         }
       } else if (vids.length) {   // browsers without requestVideoFrameCallback: play slowly in step with the clock
@@ -1793,16 +1805,17 @@ draw();
       if (i % 5 === 0) $('exportBar').style.width = (i / TOTAL * 100).toFixed(1) + '%';
     }
     window.FRAMES_frameOf = null; caps.clear();
+    tm.frames = Math.round(performance.now() - T0);
     await vEnc.flush(); vEnc.close();
     if (encErr) throw encErr;
     vids.forEach(v => { v.pause(); v.playbackRate = 1; });
     muxer.finalize();
     $('exportBar').style.width = '100%';
     const silent = new Blob([muxer.target.buffer], { type: 'video/mp4' });
-    const wantSound = !!songEl.currentSrc || (hasVid && $('keepVidAudio').checked);
+    const wantSound = !!srcOf(songEl) || (hasVid && $('keepVidAudio').checked);
     if (withAudio || !wantSound) return { blob: silent, ext: 'mp4', note: '' };
     // this browser can't encode AAC itself (many iPhones / Android phones): join the sound with the converter
-    try { return await muxSound(silent, audio); }
+    try { const j = await muxSound(silent, audio); tm.join = Math.round(performance.now() - T0); return j; }
     catch (e) { console.warn('muxSound failed, recording live instead', e); }
     return addSoundLive(silent, audio);   // last resort: play the smooth video once more and record it with the song
   }
@@ -1865,7 +1878,7 @@ draw();
     const gSong = actx.createGain(), gVid = actx.createGain();
     gSong.gain.value = +$('songVol').value / 100; gVid.gain.value = 1;
     gSong.connect(dest); gVid.connect(dest);
-    const hasVid = !!expVid.currentSrc, hasSong = !!songEl.currentSrc;
+    const hasVid = !!srcOf(expVid), hasSong = !!srcOf(songEl);
     if (hasSong) { srcSong = srcSong || actx.createMediaElementSource(songEl); srcSong.disconnect(); srcSong.connect(gSong); }
     if (hasVid) {
       srcVid = srcVid || actx.createMediaElementSource(expVid); srcVid.disconnect();
@@ -1915,6 +1928,7 @@ draw();
     busy = true; $('exportVid').disabled = true; $('exportResult').hidden = true; stopTest();
     $('exportBar').style.width = '0%'; msg('Getting ready…');
     window.exportBusy = true;
+    const tClick = performance.now();
     try {
       for (let i = 0; i < 40 && window.ovReady && !window.ovReady(); i++) await sleep(100);   // overlay picture loaded first
       const cfg = await pickCodec();
@@ -1941,7 +1955,7 @@ draw();
         if (!ok(chk)) await attempt('record', () => addSoundLive(base0, mix));
       }
       if (cfg && (!r || chk.pic === false)) await attempt('live', () => exportRealtime());   // picture missing: record the screen instead
-      console.info('export checks', tried.join(' | '));
+      console.info('export checks', tried.join(' | '), JSON.stringify(window.exportTimes || {}), Math.round(performance.now() - tClick) + ' ms');
       if (!r) throw new Error('could not make the video (' + tried.join(', ') + ').');
       if (!ok(chk)) r.note = (r.note || '') + '. ⚠ ' + (chk.pic === false ? 'The picture looks empty' : 'No sound was found in the file') +
         ' — send a screenshot of this message. Code: ' + tried.join(' ; ');
@@ -1961,7 +1975,7 @@ draw();
       out.width = 1; out.height = 1;   // give the memory back
       expVid.muted = true; expVid.playbackRate = 1;
       (window.slotVideos || []).forEach(v => { v.playbackRate = 1; });
-      if (window.previewPlaying) { if (expVid.currentSrc) expVid.play().catch(() => {}); }
+      if (window.previewPlaying) { if (srcOf(expVid)) expVid.play().catch(() => {}); }
       else { expVid.pause(); if (window.pauseSlotVideos) window.pauseSlotVideos(); paintBg(); draw(); }
     }
   });
