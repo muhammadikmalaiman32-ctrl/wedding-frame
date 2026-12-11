@@ -37,6 +37,8 @@
       thumbBg: 'radial-gradient(70% 50% at 50% 45%, #5a5a5a 0%, #2d2d2d 60%, #121212 100%)' },
     { id: 'split', name: 'Split', desc: 'One big photo on half the screen; a coloured panel with three numbered photos on the other.',
       thumbBg: 'linear-gradient(90deg, #6a6f74 0 50%, #4a080b 50%)' },
+    { id: 'mosaic', name: 'Mosaic', desc: 'Nine photos in three staggered columns on white; black & white sides, colour middle, script text.',
+      thumbBg: '#ffffff' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -308,6 +310,8 @@
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
     vSide: 'right', vPanel: '#4a080b', vBorder: 4, vLabels: true, vColor: '#ffffff', vBig: null, vImgs: [],
     vQuote: 'Every step\nwas part of\nthe journey', vQuoteSize: 46, vShift: 0,
+    wTitle: 'Wedding Day', wDate: '20 · 06 · 26', wNames: 'Aiman & Farah', wTextSize: 64, wColor: '#222222',
+    wPaper: '#ffffff', wPaperOn: true, wRatio: '2:3', wGap: 26, wSideGray: true, wMidGray: false, wBorder: 0, wImgs: [],
     xMono1: 'A', xMono2: 'F', xMonoSize: 130, xLabel1: 'Story of Love', xLabel2: 'Wedding Story',
     xName1: 'AIMAN', xName2: 'FARAH', xNameSize: 40, xBorder: 5, xColor: '#ffffff', xImgs: [],
     xQuote: 'The best things in life are better with you.\nEvery day with you is the best day of my life.',
@@ -1076,6 +1080,42 @@
     lines.forEach((ln, i) => ctx.fillText(ln, x0 + W / 4 + 60, 250 + o.vShift + (i - (lines.length - 1) / 2) * qs * 0.95));
   }
 
+  // ---- "Mosaic": three columns of three photos, the side columns sit half a box lower ----
+  // Slots: 1-3 left column (top to bottom), 4-6 middle, 7-9 right.
+  function mosaicLayout(o) {
+    const M = 70, G = o.wGap, cw = (W - 2 * M - 2 * G) / 3;
+    const [rw, rh] = String(o.wRatio || '2:3').split(':').map(Number), h = cw * rh / rw, off = h / 2;
+    const span = 3 * h + 2 * G + off, y0 = (H - span) / 2, boxes = [];
+    [0, 1, 2].forEach(col => {
+      const x = M + col * (cw + G), top = col === 1 ? y0 : y0 + off;
+      for (let r = 0; r < 3; r++) boxes.push([x, top + r * (h + G), cw, h]);
+    });
+    return { M, G, cw, h, off, y0, boxes,
+      title: [M + cw / 2, y0 + off / 2], date: [M + 2 * (cw + G) + cw / 2, y0 + off / 2],
+      names: [W / 2, y0 + 3 * h + 2 * G + off / 2], sideMax: cw + 2 * Math.min(G, M) - 16, midMax: cw + 2 * G - 16, maxH: off * 0.62 };
+  }
+  function fitScript(ctx, o, text, size, maxW) {   // shrink the script text until it fits its space
+    let fs = size;
+    for (;;) { ctx.font = `${fs}px ${o._script}`; if (ctx.measureText(text).width <= maxW || fs <= 20) return fs; fs -= 2; }
+  }
+  function renderMosaic(ctx, o) {
+    const L = mosaicLayout(o), imgs = o.wImgs || [];
+    if (o.wPaperOn) { ctx.fillStyle = o.wPaper; ctx.fillRect(0, 0, W, H); }
+    L.boxes.forEach(([x, y, w, h], i) => {
+      const gray = i >= 3 && i <= 5 ? o.wMidGray : o.wSideGray;
+      if (!o.wPaperOn) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(x, y, w, h); ctx.restore(); }
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['mosaic.' + (i + 1)], 0, o._scale, true, gray);
+      else if (o._preview) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.06)'; ctx.fillRect(x, y, w, h); ctx.restore(); slotNumber(ctx, i + 1, x, y, w, h, '#888888'); }
+      if (o.wBorder > 0) { ctx.save(); ctx.strokeStyle = o.wColor; ctx.lineWidth = o.wBorder; ctx.strokeRect(x, y, w, h); ctx.restore(); }
+    });
+    ctx.fillStyle = o.wColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [[o.wTitle, L.title, L.sideMax], [o.wDate, L.date, L.sideMax], [o.wNames, L.names, L.midMax]].forEach(([t, [x, y], mw]) => {
+      if (!t) return;
+      fitScript(ctx, o, t, Math.min(o.wTextSize, L.maxH), mw); ctx.fillText(t, x, y);
+    });
+  }
+  window.FRAMES_mosaicLayout = mosaicLayout;
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -1127,6 +1167,7 @@
     if (o.style === 'quad') { renderQuad(ctx, o); return; }
     if (o.style === 'cascade') { renderCascade(ctx, o); return; }
     if (o.style === 'split') { renderSplit(ctx, o); return; }
+    if (o.style === 'mosaic') { renderMosaic(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;

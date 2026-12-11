@@ -264,6 +264,37 @@ everyone who came.</textarea>
   <label>Text &amp; border colour</label><input type="color" id="kColor" value="#ffffff">
   </div>
 
+  <div data-for="mosaic">
+  <h2>Photos</h2>
+  <div class="hint" style="margin:0 0 6px">Nine photos or videos in three columns. The side columns sit half a box lower.</div>
+  <label>Photo 1 (Left column · top)</label><input type="file" id="wPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 2 (Left column · middle)</label><input type="file" id="wPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 3 (Left column · bottom)</label><input type="file" id="wPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 4 (Middle column · top)</label><input type="file" id="wPhoto4" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 5 (Middle column · middle)</label><input type="file" id="wPhoto5" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 6 (Middle column · bottom)</label><input type="file" id="wPhoto6" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 7 (Right column · top)</label><input type="file" id="wPhoto7" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 8 (Right column · middle)</label><input type="file" id="wPhoto8" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 9 (Right column · bottom)</label><input type="file" id="wPhoto9" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box shape</label>
+  <select id="wRatio"><option value="2:3">2:3 tall (fills the screen)</option><option value="3:4">3:4</option><option value="4:5">4:5 (like the reference)</option></select>
+  <label>Gap between boxes <span class="val" id="wGapV"></span></label><input type="range" id="wGap" min="8" max="50" value="26">
+  <label class="chk"><input type="checkbox" id="wSideGray" checked> Side columns black &amp; white</label>
+  <label class="chk"><input type="checkbox" id="wMidGray"> Middle column black &amp; white</label>
+  <label class="chk"><input type="checkbox" id="wPaperOn" checked> Plain paper background (untick to show your own background photo/video)</label>
+  <div class="row">
+    <div><label>Paper colour</label><input type="color" id="wPaper" value="#ffffff"></div>
+    <div><label>Box border <span class="val" id="wBorderV"></span></label><input type="range" id="wBorder" min="0" max="10" value="0"></div>
+  </div>
+
+  <h2>Text</h2>
+  <label>Top left</label><input type="text" id="wTitle" value="Wedding Day">
+  <label>Top right (date)</label><input type="text" id="wDate" value="20 · 06 · 26">
+  <label>Bottom (names)</label><input type="text" id="wNames" value="Aiman &amp; Farah">
+  <label>Text size <span class="val" id="wTextSizeV"></span></label><input type="range" id="wTextSize" min="30" max="110" value="64">
+  <label>Text colour</label><input type="color" id="wColor" value="#222222">
+  </div>
+
   <div data-for="split">
   <h2>Photos</h2>
   <div class="hint" style="margin:0 0 6px">One big photo or video fills half the screen; the coloured half holds three smaller ones.</div>
@@ -807,7 +838,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=54"></script>
+<script src="frames.js?v=55"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -876,7 +907,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','bgBlurOn','bgOverlay','bgOverlayOp','bgDark','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','wTitle','wDate','wNames','wTextSize','wColor','wPaper','wPaperOn','wRatio','wGap','wSideGray','wMidGray','wBorder','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','bgBlurOn','bgOverlay','bgOverlayOp','bgDark','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -897,7 +928,7 @@ function spaced(txt, x, y, spacing) {
 function frameOptions(preview) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
-  o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg; o.zImgs = zImgs; o.aImgs = aImgs; o.gImgs = gImgs; o.lImgs = lImgs; o.bImgs = bImgs; o.uImgs = uImgs; o.xImgs = xImgs; o.vImgs = vImgs; o.vBig = vBig;
+  o.tBgImg = tBgImg; o.wImgs = wImgs; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg; o.zImgs = zImgs; o.aImgs = aImgs; o.gImgs = gImgs; o.lImgs = lImgs; o.bImgs = bImgs; o.uImgs = uImgs; o.xImgs = xImgs; o.vImgs = vImgs; o.vBig = vBig;
   o.uGray = [1, 2, 3, 4].map(n => get('uGray' + n)); o.uCard = +get('uCard');
   o.gGray = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => get('gGray' + n));
   o._preview = preview;
@@ -983,7 +1014,7 @@ $('reset').addEventListener('click', () => {
 });
 
 // ---- Uploaded media for slots and frame backgrounds: picture or video (kept in memory, not saved) ----
-var mImgs = [], mBgImg = null, kImgs = [], tBgImg = null, zImgs = [], aImgs = [], gImgs = [], lImgs = [], bImgs = [], uImgs = [], xImgs = [], vImgs = [], vBig = null;
+var wImgs = [], mImgs = [], mBgImg = null, kImgs = [], tBgImg = null, zImgs = [], aImgs = [], gImgs = [], lImgs = [], bImgs = [], uImgs = [], xImgs = [], vImgs = [], vBig = null;
 const slotVideos = new Set();       // every slot/background <video> in use
 window.slotVideos = slotVideos;
 const pool = document.createElement('div');   // videos live in the page (invisible) so browsers keep decoding them
@@ -1147,7 +1178,7 @@ async function loadMedia(input, key, done) {
 }
 function dropMedia(m) { if (m && m.pause) { m.pause(); m.removeAttribute('src'); m.load(); m.remove(); slotVideos.delete(m); } }
 function pruneVideos() {   // forget videos no longer placed anywhere
-  const used = new Set([...mImgs, ...kImgs, ...zImgs, ...aImgs, ...gImgs, ...lImgs, ...bImgs, ...uImgs, ...xImgs, ...vImgs, vBig, mBgImg, tBgImg].filter(Boolean));
+  const used = new Set([...wImgs, ...mImgs, ...kImgs, ...zImgs, ...aImgs, ...gImgs, ...lImgs, ...bImgs, ...uImgs, ...xImgs, ...vImgs, vBig, mBgImg, tBgImg].filter(Boolean));
   slotVideos.forEach(v => { if (!used.has(v)) dropMedia(v); });
 }
 window.hasMovingMedia = () => slotVideos.size > 0;
@@ -1164,6 +1195,10 @@ const clearInput = id => { $(id).value = ''; const st = document.getElementById(
 [1, 2, 3, 4, 5, 6].forEach(n => $('mPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'm' + n, m => { mImgs[n - 1] = m; })));
 for (let n = 1; n <= 6; n++) mediaRemovers['mPhoto' + n] = () => { mImgs[n - 1] = null; latest['m' + n] = null; pruneVideos(); draw(); };
 for (let n = 1; n <= 5; n++) mediaRemovers['kPhoto' + n] = () => { kImgs[n - 1] = null; latest['k' + n] = null; pruneVideos(); draw(); };
+for (let n = 1; n <= 9; n++) {
+  $('wPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'w' + n, m => { wImgs[n - 1] = m; }));
+  mediaRemovers['wPhoto' + n] = () => { wImgs[n - 1] = null; latest['w' + n] = null; pruneVideos(); draw(); };
+}
 [1, 2, 3].forEach(n => $('zPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'z' + n, m => { zImgs[n - 1] = m; })));
 for (let n = 1; n <= 3; n++) mediaRemovers['zPhoto' + n] = () => { zImgs[n - 1] = null; latest['z' + n] = null; pruneVideos(); draw(); };
 [1, 2, 3].forEach(n => $('aPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'a' + n, m => { aImgs[n - 1] = m; })));
@@ -2049,6 +2084,7 @@ draw();
     if (st === 'booth') for (let i = 1; i <= 3; i++) t.push(['booth.' + i, 'Box ' + i]);
     if (st === 'quad') for (let i = 1; i <= 4; i++) t.push(['quad.' + i, 'Cell ' + i]);
     if (st === 'cascade') for (let i = 1; i <= 4; i++) t.push(['cascade.' + i, 'Photo ' + i]);
+    if (st === 'mosaic') for (let i = 1; i <= 9; i++) t.push(['mosaic.' + i, 'Photo ' + i]);
     if (st === 'split') { t.push(['split.big', 'Big photo (half screen)']); for (let i = 1; i <= 3; i++) t.push(['split.' + i, 'Photo ' + i]); }
     return t;
   }
