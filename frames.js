@@ -27,6 +27,8 @@
       thumbBg: 'linear-gradient(180deg, #e4e6df 0%, #cfd3c6 30%, #7d9468 60%, #4f6b3c 100%)' },
     { id: 'grid', name: 'Grid 3×3', desc: 'Nine 9:16 cells filling the screen, each with its own photo or video.',
       thumbBg: 'repeating-linear-gradient(90deg, #4c5c3e 0 32%, #1b1b1b 32% 33.5%), #4c5c3e' },
+    { id: 'strip', name: 'Filmstrip', desc: 'Three stacked wide boxes with dark borders, slanted script and a save-the-date line.',
+      thumbBg: 'radial-gradient(80% 60% at 50% 45%, #4f7a3a 0%, #2f5224 55%, #1a2e14 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -152,6 +154,9 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    lTop: 270, lW: 720, lGap: 14, lH1: 192, lH2: 322, lH3: 200, lBorder: 4, lBorderColor: '#111111', lImgs: [],
+    lLine1: 'All because', lLine2: 'two people fall in love', lScriptSize: 100, lTextY: 1150, lAngle: -16,
+    lColor: '#ffffff', lDate: '26.06.2026', lSave: 'SAVE THE DATE', lDateSize: 30,
     gGap: 3, gMargin: 0, gGapOn: true, gGapColor: '#000000', gImgs: [], gGray: [true, false, true, false, true, false, true, false, true],
     aShape: '9:16', aSize: 316, aGap: 6, aTop: 150, aTitle: 'LAMOUR', aTitleFont: 'Italiana', aTitleSize: 190,
     aTitleY: 1520, aSpark: true, aBodySize: 23, aColor: '#ffffff', aLine: true, aImgs: [],
@@ -722,6 +727,44 @@
     });
   }
 
+  // ---- "Filmstrip": three stacked wide boxes, slanted two-line script, save-the-date line ----
+  function stripBoxes(o) {
+    const x = (W - o.lW) / 2, hs = [o.lH1, o.lH2, o.lH3], out = [];
+    let y = o.lTop;
+    hs.forEach(h => { out.push([x, y, o.lW, h]); y += h + o.lGap; });
+    return out;
+  }
+  function renderStrip(ctx, o) {
+    const imgs = o.lImgs || [];
+    stripBoxes(o).forEach(([x, y, w, h], i) => {
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['strip.' + (i + 1)], 0, o._scale);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, '#ffffff');
+      if (o.lBorder > 0) {
+        ctx.save(); ctx.strokeStyle = o.lBorderColor; ctx.lineWidth = o.lBorder;
+        ctx.strokeRect(x - o.lBorder / 2, y - o.lBorder / 2, w + o.lBorder, h + o.lBorder); ctx.restore();
+      }
+    });
+    // slanted script, two lines
+    const fs = o.lScriptSize;
+    ctx.save();
+    ctx.fillStyle = o.lColor; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.translate(W / 2 + 40, o.lTextY); ctx.rotate(o.lAngle * Math.PI / 180);
+    ctx.font = `${fs}px ${o._script}`;
+    ctx.fillText(o.lLine1, -fs * 0.9, -fs * 0.35);
+    ctx.fillText(o.lLine2, fs * 0.1, fs * 0.6);
+    ctx.restore();
+    // bottom-right: date + SAVE THE DATE
+    const ds = o.lDateSize, by = H - 90;
+    ctx.save(); ctx.fillStyle = o.lColor; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.font = `italic 700 ${ds}px Montserrat, "Segoe UI", sans-serif`;
+    ctx.fillText(o.lSave, W - 60, by);
+    const sw = ctx.measureText(o.lSave).width;
+    ctx.font = `italic 300 ${ds}px Montserrat, "Segoe UI", sans-serif`;
+    ctx.fillText(o.lDate, W - 60 - sw - ds * 0.4, by);
+    ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -768,6 +811,7 @@
     if (o.style === 'trio') { renderTrio(ctx, o); return; }
     if (o.style === 'amour') { renderAmour(ctx, o); return; }
     if (o.style === 'grid') { renderGrid(ctx, o); return; }
+    if (o.style === 'strip') { renderStrip(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
