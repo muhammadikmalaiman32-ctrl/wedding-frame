@@ -23,6 +23,8 @@
       thumbBg: 'radial-gradient(60% 30% at 50% 28%, #6f8f55 0%, #3e5a30 60%, #24361c 100%)' },
     { id: 'trio', name: 'Trio', desc: 'Three photo/video boxes side by side over a blurred background, line of text below.',
       thumbBg: 'radial-gradient(70% 50% at 45% 40%, #9a9a9a 0%, #555 55%, #222 100%)' },
+    { id: 'amour', name: 'Amour', desc: 'Three boxes across the top, a big title and a short caption below.',
+      thumbBg: 'linear-gradient(180deg, #e4e6df 0%, #cfd3c6 30%, #7d9468 60%, #4f6b3c 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -148,6 +150,9 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    aShape: '9:16', aSize: 316, aGap: 6, aTop: 150, aTitle: 'LAMOUR', aTitleFont: 'Italiana', aTitleSize: 190,
+    aTitleY: 1520, aSpark: true, aBodySize: 23, aColor: '#ffffff', aLine: true, aImgs: [],
+    aBody: 'Under a sky full of rain, two hearts found shelter in each other. The world went quiet, the moment stayed, and forever quietly began.',
     zShape: '9:16', zSize: 290, zGap: 15, zY: 940, zTag: 'EVERY DAY WITH YOU IS MY FAVOURITE DAY',
     zTagSize: 24, zTagGap: 70, zFooter: 'www.yourstudio.com', zColor: '#e8e8e8', zBorder: 0, zImgs: [],
     rBg: '#4b0f12', rWinY: 300, rWinW: 868, rWinH: 760, rTitle: 'Hold The Moments', rTitleFont: 'Italiana',
@@ -648,6 +653,52 @@
     if (o.zFooter) { ctx.font = `400 24px Montserrat, "Segoe UI", sans-serif`; spaced(ctx, o.zFooter, W / 2, H - 120, 2); }
   }
 
+  // ---- "Amour": three boxes across the top, a big display title, a short caption ----
+  function renderAmour(ctx, o) {
+    const r = { '9:16': 16 / 9, '4:5': 5 / 4, '3:4': 4 / 3, '1:1': 1 }[o.aShape] || 16 / 9;
+    const w = o.aSize, h = Math.round(w * r), g = o.aGap, x0 = (W - (w * 3 + g * 2)) / 2, imgs = o.aImgs || [];
+    for (let i = 0; i < 3; i++) {
+      const x = x0 + i * (w + g), y = o.aTop;
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['amour.' + (i + 1)], 0, o._scale);
+      else if (o._preview) {
+        ctx.save(); ctx.strokeStyle = o.aColor; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+        ctx.strokeRect(x, y, w, h); ctx.restore();
+        slotNumber(ctx, i + 1, x, y, w, h, o.aColor);
+      }
+    }
+    ctx.fillStyle = o.aColor; ctx.strokeStyle = o.aColor; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const fs = o.aTitleSize, ty = o.aTitleY, font = `400 ${fs}px "${o.aTitleFont}", ${o._serif}`;
+    ctx.font = font;
+    const tracking = fs * 0.04, chars = [...o.aTitle], widths = chars.map(c => ctx.measureText(c).width);
+    let total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1), k = 1;
+    if (total > W - 120) { k = (W - 120) / total; ctx.font = `400 ${fs * k}px "${o.aTitleFont}", ${o._serif}`; }
+    let cx = W / 2 - total * k / 2;
+    ctx.textAlign = 'left';
+    chars.forEach((c, i) => {
+      ctx.fillText(c, cx, ty);
+      if (o.aSpark && c.toUpperCase() === 'A' && !chars.slice(0, i).some(p => p.toUpperCase() === 'A')) {
+        // small four-point star tucked under the first A, like the reference's ornament
+        const sx = cx + widths[i] * k / 2, sy = ty - fs * k * 0.16, a = fs * k * 0.07, b = a * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - a); ctx.lineTo(sx + b, sy - b); ctx.lineTo(sx + a, sy); ctx.lineTo(sx + b, sy + b);
+        ctx.lineTo(sx, sy + a); ctx.lineTo(sx - b, sy + b); ctx.lineTo(sx - a, sy); ctx.lineTo(sx - b, sy - b);
+        ctx.closePath(); ctx.fill();
+      }
+      cx += (widths[i] + tracking) * k;
+    });
+    ctx.textAlign = 'center';
+    const bs = o.aBodySize, lh = bs * 1.35;
+    ctx.font = `400 ${bs}px Montserrat, "Segoe UI", sans-serif`;
+    const lines = wrapLines(ctx, String(o.aBody || '').toUpperCase(), W - 220);
+    lines.forEach((ln, i) => ctx.fillText(ln, W / 2, ty + bs * 2.2 + i * lh));
+    if (o.aLine) {
+      const ly = ty + bs * 2.2 + (lines.length - 1) * lh + bs * 1.1;
+      ctx.save(); ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(W / 2 - 160, ly); ctx.lineTo(W / 2 + 160, ly); ctx.stroke(); ctx.restore();
+    }
+    ctx.textBaseline = 'middle';
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -692,6 +743,7 @@
     if (o.style === 'poster') { renderPoster(ctx, o); return; }
     if (o.style === 'story') { renderStory(ctx, o); return; }
     if (o.style === 'trio') { renderTrio(ctx, o); return; }
+    if (o.style === 'amour') { renderAmour(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
