@@ -87,19 +87,32 @@
     if (small.width !== w || small.height !== h) { small.width = w; small.height = h; }
     return small;
   }
+  // Very faint fixed grain over blurred areas: breaks up colour banding (the "stepped" look in
+  // smooth gradients, worst after video compression). Invisible as texture.
+  let grainPat = null;
+  function grain(ctx, x, y, w, h) {
+    if (!grainPat) {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'), d = g.createImageData(128, 128);
+      for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+      g.putImageData(d, 0, 0); grainPat = ctx.createPattern(c, 'repeat');
+    }
+    ctx.save(); ctx.globalAlpha = 0.022; ctx.fillStyle = grainPat; ctx.fillRect(x, y, w, h); ctx.restore();
+  }
   function blurCover(ctx, im, x, y, w, h, amount, scale = 1) {
     if (!ready(im)) return;
     im = still(im); if (!im) return;
     if (!(amount > 0)) { coverImage(ctx, im, x, y, w, h); return; }
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     if (FILTER_OK) {   // blur a small copy, then stretch it: looks the same, many times faster (smooth export, phones)
-      const b = amount * scale, q = Math.min(8, Math.max(1, b / 4));
+      const b = amount * scale, q = Math.min(3, Math.max(1, b / 10));
       const sw = Math.max(4, Math.ceil(w * scale / q)), sh = Math.max(4, Math.ceil(h * scale / q)), pad = b / q * 2;
       const t = smallBuf(sw, sh), tx = t.getContext('2d');
       tx.clearRect(0, 0, sw, sh); tx.filter = `blur(${b / q}px)`;
       coverImage(tx, im, -pad, -pad, sw + pad * 2, sh + pad * 2);   // draw past the edges so the blur doesn't fade them
       tx.filter = 'none';
-      ctx.imageSmoothingEnabled = true; ctx.drawImage(t, 0, 0, sw, sh, x, y, w, h);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(t, 0, 0, sw, sh, x, y, w, h);
+      grain(ctx, x, y, w, h);
     } else {
       const f = Math.max(2, amount / 2);
       const sw = Math.max(4, Math.round(w / f)), sh = Math.max(4, Math.round(h / f));
@@ -117,12 +130,13 @@
   // fillEmpty: in fit mode, paint the empty space with a blurred copy so it isn't bare.
   function drawAt(ctx, im, dx, dy, dw, dh, blur, scale) {
     if (blur > 0 && FILTER_OK) {   // blur on a small copy, then stretch it back (same look, much faster)
-      const b = blur * scale, q = Math.min(8, Math.max(1, b / 4)), p = Math.ceil(b / q * 2);
+      const b = blur * scale, q = Math.min(3, Math.max(1, b / 10)), p = Math.ceil(b / q * 2);
       const tw = Math.max(2, Math.ceil(dw * scale / q)), th = Math.max(2, Math.ceil(dh * scale / q));
       const t = smallBuf(tw + p * 2, th + p * 2), tx = t.getContext('2d');
       tx.clearRect(0, 0, t.width, t.height); tx.filter = `blur(${b / q}px)`; tx.drawImage(im, p, p, tw, th); tx.filter = 'none';
-      const u = q / scale; ctx.imageSmoothingEnabled = true;
+      const u = q / scale; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(t, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u);
+      grain(ctx, dx, dy, dw, dh);
     }
     else ctx.drawImage(im, dx, dy, dw, dh);
   }
@@ -162,7 +176,7 @@
   ];
 
   const DEFAULTS = {
-    bgBlur: 30, _scale: 1,
+    bgBlur: 30, bgBlurOn: true, _scale: 1,
     style: 'classic', mono1: 'A', mono2: 'J', monoSize: 180, showMono: true,
     title: 'WEDDING', names: 'Anna e Junior', date: '15.05.2026',
     nameSize: 100, textY: 1610, gapTitle: 100, gapDate: 95,
@@ -326,7 +340,7 @@
     ctx.save(); ctx.globalCompositeOperation = 'destination-over';
     if (ready(o.tBgImg)) {
       ctx.fillStyle = `rgba(0,0,0,${o.tBgTint / 100})`; ctx.fillRect(0, 0, W, H);
-      placeMedia(ctx, o.tBgImg, 0, 0, W, H, o.adj && o.adj['setem.bg'], o.bgBlur, o._scale);
+      placeMedia(ctx, o.tBgImg, 0, 0, W, H, o.adj && o.adj['setem.bg'], o.bgBlurOn === false ? 0 : o.bgBlur, o._scale);
     } else {
       const g = ctx.createRadialGradient(W * 0.45, H * 0.4, 50, W / 2, H / 2, H * 0.75);
       g.addColorStop(0, o.tBg1); g.addColorStop(1, o.tBg2);
@@ -431,7 +445,7 @@
     const lay = layoutOf(o, 'momen'), S = lay.slots;
     if (o.mBgOn) {
       if (ready(o.mBgImg)) {
-        placeMedia(ctx, o.mBgImg, 0, 0, W, H, o.adj && o.adj['momen.bg'], o.bgBlur, o._scale);
+        placeMedia(ctx, o.mBgImg, 0, 0, W, H, o.adj && o.adj['momen.bg'], o.bgBlurOn === false ? 0 : o.bgBlur, o._scale);
         ctx.fillStyle = `rgba(0,0,0,${o.mBgTint / 100})`; ctx.fillRect(0, 0, W, H);
       } else {
         const g = ctx.createRadialGradient(W * 0.55, H * 0.35, 80, W / 2, H / 2, H * 0.8);

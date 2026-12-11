@@ -729,6 +729,7 @@ peace into our hearts</textarea>
   <label>Background photo or video (auto blurred)</label>
   <input type="file" id="bgFile" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="bgGray"> Black &amp; white background</label>
+  <label class="chk"><input type="checkbox" id="bgBlurOn" checked> Blur the background</label>
   <label>Background blur <span class="val" id="bgBlurV"></span></label>
   <input type="range" id="bgBlur" min="0" max="60" value="30">
 
@@ -791,7 +792,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=47"></script>
+<script src="frames.js?v=48"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -860,7 +861,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','bgBlurOn','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -1284,15 +1285,20 @@ draw();
   }
 
   const bgSrc = () => (expVid.currentSrc ? expVid : bgImg);
+  const bgBlurAmt = () => ($('bgBlurOn').checked ? +$('bgBlur').value : 0);
+  const syncBlurUI = () => { $('bgBlur').disabled = !$('bgBlurOn').checked; };
+  $('bgBlurOn').addEventListener('change', () => { syncBlurUI(); paintBg(); });
+  setTimeout(syncBlurUI, 0);
   function paintBg() {   // preview at screen size; the blur scales with it
     const bc = $('bgCanvas'), r = bc.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(120, Math.min(540, Math.round((r.width || 270) * dpr)));
     if (bc.width !== w) { bc.width = w; bc.height = Math.round(w * 1920 / 1080); }
     const k = bc.width / 1080;
     bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, bc.width, bc.height);
+    syncBlurUI();
     const src = bgSrc(); if (!src) return;
     bctx.setTransform(k, 0, 0, k, 0, 0);
-    FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, k, true, $('bgGray').checked);
+    FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), k, true, $('bgGray').checked);
   }
   (function bgLoop() {
     if (window.previewPlaying && expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
@@ -1470,7 +1476,7 @@ draw();
     return () => {
       octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
       const src = hasVid ? expVid : bgImg;
-      if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, 1, true, $('bgGray').checked);
+      if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), 1, true, $('bgGray').checked);
       if (moving) renderFull();   // slot videos change every frame, so redraw the frame layer too
       octx.drawImage(layer, 0, 0);
     };
