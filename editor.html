@@ -792,7 +792,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=48"></script>
+<script src="frames.js?v=49"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1461,6 +1461,62 @@ draw();
     if (!window.AudioEncoder || !window.AudioData) return false;
     try { return (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 })).supported; } catch (e) { return false; }
   }
+  async function encodeAac(audio) {   // AAC chunks for the muxer; empty list if the encoder gives nothing
+    const chunks = []; let err = null;
+    const aEnc = new AudioEncoder({ output: (c, m) => chunks.push([c, m]), error: e => { err = e; } });
+    aEnc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
+    const L = audio.getChannelData(0), R = audio.numberOfChannels > 1 ? audio.getChannelData(1) : L, N = SR * DUR;
+    for (let i = 0; i < N; i += 4800) {
+      const n = Math.min(4800, N - i), d = new Float32Array(n * 2);
+      d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data: d });
+      aEnc.encode(ad); ad.close();
+    }
+    await aEnc.flush(); aEnc.close();
+    if (err) throw err;
+    return chunks;
+  }
+  function wavOf(buf) {   // AudioBuffer -> 16-bit stereo WAV bytes
+    const n = buf.length, L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
+    const ab = new ArrayBuffer(44 + n * 4), v = new DataView(ab), str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 4, true);
+    v.setUint16(32, 4, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++, o += 4) {
+      v.setInt16(o, Math.max(-1, Math.min(1, L[i])) * 32767, true); v.setInt16(o + 2, Math.max(-1, Math.min(1, R[i])) * 32767, true);
+    }
+    return new Uint8Array(ab);
+  }
+  // Put the sound into the finished silent MP4 with the converter (video copied as is, sound made AAC).
+  // Works on every browser that runs the converter; no real-time recording needed.
+  async function muxSound(silent, audio) {
+    msg('Adding the song… (first time loads the converter, ~30 MB)');
+    const job = ffQueue.then(async () => {
+      const ff = await getFF();
+      await ff.writeFile('v.mp4', new Uint8Array(await silent.arrayBuffer()));
+      let ain;
+      if (audio) { await ff.writeFile('a.wav', wavOf(audio)); ain = ['-i', 'a.wav']; }
+      else {   // the browser couldn't decode the song itself: let the converter read the file
+        const raw = new Uint8Array(await (await fetch(songEl.currentSrc)).arrayBuffer());
+        await ff.writeFile('a.bin', raw);
+        const vol = +$('songVol').value / 100;
+        ain = ['-ss', String(+$('songStart').value), '-t', String(DUR), '-i', 'a.bin'];
+        ain.push('-af', 'volume=' + vol + ',afade=t=out:st=' + (DUR - 0.8) + ':d=0.8');
+      }
+      const af = ain.indexOf('-af'), filt = af >= 0 ? ain.splice(af, 2) : [];
+      try {
+        await ff.exec(['-i', 'v.mp4', ...ain, '-map', '0:v:0', '-map', '1:a:0', ...filt, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
+                       '-ar', String(SR), '-ac', '2', '-t', String(DUR), '-movflags', '+faststart', 'out.mp4']);
+        const data = await ff.readFile('out.mp4');
+        if (!data || data.length < silent.size * 0.5) throw new Error('sound could not be added');
+        return { blob: new Blob([data], { type: 'video/mp4' }), ext: 'mp4', note: '' };
+      } finally {
+        for (const f of ['v.mp4', 'a.wav', 'a.bin', 'out.mp4']) { try { await ff.deleteFile(f); } catch (e) {} }
+      }
+    });
+    ffQueue = job.catch(() => {});
+    return job;
+  }
   const seekTo = (v, t) => new Promise(res => {
     if (Math.abs(v.currentTime - t) < 0.01 && v.readyState >= 2) return res();
     const done = () => { clearTimeout(to); res(); }, to = setTimeout(done, 3000);
@@ -1485,7 +1541,9 @@ draw();
   async function exportExact(cfg) {
     await loadMuxer();
     msg('Preparing sound…');
-    const audio = await renderAudio(), withAudio = !!audio && await aacOK();
+    const audio = await renderAudio();
+    const aChunks = audio && await aacOK() ? await encodeAac(audio).catch(() => []) : [];
+    const withAudio = aChunks.length > 0;
     const hasVid = !!expVid.currentSrc;
     const vids = [...(window.slotVideos || [])]; if (hasVid) vids.push(expVid);
 
@@ -1499,18 +1557,7 @@ draw();
     const vEnc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
     vEnc.configure(cfg);
 
-    if (withAudio) {
-      const aEnc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => { encErr = e; } });
-      aEnc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
-      const L = audio.getChannelData(0), R = audio.numberOfChannels > 1 ? audio.getChannelData(1) : L, N = SR * DUR;
-      for (let i = 0; i < N; i += 4800) {
-        const n = Math.min(4800, N - i), d = new Float32Array(n * 2);
-        d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
-        const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data: d });
-        aEnc.encode(ad); ad.close();
-      }
-      await aEnc.flush(); aEnc.close();
-    }
+    aChunks.forEach(([c, m]) => muxer.addAudioChunk(c, m));
 
     // every video from its start point, paused, then measure how long one frame takes to draw
     msg('Getting the videos ready…');
@@ -1553,7 +1600,10 @@ draw();
     const silent = new Blob([muxer.target.buffer], { type: 'video/mp4' });
     const wantSound = !!songEl.currentSrc || (hasVid && $('keepVidAudio').checked);
     if (withAudio || !wantSound) return { blob: silent, ext: 'mp4', note: '' };
-    return addSoundLive(silent, audio);   // this browser can't encode sound: play the smooth video once more and record it with the song
+    // this browser can't encode AAC itself (many iPhones / Android phones): join the sound with the converter
+    try { return await muxSound(silent, audio); }
+    catch (e) { console.warn('muxSound failed, recording live instead', e); }
+    return addSoundLive(silent, audio);   // last resort: play the smooth video once more and record it with the song
   }
 
   // Second pass for browsers without an AAC encoder (older iPhones): the frame-exact video plays smoothly
@@ -1659,6 +1709,7 @@ draw();
 
   $('exportVid').addEventListener('click', async () => {
     if (busy) return;
+    ensureAudio().catch(() => {});   // while the finger is still on the button: phones only allow sound to start here
     if (window.previewPlaying) $('playBtn').click();   // stop the preview (and its song) before recording
     busy = true; $('exportVid').disabled = true; $('exportResult').hidden = true; stopTest();
     $('exportBar').style.width = '0%'; msg('Getting ready…');
