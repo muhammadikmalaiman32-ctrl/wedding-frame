@@ -81,17 +81,25 @@
   // Blurred cover-fit draw. Uses canvas filter where supported; otherwise a
   // downscale/upscale blur (works on older Safari). `scale` = canvas pixels per unit.
   const FILTER_OK = (() => { try { const t = document.createElement('canvas').getContext('2d'); t.filter = 'blur(2px)'; return t.filter === 'blur(2px)'; } catch (e) { return false; } })();
-  let tmp = null;
+  let tmp = null, small = null;
+  function smallBuf(w, h) {
+    small = small || document.createElement('canvas');
+    if (small.width !== w || small.height !== h) { small.width = w; small.height = h; }
+    return small;
+  }
   function blurCover(ctx, im, x, y, w, h, amount, scale = 1) {
     if (!ready(im)) return;
     im = still(im); if (!im) return;
     if (!(amount > 0)) { coverImage(ctx, im, x, y, w, h); return; }
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    if (FILTER_OK) {
-      const pad = amount * 2;   // draw past the edges so the blur doesn't fade them
-      ctx.filter = `blur(${amount * scale}px)`;
-      coverImage(ctx, im, x - pad, y - pad, w + pad * 2, h + pad * 2);
-      ctx.filter = 'none';
+    if (FILTER_OK) {   // blur a small copy, then stretch it: looks the same, many times faster (smooth export, phones)
+      const b = amount * scale, q = Math.min(8, Math.max(1, b / 4));
+      const sw = Math.max(4, Math.ceil(w * scale / q)), sh = Math.max(4, Math.ceil(h * scale / q)), pad = b / q * 2;
+      const t = smallBuf(sw, sh), tx = t.getContext('2d');
+      tx.clearRect(0, 0, sw, sh); tx.filter = `blur(${b / q}px)`;
+      coverImage(tx, im, -pad, -pad, sw + pad * 2, sh + pad * 2);   // draw past the edges so the blur doesn't fade them
+      tx.filter = 'none';
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(t, 0, 0, sw, sh, x, y, w, h);
     } else {
       const f = Math.max(2, amount / 2);
       const sw = Math.max(4, Math.round(w / f)), sh = Math.max(4, Math.round(h / f));
@@ -108,13 +116,20 @@
   // adj = { mode: 'fit' (whole picture, no crop) | 'fill' (cover), zoom: 1 = 100%, x, y: shift in % of the box }
   // fillEmpty: in fit mode, paint the empty space with a blurred copy so it isn't bare.
   function drawAt(ctx, im, dx, dy, dw, dh, blur, scale) {
-    if (blur > 0 && FILTER_OK) { ctx.filter = `blur(${blur * scale}px)`; ctx.drawImage(im, dx, dy, dw, dh); ctx.filter = 'none'; }
+    if (blur > 0 && FILTER_OK) {   // blur on a small copy, then stretch it back (same look, much faster)
+      const b = blur * scale, q = Math.min(8, Math.max(1, b / 4)), p = Math.ceil(b / q * 2);
+      const tw = Math.max(2, Math.ceil(dw * scale / q)), th = Math.max(2, Math.ceil(dh * scale / q));
+      const t = smallBuf(tw + p * 2, th + p * 2), tx = t.getContext('2d');
+      tx.clearRect(0, 0, t.width, t.height); tx.filter = `blur(${b / q}px)`; tx.drawImage(im, p, p, tw, th); tx.filter = 'none';
+      const u = q / scale; ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(t, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u);
+    }
     else ctx.drawImage(im, dx, dy, dw, dh);
   }
   function placeMedia(ctx, im, x, y, w, h, adj, blur = 0, scale = 1, fillEmpty = true, gray = false) {
     if (!ready(im)) return;
     const src = still(im); if (!src) return;
-    const a = Object.assign({ mode: 'fit', zoom: 1, x: 0, y: 0 }, adj || {});
+    const a = Object.assign({ mode: 'fill', zoom: 1, x: 0, y: 0 }, adj || {});
     const mw = mediaW(im), mh = mediaH(im);
     const base = a.mode === 'fill' ? Math.max(w / mw, h / mh) : Math.min(w / mw, h / mh);
     const k = base * a.zoom, iw = mw * k, ih = mh * k;

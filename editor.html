@@ -738,8 +738,8 @@ peace into our hearts</textarea>
   <select id="adjTarget"></select>
   <label>Size mode</label>
   <select id="adjMode">
-    <option value="fit">Fit – show the whole photo/video (no crop)</option>
-    <option value="fill">Fill – cover the whole box (edges cut off)</option>
+    <option value="fill">Fill – full box (default; edges may be cut)</option>
+    <option value="fit">Fit – show the whole photo/video (may leave space)</option>
   </select>
   <label>Zoom <span class="val" id="adjZoomV">100%</span></label>
   <input type="range" id="adjZoom" min="20" max="300" value="100">
@@ -760,7 +760,7 @@ peace into our hearts</textarea>
   <input type="range" id="songVol" min="0" max="100" value="100">
   <label class="chk"><input type="checkbox" id="keepVidAudio"> Keep the video’s own sound</label>
   <label class="chk"><input type="checkbox" id="checker"> Checkerboard (see transparency)</label>
-  <button class="primary" id="exportVid" type="button">Export 10 s video (1080×1920, 30fps)</button>
+  <button class="primary" id="exportVid" type="button">Export 10 s video (1080×1920, 50fps)</button>
   <div id="exportPanel" hidden>
     <div class="exportCard">
       <div class="exportTitle">Export video</div>
@@ -791,7 +791,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=45"></script>
+<script src="frames.js?v=46"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -969,6 +969,7 @@ $('reset').addEventListener('click', () => {
 // ---- Uploaded media for slots and frame backgrounds: picture or video (kept in memory, not saved) ----
 var mImgs = [], mBgImg = null, kImgs = [], tBgImg = null, zImgs = [], aImgs = [], gImgs = [], lImgs = [], bImgs = [], uImgs = [], xImgs = [], vImgs = [], vBig = null;
 const slotVideos = new Set();       // every slot/background <video> in use
+window.slotVideos = slotVideos;
 const pool = document.createElement('div');   // videos live in the page (invisible) so browsers keep decoding them
 pool.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none';
 document.body.appendChild(pool);
@@ -1288,94 +1289,220 @@ draw();
     return list.find(m => MediaRecorder.isTypeSupported(m)) || '';
   }
 
+  // ---------------- Export: exactly 10 s, 1080x1920, 50 fps ----------------
+  // Main path (Chrome, Edge, Safari 16.4+): every frame is drawn and encoded with an exact timestamp
+  // (WebCodecs + MP4 muxer), so the result is smooth and exactly 10.00 s even on a slow phone; videos
+  // are slowed down while recording if the device can't keep up. Sound is cut to 10 s offline.
+  // Fallback (older browsers): real-time MediaRecorder.
+  const FPS = 50, SR = 48000;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function loadMuxer() {
+    if (window.Mp4Muxer) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = 'vendor/mp4-muxer.js?v=1';
+      s.onload = res; s.onerror = () => rej(new Error('could not load the video maker. Check your internet and try again.'));
+      document.head.appendChild(s);
+    });
+  }
+  async function pickCodec() {
+    if (!window.VideoEncoder || !window.VideoFrame) return null;
+    for (const codec of ['avc1.640033', 'avc1.640032', 'avc1.64002A', 'avc1.4D4033', 'avc1.42E033']) {
+      const cfg = { codec, width: 1080, height: 1920, bitrate: 16000000, framerate: FPS, avc: { format: 'avc' } };
+      try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
+    }
+    return null;
+  }
+  async function renderAudio() {   // song (+ background-video sound) cut to exactly 10 s, fading out at the end
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return null;
+    const oac = new OAC(2, SR * DUR, SR); let any = false;
+    async function add(url, start, gain) {
+      try {
+        const data = await (await fetch(url)).arrayBuffer();
+        const buf = await new Promise((res, rej) => { const p = oac.decodeAudioData(data, res, rej); if (p && p.then) p.then(res, rej); });
+        const src = oac.createBufferSource(), g = oac.createGain();
+        src.buffer = buf;
+        g.gain.setValueAtTime(gain, 0); g.gain.setValueAtTime(gain, DUR - 0.8); g.gain.linearRampToValueAtTime(0, DUR);
+        src.connect(g); g.connect(oac.destination);
+        src.start(0, Math.min(start, Math.max(0, buf.duration - 0.05)), DUR);
+        any = true;
+      } catch (e) {}   // a video without sound, or a format the browser can't decode: just skip it
+    }
+    if (songEl.currentSrc) await add(songEl.currentSrc, +$('songStart').value, +$('songVol').value / 100);
+    if (expVid.currentSrc && $('keepVidAudio').checked) await add(expVid.currentSrc, +$('vidStart').value, 1);
+    return any ? oac.startRendering() : null;
+  }
+  async function aacOK() {
+    if (!window.AudioEncoder || !window.AudioData) return false;
+    try { return (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 })).supported; } catch (e) { return false; }
+  }
+  const seekTo = (v, t) => new Promise(res => {
+    if (Math.abs(v.currentTime - t) < 0.01 && v.readyState >= 2) return res();
+    const done = () => { clearTimeout(to); res(); }, to = setTimeout(done, 3000);
+    v.addEventListener('seeked', done, { once: true }); v.currentTime = t;
+  });
+  const startPlaying = v => new Promise(res => {
+    const to = setTimeout(res, 3000);
+    v.play().then(() => { clearTimeout(to); res(); }, () => { clearTimeout(to); res(); });
+  });
+
+  function makeFrame(hasVid) {
+    const layer = renderFull(), moving = window.hasMovingMedia && window.hasMovingMedia();
+    return () => {
+      octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
+      const src = hasVid ? expVid : bgImg;
+      if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, 1, true, $('bgGray').checked);
+      if (moving) renderFull();   // slot videos change every frame, so redraw the frame layer too
+      octx.drawImage(layer, 0, 0);
+    };
+  }
+
+  async function exportExact(cfg) {
+    await loadMuxer();
+    msg('Preparing sound…');
+    const audio = await renderAudio(), withAudio = !!audio && await aacOK();
+    const hasVid = !!expVid.currentSrc;
+    const vids = [...(window.slotVideos || [])]; if (hasVid) vids.push(expVid);
+
+    const { Muxer, ArrayBufferTarget } = window.Mp4Muxer;
+    const muxer = new Muxer({
+      target: new ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+      video: { codec: 'avc', width: 1080, height: 1920, frameRate: FPS },
+      audio: withAudio ? { codec: 'aac', numberOfChannels: 2, sampleRate: SR } : undefined
+    });
+    let encErr = null;
+    const vEnc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
+    vEnc.configure(cfg);
+
+    if (withAudio) {
+      const aEnc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => { encErr = e; } });
+      aEnc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
+      const L = audio.getChannelData(0), R = audio.numberOfChannels > 1 ? audio.getChannelData(1) : L, N = SR * DUR;
+      for (let i = 0; i < N; i += 4800) {
+        const n = Math.min(4800, N - i), d = new Float32Array(n * 2);
+        d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+        const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data: d });
+        aEnc.encode(ad); ad.close();
+      }
+      await aEnc.flush(); aEnc.close();
+    }
+
+    // every video from its start point, paused, then measure how long one frame takes to draw
+    msg('Getting the videos ready…');
+    vids.forEach(v => v.pause());
+    await Promise.all(vids.map(v => seekTo(v, v === expVid ? +$('vidStart').value : 0)));
+    out.width = 1080; out.height = 1920;
+    await loadFontsThenDraw();
+    const frame = makeFrame(hasVid);
+    let cost = 0; for (let k = 0; k < 3; k++) { const t = performance.now(); frame(); cost += performance.now() - t; } cost /= 3;
+    // videos play slower than real time if this device can't draw 50 frames a second; the file still plays at normal speed
+    let rate = vids.length ? Math.max(0.1, Math.min(1, (1000 / FPS) / (cost * 1.6 + 6))) : 1;
+    vids.forEach(v => { v.playbackRate = rate; });
+    await Promise.all(vids.map(startPlaying));
+
+    msg('Making your video… keep this tab open.');
+    let tBase = performance.now(), vtBase = 0;
+    const vt = () => vtBase + (performance.now() - tBase) / 1000 * rate;
+    const setRate = r => { vtBase = vt(); tBase = performance.now(); rate = r; vids.forEach(v => { v.playbackRate = r; }); };
+    const TOTAL = DUR * FPS, US = 1e6 / FPS;
+    for (let i = 0; i < TOTAL; i++) {
+      if (encErr) throw encErr;
+      if (vids.length) {
+        const target = i / FPS, now = vt();
+        if (now < target) await sleep((target - now) / rate * 1000);
+        else if (now - target > 2 / FPS && rate > 0.1) setRate(Math.max(0.1, rate * 0.7));   // falling behind: slow the videos more
+        vids.forEach(v => { if (v.paused) v.play().catch(() => {}); });
+      }
+      frame();
+      const vf = new VideoFrame(out, { timestamp: Math.round(i * US), duration: Math.round(US) });
+      vEnc.encode(vf, { keyFrame: i % FPS === 0 }); vf.close();
+      while (vEnc.encodeQueueSize > 4) await sleep(2);
+      if (!vids.length && i % 10 === 0) await sleep(0);   // photos only: no waiting, just let the page breathe
+      if (i % 5 === 0) $('exportBar').style.width = (i / TOTAL * 100).toFixed(1) + '%';
+    }
+    await vEnc.flush(); vEnc.close();
+    if (encErr) throw encErr;
+    vids.forEach(v => { v.pause(); v.playbackRate = 1; });
+    muxer.finalize();
+    $('exportBar').style.width = '100%';
+    return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4', note: withAudio || !audio ? '' : ' (this browser could not add the sound)' };
+  }
+
+  async function exportRealtime() {   // older browsers: record the canvas live
+    if (!window.MediaRecorder || !out.captureStream) throw new Error('this browser cannot make videos. Try the latest Chrome or Safari.');
+    await ensureAudio();
+    const dest = actx.createMediaStreamDestination();
+    const gSong = actx.createGain(), gVid = actx.createGain();
+    gSong.gain.value = +$('songVol').value / 100; gVid.gain.value = 1;
+    gSong.connect(dest); gVid.connect(dest);
+    const hasVid = !!expVid.currentSrc, hasSong = !!songEl.currentSrc;
+    if (hasSong) { srcSong = srcSong || actx.createMediaElementSource(songEl); srcSong.disconnect(); srcSong.connect(gSong); }
+    if (hasVid) {
+      srcVid = srcVid || actx.createMediaElementSource(expVid); srcVid.disconnect();
+      if ($('keepVidAudio').checked) srcVid.connect(gVid);
+      expVid.pause(); expVid.muted = false; await seekTo(expVid, +$('vidStart').value);
+    }
+    if (hasSong) { songEl.pause(); await seekTo(songEl, +$('songStart').value); }
+    out.width = 1080; out.height = 1920;
+    await loadFontsThenDraw();
+    const frame = makeFrame(hasVid);
+    if (window.hasMovingMedia && window.hasMovingMedia()) window.restartMedia();
+    frame();
+    const stream = out.captureStream(0), vtrack = stream.getVideoTracks()[0];
+    const manual = vtrack && typeof vtrack.requestFrame === 'function';
+    const rstream = manual ? stream : out.captureStream(FPS);
+    dest.stream.getAudioTracks().forEach(t => rstream.addTrack(t));
+    const mime = pickMime();
+    const rec = new MediaRecorder(rstream, Object.assign({ videoBitsPerSecond: 16000000, audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}));
+    const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = once(rec, 'stop');
+    if (hasVid) await expVid.play();
+    if (hasSong) await songEl.play();
+    msg('Recording… keep this tab open.');
+    rec.start(250);
+    const t0 = performance.now(), a0 = actx.currentTime, TOTAL = DUR * FPS;
+    [gSong, gVid].forEach(g => { g.gain.setValueAtTime(g.gain.value, a0 + DUR - 0.8); g.gain.linearRampToValueAtTime(0, a0 + DUR); });
+    await new Promise(res => {
+      let n = 0;
+      const tick = () => {
+        frame(); if (manual) vtrack.requestFrame();
+        n++; $('exportBar').style.width = Math.min(100, n / TOTAL * 100) + '%';
+        if (n >= TOTAL || performance.now() - t0 >= DUR * 1000) return res();   // never longer than 10 s
+        setTimeout(tick, Math.max(0, t0 + n * 1000 / FPS - performance.now()));
+      };
+      tick();
+    });
+    rec.stop(); expVid.pause(); songEl.pause();
+    await stopped;
+    const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+    return { blob: new Blob(chunks, { type }), ext: type.includes('mp4') ? 'mp4' : 'webm', note: '' };
+  }
+
   $('exportVid').addEventListener('click', async () => {
     if (busy) return;
-    if (!window.MediaRecorder || !out.captureStream) { msg('This browser cannot record video. Try the latest Chrome or Safari.'); return; }
     if (window.previewPlaying) $('playBtn').click();   // stop the preview (and its song) before recording
     busy = true; $('exportVid').disabled = true; $('exportResult').hidden = true; stopTest();
     $('exportBar').style.width = '0%'; msg('Getting ready…');
+    window.exportBusy = true;
     try {
-      await ensureAudio();
-      const dest = actx.createMediaStreamDestination();
-      const gSong = actx.createGain(), gVid = actx.createGain();
-      gSong.gain.value = +$('songVol').value / 100; gVid.gain.value = 1;
-      gSong.connect(dest); gVid.connect(dest);
-      const hasVid = !!expVid.currentSrc, hasSong = !!songEl.currentSrc;
-      if (hasSong) { srcSong = srcSong || actx.createMediaElementSource(songEl); srcSong.disconnect(); srcSong.connect(gSong); }
-      if (hasVid) {
-        srcVid = srcVid || actx.createMediaElementSource(expVid); srcVid.disconnect();
-        if ($('keepVidAudio').checked) srcVid.connect(gVid);
-        expVid.pause(); expVid.muted = false; expVid.currentTime = +$('vidStart').value; await once(expVid, 'seeked');
-      }
-      if (hasSong) { songEl.currentTime = +$('songStart').value; await once(songEl, 'seeked'); }
-      msg('Recording… do not close or switch tabs.');
-      $('exportBar').style.width = '0%';
-
-      window.exportBusy = true;
-      out.width = 1080; out.height = 1920;
-      await loadFontsThenDraw();
-      const layer = renderFull();   // full-size frame layer for the video
-      const moving = window.hasMovingMedia && window.hasMovingMedia();
-      if (moving) window.restartMedia();
-      const frame = () => {
-        octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
-        const src = hasVid ? expVid : bgImg; if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, 1, true, $('bgGray').checked);
-        if (moving) renderFull();   // slot videos change every frame, so redraw the frame layer too
-        octx.drawImage(layer, 0, 0);
-      };
-      frame();
-
-      // 1080x1920 at a steady 30 fps: frames are pushed by hand, one every 1/30 s.
-      const FPS = 30, TOTAL = DUR * FPS;
-      const stream = out.captureStream(0), vtrack = stream.getVideoTracks()[0];
-      const manual = vtrack && typeof vtrack.requestFrame === 'function';
-      const rstream = manual ? stream : out.captureStream(FPS);
-      dest.stream.getAudioTracks().forEach(t => rstream.addTrack(t));
-      const mime = pickMime();
-      const rec = new MediaRecorder(rstream, Object.assign({ videoBitsPerSecond: 12000000, audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}));
-      const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      const stopped = once(rec, 'stop');
-
-      if (hasVid) await expVid.play();
-      if (hasSong) await songEl.play();
-      rec.start(250);
-      const t0 = performance.now(), a0 = actx.currentTime;
-      [gSong, gVid].forEach(g => { g.gain.setValueAtTime(g.gain.value, a0 + DUR - 0.8); g.gain.linearRampToValueAtTime(0, a0 + DUR); });
-
-      await new Promise(res => {
-        let n = 0;
-        const tick = () => {
-          frame(); if (manual) vtrack.requestFrame();
-          n++; $('exportBar').style.width = Math.min(100, n / TOTAL * 100) + '%';
-          if (n >= TOTAL) return res();
-          const next = t0 + n * 1000 / FPS;   // schedule against the start time so it never drifts
-          setTimeout(tick, Math.max(0, next - performance.now()));
-        };
-        tick();
-      });
-      await new Promise(r => setTimeout(r, 1000 / FPS));   // let the last frame land
-      rec.stop(); expVid.pause(); songEl.pause();
-      await stopped;
-
-      const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
-      const blob = new Blob(chunks, { type });
-      if (!blob.size) throw new Error('the browser recorded nothing. Update the browser or try Chrome / Safari, and keep this tab open while recording.');
-      const url = URL.createObjectURL(blob);
-      const ext = type.includes('mp4') ? 'mp4' : 'webm';
+      const cfg = await pickCodec();
+      const r = cfg ? await exportExact(cfg) : await exportRealtime();
+      if (!r.blob.size) throw new Error('the browser made an empty file. Update the browser or try Chrome / Safari, and keep this tab open.');
+      const url = URL.createObjectURL(r.blob);
       const base = get('style') + '_' + new Date().toISOString().slice(0, 16).replace(/[^0-9]/g, '');
       $('exportPreview').src = url;
       $('exportLink').href = url;
-      $('exportLink').download = 'frame_' + base + '.' + ext;
+      $('exportLink').download = 'frame_' + base + '.' + r.ext;
       $('exportResult').hidden = false;
-      msg('Done: ' + ext.toUpperCase() + ', 1080×1920, 30fps, 10 s, ' + (blob.size / 1048576).toFixed(1) + ' MB.' +
-          (ext === 'webm' ? ' This browser saves WEBM. CapCut and most apps can open it.' : ''));
+      msg('Done: ' + r.ext.toUpperCase() + ', 1080×1920, 50fps, 10 s, ' + (r.blob.size / 1048576).toFixed(1) + ' MB' + r.note + '.' +
+          (r.ext === 'webm' ? ' This browser saves WEBM. CapCut and most apps can open it.' : ''));
     } catch (err) {
       msg('Export failed: ' + (err && err.message ? err.message : err));
       $('exportResult').hidden = true;
     } finally {
       busy = false; window.exportBusy = false; $('exportVid').disabled = false;
       out.width = 1; out.height = 1;   // give the memory back
-      expVid.muted = true;
+      expVid.muted = true; expVid.playbackRate = 1;
+      (window.slotVideos || []).forEach(v => { v.playbackRate = 1; });
       if (window.previewPlaying) { if (expVid.currentSrc) expVid.play().catch(() => {}); }
       else { expVid.pause(); if (window.pauseSlotVideos) window.pauseSlotVideos(); paintBg(); draw(); }
     }
@@ -1520,7 +1647,12 @@ draw();
   try { adj = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
   window.getAdj = () => adj;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(adj)); } catch (e) {} };
-  const DEF = { mode: 'fit', zoom: 1, x: 0, y: 0, blurFill: true };
+  const DEF = { mode: 'fill', zoom: 1, x: 0, y: 0, blurFill: true };
+  if (!localStorage.getItem('dwk_adj_fill')) {   // once: every photo/video now fills its box by default
+    Object.values(adj).forEach(a => { if (a) a.mode = 'fill'; });
+    try { localStorage.setItem('dwk_adj_fill', '1'); } catch (e) {}
+    save();
+  }
 
   function targets() {
     const t = [['main', 'Background (behind the frame)']], st = get('style');
