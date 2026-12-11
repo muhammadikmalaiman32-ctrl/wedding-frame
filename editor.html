@@ -792,7 +792,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=50"></script>
+<script src="frames.js?v=51"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1465,10 +1465,45 @@ draw();
     if (!window.AudioEncoder || !window.AudioData) return false;
     try { return (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 })).supported; } catch (e) { return false; }
   }
+  let lastAudio = null;
+  const wantSoundNow = () => !!songEl.currentSrc || (!!expVid.currentSrc && $('keepVidAudio').checked);
+  // Open the finished file like a player would: is there a picture, and is there sound?
+  async function checkFile(blob) {
+    const res = { pic: null, sound: null, dur: 0 };   // null = could not tell
+    // sound: decode the file's audio track and measure its loudness
+    try {
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const ac = OAC ? new OAC(1, 8000, 8000) : (actx || new (window.AudioContext || window.webkitAudioContext)());
+      const data = await blob.arrayBuffer();
+      const buf = await Promise.race([
+        new Promise((ok, no) => { const p = ac.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); }),
+        sleep(15000).then(() => { throw new Error('timeout'); })]);
+      let sum = 0, n = 0;
+      for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 7) { sum += d[i] * d[i]; n++; } }
+      res.sound = buf.duration > 1 && Math.sqrt(sum / Math.max(1, n)) > 0.003;
+    } catch (e) { res.sound = /timeout/.test(e && e.message) ? null : false; }   // no decodable audio track = no sound
+    // picture: open it in a muted player, go to the middle, look at the pixels
+    const v = document.createElement('video'), url = URL.createObjectURL(blob);
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url; pool.appendChild(v);
+    try {
+      await Promise.race([once(v, 'loadeddata'), sleep(8000)]);
+      res.dur = v.duration || 0;
+      if (v.readyState >= 2) {
+        await seekTo(v, Math.min(5, (v.duration || 10) / 2));
+        const c = document.createElement('canvas'); c.width = 36; c.height = 64;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 36, 64);
+        const d = x.getImageData(0, 0, 36, 64).data; let lo = 255, hi = 0;
+        for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; lo = Math.min(lo, l); hi = Math.max(hi, l); }
+        res.pic = hi - lo > 6 || hi > 12;
+      }
+    } catch (e) {}
+    v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url);
+    return res;
+  }
   async function encodeAac(audio) {   // AAC chunks for the muxer; empty list if the encoder gives nothing
     const chunks = []; let err = null;
     const aEnc = new AudioEncoder({ output: (c, m) => chunks.push([c, m]), error: e => { err = e; } });
-    aEnc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
+    aEnc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000, aac: { format: 'aac' } });
     const L = audio.getChannelData(0), R = audio.numberOfChannels > 1 ? audio.getChannelData(1) : L, N = SR * DUR;
     for (let i = 0; i < N; i += 4800) {
       const n = Math.min(4800, N - i), d = new Float32Array(n * 2);
@@ -1545,7 +1580,7 @@ draw();
   async function exportExact(cfg) {
     await loadMuxer();
     msg('Preparing sound…');
-    const audio = await renderAudio();
+    const audio = await renderAudio(); lastAudio = audio;
     const aChunks = audio && await aacOK() ? await encodeAac(audio).catch(() => []) : [];
     const withAudio = aChunks.length > 0;
     const hasVid = !!expVid.currentSrc;
@@ -1561,7 +1596,15 @@ draw();
     const vEnc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
     vEnc.configure(cfg);
 
-    aChunks.forEach(([c, m]) => muxer.addAudioChunk(c, m));
+    const ASC = new Uint8Array([0x11, 0x90]);   // AAC-LC, 48 kHz, stereo
+    aChunks.forEach(([c, m], i) => {
+      if (i === 0) {
+        const dc = (m && m.decoderConfig) || {};
+        const desc = dc.description && dc.description.byteLength ? dc.description : ASC;
+        m = { decoderConfig: { codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, description: desc } };
+      }
+      muxer.addAudioChunk(c, m);
+    });
 
     // every video from its start point, paused, then measure how long one frame takes to draw
     msg('Getting the videos ready…');
@@ -1720,8 +1763,33 @@ draw();
     window.exportBusy = true;
     try {
       const cfg = await pickCodec();
-      const r = cfg ? await exportExact(cfg) : await exportRealtime();
-      if (!r.blob.size) throw new Error('the browser made an empty file. Update the browser or try Chrome / Safari, and keep this tab open.');
+      // Make the video, then open the finished file and CHECK it has a picture and the song.
+      // If something is missing, try the next way automatically (each phone/browser fails differently).
+      const want = wantSoundNow(), tried = [];
+      let r = null, chk = null;
+      const ok = c => !!c && c.pic !== false && (!want || c.sound !== false);
+      const score = c => (c ? (c.pic !== false ? 2 : 0) + (!want || c.sound !== false ? 1 : 0) : -1);
+      const attempt = async (name, fn) => {
+        try {
+          const x = await fn();
+          if (!x || !x.blob || !x.blob.size) throw new Error('empty file');
+          msg('Checking the video…');
+          const c = await checkFile(x.blob);
+          tried.push(name + ':' + (c.pic === false ? 'no-picture' : 'picture') + '/' + (c.sound === false ? 'no-sound' : c.sound ? 'sound' : '?'));
+          if (score(c) > score(chk)) { r = x; chk = c; }
+        } catch (e) { tried.push(name + ':' + (e && e.message ? e.message : e)); console.warn('export ' + name, e); }
+      };
+      await attempt(cfg ? 'exact' : 'live', () => cfg ? exportExact(cfg) : exportRealtime());
+      if (r && !ok(chk) && chk.pic !== false && want && r.ext === 'mp4') {   // picture fine, song missing
+        const base0 = r.blob, mix = lastAudio || await renderAudio().catch(() => null);
+        await attempt('join', () => muxSound(base0, mix));
+        if (!ok(chk)) await attempt('record', () => addSoundLive(base0, mix));
+      }
+      if (cfg && (!r || chk.pic === false)) await attempt('live', () => exportRealtime());   // picture missing: record the screen instead
+      console.info('export checks', tried.join(' | '));
+      if (!r) throw new Error('could not make the video (' + tried.join(', ') + ').');
+      if (!ok(chk)) r.note = (r.note || '') + '. ⚠ ' + (chk.pic === false ? 'The picture looks empty' : 'No sound was found in the file') +
+        ' — send a screenshot of this message. Code: ' + tried.join(' ; ');
       const url = URL.createObjectURL(r.blob);
       const base = get('style') + '_' + new Date().toISOString().slice(0, 16).replace(/[^0-9]/g, '');
       $('exportPreview').src = url;
