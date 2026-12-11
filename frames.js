@@ -78,40 +78,73 @@
     return m._still || null;
   }
 
-  // Blurred cover-fit draw. Uses canvas filter where supported; otherwise a
-  // downscale/upscale blur (works on older Safari). `scale` = canvas pixels per unit.
-  // Blur for browsers without canvas filter (older iPhones): shrink in halves, then grow back in
-  // doubles. Every step is smoothed, so the result is soft like a real blur, never blocky.
-  const pyr = [];
-  function pbuf(i, w, h) {
-    const c = pyr[i] = pyr[i] || document.createElement('canvas');
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else c.getContext('2d').clearRect(0, 0, w, h);
-    return c;
+  // One blur for every device: a true gaussian done in JavaScript (three box passes) on a small
+  // copy, then stretched back. It does not use canvas "filter" (missing on many iPhones), so a
+  // phone draws exactly the same picture as a PC. Colours are premultiplied, and outside the
+  // copy counts as transparent, like the canvas filter it replaces.
+  const RD = { willReadFrequently: true };
+  let small = null, gbufN = 0, gch = null, gtmp = null;
+  let stage = null;
+  function stageBuf(w, h) {   // GPU canvas: shrinking the big photo/video happens here, fast
+    stage = stage || document.createElement('canvas');
+    if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; } else stage.getContext('2d').clearRect(0, 0, w, h);
+    return stage;
   }
-  function pyramidBlur(paint, pw, ph, b) {   // paint(ctx, w, h) draws the source; b = blur in pixels
-    const k = Math.min(1, 900 / Math.max(pw, ph));   // big enough to look sharp-edged, small enough to be fast
-    const w0 = Math.max(2, Math.round(pw * k)), h0 = Math.max(2, Math.round(ph * k));
-    const levels = Math.max(1, Math.min(7, Math.round(Math.log2(Math.max(2, b * k * 0.9)))));
-    const c0 = pbuf(0, w0, h0); paint(c0.getContext('2d'), w0, h0);
-    const sz = [[w0, h0]];
-    for (let i = 1; i <= levels; i++) {
-      const [pw2, ph2] = sz[i - 1], w = Math.max(2, Math.ceil(pw2 / 2)), h = Math.max(2, Math.ceil(ph2 / 2));
-      const c = pbuf(i, w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-      x.drawImage(pyr[i - 1], 0, 0, w, h); sz.push([w, h]);
-    }
-    for (let i = levels - 1; i >= 0; i--) {   // grow back up one double at a time
-      const [w, h] = sz[i], c = pbuf(i, w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-      x.drawImage(pyr[i + 1], 0, 0, w, h);
-    }
-    return pyr[0];
-  }
-  const FILTER_OK = !window.FRAMES_NOFILTER && (() => { try { const t = document.createElement('canvas').getContext('2d'); t.filter = 'blur(2px)'; return t.filter === 'blur(2px)'; } catch (e) { return false; } })();
-  let tmp = null, small = null;
   function smallBuf(w, h) {
     small = small || document.createElement('canvas');
     if (small.width !== w || small.height !== h) { small.width = w; small.height = h; }
     return small;
   }
+  function boxes(sigma) {   // three box widths that add up to a gaussian
+    const wi = Math.sqrt(12 * sigma * sigma / 3 + 1); let wl = Math.floor(wi); if (wl % 2 === 0) wl--;
+    const m = Math.round((12 * sigma * sigma - 3 * wl * wl - 12 * wl - 9) / (-4 * wl - 4));
+    return [0, 1, 2].map(i => (i < m ? wl : wl + 2));
+  }
+  // box blur on 4 interleaved channels at once (r, g, b, a premultiplied); outside = transparent
+  function boxH4(a, t, w, h, r) {
+    const inv = 1 / (r + r + 1);
+    for (let y = 0; y < h; y++) {
+      const row = y * w * 4; let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+      for (let x = 0; x <= r && x < w; x++) { const o = row + x * 4; s0 += a[o]; s1 += a[o + 1]; s2 += a[o + 2]; s3 += a[o + 3]; }
+      for (let x = 0; x < w; x++) {
+        const o = row + x * 4; t[o] = s0 * inv; t[o + 1] = s1 * inv; t[o + 2] = s2 * inv; t[o + 3] = s3 * inv;
+        if (x + r + 1 < w) { const q = o + (r + 1) * 4; s0 += a[q]; s1 += a[q + 1]; s2 += a[q + 2]; s3 += a[q + 3]; }
+        if (x - r >= 0) { const q = o - r * 4; s0 -= a[q]; s1 -= a[q + 1]; s2 -= a[q + 2]; s3 -= a[q + 3]; }
+      }
+    }
+  }
+  function boxV4(a, t, w, h, r) {
+    const inv = 1 / (r + r + 1), st = w * 4;
+    for (let x = 0; x < w; x++) {
+      const c = x * 4; let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+      for (let y = 0; y <= r && y < h; y++) { const o = y * st + c; s0 += a[o]; s1 += a[o + 1]; s2 += a[o + 2]; s3 += a[o + 3]; }
+      for (let y = 0; y < h; y++) {
+        const o = y * st + c; t[o] = s0 * inv; t[o + 1] = s1 * inv; t[o + 2] = s2 * inv; t[o + 3] = s3 * inv;
+        if (y + r + 1 < h) { const q = o + (r + 1) * st; s0 += a[q]; s1 += a[q + 1]; s2 += a[q + 2]; s3 += a[q + 3]; }
+        if (y - r >= 0) { const q = o - r * st; s0 -= a[q]; s1 -= a[q + 1]; s2 -= a[q + 2]; s3 -= a[q + 3]; }
+      }
+    }
+  }
+  // lut: optional 256-entry colour change (unpremultiplied) applied before blurring
+  function gaussCanvas(c, sigma, lut) {
+    const w = c.width, h = c.height, x = c.getContext('2d', RD), img = x.getImageData(0, 0, w, h), d = img.data, n = w * h * 4;
+    if (gbufN < n) { gbufN = n; gch = new Float32Array(n); gtmp = new Float32Array(n); }
+    const A = gch, T = gtmp;
+    for (let o = 0; o < n; o += 4) {
+      const a = d[o + 3] / 255;
+      if (lut) { A[o] = lut[d[o]] * a; A[o + 1] = lut[d[o + 1]] * a; A[o + 2] = lut[d[o + 2]] * a; }
+      else { A[o] = d[o] * a; A[o + 1] = d[o + 1] * a; A[o + 2] = d[o + 2] * a; }
+      A[o + 3] = d[o + 3];
+    }
+    if (sigma >= 0.5) for (const bs of boxes(sigma)) { const r = (bs - 1) >> 1; boxH4(A, T, w, h, r); boxV4(T, A, w, h, r); }
+    for (let o = 0; o < n; o += 4) {
+      const a = A[o + 3], k = a > 0 ? 255 / a : 0;
+      d[o] = A[o] * k; d[o + 1] = A[o + 1] * k; d[o + 2] = A[o + 2] * k; d[o + 3] = a;
+    }
+    x.putImageData(img, 0, 0);
+    return c;
+  }
+  const shrink = b => Math.min(6, Math.max(1, b / 8));   // copy is at most 6× smaller; blur there stays >= 8 px, so stretching is smooth
   // Very faint fixed grain over blurred areas: breaks up colour banding (the "stepped" look in
   // smooth gradients, worst after video compression). Invisible as texture.
   let grainPat = null;
@@ -129,22 +162,14 @@
     im = still(im); if (!im) return;
     if (!(amount > 0)) { coverImage(ctx, im, x, y, w, h); return; }
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    if (FILTER_OK) {   // blur a small copy, then stretch it: looks the same, many times faster (smooth export, phones)
-      const b = amount * scale, q = Math.min(3, Math.max(1, b / 10));
-      const sw = Math.max(4, Math.ceil(w * scale / q)), sh = Math.max(4, Math.ceil(h * scale / q)), pad = b / q * 2;
-      const t = smallBuf(sw, sh), tx = t.getContext('2d');
-      tx.clearRect(0, 0, sw, sh); tx.filter = `blur(${b / q}px)`;
-      coverImage(tx, im, -pad, -pad, sw + pad * 2, sh + pad * 2);   // draw past the edges so the blur doesn't fade them
-      tx.filter = 'none';
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(t, 0, 0, sw, sh, x, y, w, h);
-      grain(ctx, x, y, w, h);
-    } else {
-      const pw = Math.ceil(w * scale), ph = Math.ceil(h * scale);
-      const c = pyramidBlur((x2, w2, h2) => coverImage(x2, im, 0, 0, w2, h2), pw, ph, amount * scale);
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(c, x, y, w, h);
-      grain(ctx, x, y, w, h);
-    }
+    const b = amount * scale, q = shrink(b);
+    const sw = Math.max(4, Math.ceil(w * scale / q)), sh = Math.max(4, Math.ceil(h * scale / q)), pad = b / q * 2;
+    const sg = stageBuf(sw, sh), t = smallBuf(sw, sh), tx = t.getContext('2d', RD);
+    coverImage(sg.getContext('2d'), im, -pad, -pad, sw + pad * 2, sh + pad * 2);   // draw past the edges so the blur doesn't fade them
+    tx.clearRect(0, 0, sw, sh); tx.drawImage(sg, 0, 0);
+    gaussCanvas(t, b / q);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(t, 0, 0, sw, sh, x, y, w, h);
+    grain(ctx, x, y, w, h);
     ctx.restore();
   }
 
@@ -154,24 +179,26 @@
   // Camera-lens look on top of the plain blur (like a photo shot wide open): light parts bloom
   // into a soft glow and the brightest spots become round bokeh discs with a faint brighter rim.
   let glowBuf = null, sampBuf = null;
+  const GLOW_LUT = new Float32Array(256).map((_, v) => Math.max(0, Math.min(255, ((v * 0.75) / 255 - 0.5) * 2.6 * 255 + 127.5)));   // brightness 0.75, contrast 2.6
   const SW = 18, SH = 32;
   function lens(ctx, t, im, gx, gy, gw, gh, dx, dy, dw, dh, amount, bpx) {
     const k = Math.min(1, amount / 50);   // light blur = light effect
     if (k <= 0.05) return;
     // 1) bloom: only the bright parts, blurred again and added with "screen"
+    const gw2 = Math.max(2, Math.round(t.width / 2)), gh2 = Math.max(2, Math.round(t.height / 2));   // half size: the glow is very soft anyway
     glowBuf = glowBuf || document.createElement('canvas');
-    if (glowBuf.width !== t.width || glowBuf.height !== t.height) { glowBuf.width = t.width; glowBuf.height = t.height; }
-    const g = glowBuf.getContext('2d');
-    g.clearRect(0, 0, t.width, t.height);
-    g.filter = `brightness(0.75) contrast(2.6) blur(${Math.max(2, bpx * 0.8)}px)`; g.drawImage(t, 0, 0); g.filter = 'none';
+    if (glowBuf.width !== gw2 || glowBuf.height !== gh2) { glowBuf.width = gw2; glowBuf.height = gh2; }
+    const g = glowBuf.getContext('2d', RD);
+    g.clearRect(0, 0, gw2, gh2); g.drawImage(t, 0, 0, gw2, gh2);
+    gaussCanvas(glowBuf, Math.max(1, bpx * 0.4), GLOW_LUT);
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    if (FILTER_OK) { ctx.globalAlpha = 0.7 * k; ctx.drawImage(glowBuf, gx, gy, gw, gh); }   // without canvas filter this would just brighten everything
+    ctx.globalAlpha = 0.7 * k; ctx.drawImage(glowBuf, gx, gy, gw, gh);
     // 2) bokeh discs from the brightest spots of a tiny copy
     sampBuf = sampBuf || document.createElement('canvas'); sampBuf.width = SW; sampBuf.height = SH;
     const sc = sampBuf.getContext('2d', { willReadFrequently: true });
     let px;
-    try { sc.drawImage(im, 0, 0, SW, SH); px = sc.getImageData(0, 0, SW, SH).data; } catch (e) { ctx.restore(); return; }
+    try { sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = 'high'; sc.drawImage(im[0], im[1], im[2], im[3], im[4], 0, 0, SW, SH); px = sc.getImageData(0, 0, SW, SH).data; } catch (e) { ctx.restore(); return; }
     const spots = [];
     for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
       const o = (j * SW + i) * 4, l = 0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2];
@@ -194,20 +221,17 @@
     ctx.restore();
   }
   function drawAt(ctx, im, dx, dy, dw, dh, blur, scale) {
-    if (blur > 0 && FILTER_OK) {   // blur on a small copy, then stretch it back (same look, much faster)
-      const b = blur * scale, q = Math.min(3, Math.max(1, b / 10)), p = Math.ceil(b / q * 2);
+    if (blur > 0) {   // blur on a small copy, then stretch it back (same look on every device, much faster)
+      const b = blur * scale, q = shrink(b), p = Math.ceil(b / q * 2);
       const tw = Math.max(2, Math.ceil(dw * scale / q)), th = Math.max(2, Math.ceil(dh * scale / q));
-      const t = smallBuf(tw + p * 2, th + p * 2), tx = t.getContext('2d');
-      tx.clearRect(0, 0, t.width, t.height); tx.filter = `blur(${b / q}px)`; tx.drawImage(im, p, p, tw, th); tx.filter = 'none';
+      const sg = stageBuf(tw + p * 2, th + p * 2), sx = sg.getContext('2d');
+      sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high'; sx.drawImage(im, p, p, tw, th);
+      const t = smallBuf(tw + p * 2, th + p * 2), tx = t.getContext('2d', RD);
+      tx.clearRect(0, 0, t.width, t.height); tx.drawImage(sg, 0, 0);
+      gaussCanvas(t, b / q);
       const u = q / scale; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(t, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u);
-      lens(ctx, t, im, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u, dx, dy, dw, dh, blur, b / q);
-      grain(ctx, dx, dy, dw, dh);
-    }
-    else if (blur > 0) {   // no canvas filter (older iPhones): smooth step blur instead of none
-      const c = pyramidBlur((x2, w2, h2) => x2.drawImage(im, 0, 0, w2, h2), Math.ceil(dw * scale), Math.ceil(dh * scale), blur * scale);
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(c, dx, dy, dw, dh);
+      lens(ctx, t, [sg, p, p, tw, th], dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u, dx, dy, dw, dh, blur, b / q);
       grain(ctx, dx, dy, dw, dh);
     }
     else ctx.drawImage(im, dx, dy, dw, dh);
