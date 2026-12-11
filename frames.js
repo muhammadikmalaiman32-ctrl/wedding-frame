@@ -60,6 +60,23 @@
   const mediaW = m => m ? (m.videoWidth || m.naturalWidth || m.width || 0) : 0;
   const mediaH = m => m ? (m.videoHeight || m.naturalHeight || m.height || 0) : 0;
   const ready = m => mediaW(m) > 0 && mediaH(m) > 0;
+  // A video that is seeking or stalled (on loop, restart, iPhone hiccups) draws as nothing, which flashes.
+  // Keep a small copy of its last good frame and draw that until the video has a frame again.
+  const isVid = m => !!m && m.tagName === 'VIDEO';
+  function still(m) {
+    if (!isVid(m)) return m;
+    if (m.readyState >= 2 && !m.seeking) {
+      const now = performance.now();
+      if (!m._still || now - m._stillT > 250) {
+        const k = Math.min(1, 480 / Math.max(m.videoWidth, m.videoHeight)), w = Math.max(1, Math.round(m.videoWidth * k)), h = Math.max(1, Math.round(m.videoHeight * k));
+        const c = m._still || document.createElement('canvas');
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+        try { c.getContext('2d').drawImage(m, 0, 0, w, h); m._still = c; m._stillT = now; } catch (e) {}
+      }
+      return m;
+    }
+    return m._still || null;
+  }
 
   // Blurred cover-fit draw. Uses canvas filter where supported; otherwise a
   // downscale/upscale blur (works on older Safari). `scale` = canvas pixels per unit.
@@ -67,6 +84,7 @@
   let tmp = null;
   function blurCover(ctx, im, x, y, w, h, amount, scale = 1) {
     if (!ready(im)) return;
+    im = still(im); if (!im) return;
     if (!(amount > 0)) { coverImage(ctx, im, x, y, w, h); return; }
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     if (FILTER_OK) {
@@ -95,6 +113,7 @@
   }
   function placeMedia(ctx, im, x, y, w, h, adj, blur = 0, scale = 1, fillEmpty = true, gray = false) {
     if (!ready(im)) return;
+    const src = still(im); if (!src) return;
     const a = Object.assign({ mode: 'fit', zoom: 1, x: 0, y: 0 }, adj || {});
     const mw = mediaW(im), mh = mediaH(im);
     const base = a.mode === 'fill' ? Math.max(w / mw, h / mh) : Math.min(w / mw, h / mh);
@@ -102,8 +121,8 @@
     const dx = x + (w - iw) / 2 + a.x / 100 * w, dy = y + (h - ih) / 2 + a.y / 100 * h;
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     const covers = dx <= x + 0.5 && dy <= y + 0.5 && dx + iw >= x + w - 0.5 && dy + ih >= y + h - 0.5;
-    if (fillEmpty && a.blurFill !== false && !covers) blurCover(ctx, im, x, y, w, h, Math.max(blur, 40), scale);
-    drawAt(ctx, im, dx, dy, iw, ih, blur, scale);
+    if (fillEmpty && a.blurFill !== false && !covers) blurCover(ctx, src, x, y, w, h, Math.max(blur, 40), scale);
+    drawAt(ctx, src, dx, dy, iw, ih, blur, scale);
     if (gray) {   // black & white: take away all colour, keep light and dark
       ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(x, y, w, h);
     }
