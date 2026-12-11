@@ -29,6 +29,8 @@
       thumbBg: 'repeating-linear-gradient(90deg, #4c5c3e 0 32%, #1b1b1b 32% 33.5%), #4c5c3e' },
     { id: 'strip', name: 'Filmstrip', desc: 'Three stacked wide boxes with dark borders, slanted script and a save-the-date line.',
       thumbBg: 'radial-gradient(80% 60% at 50% 45%, #4f7a3a 0%, #2f5224 55%, #1a2e14 100%)' },
+    { id: 'booth', name: 'Photo Strip', desc: 'Photo-booth strip of three boxes on a dark panel, names written across it.',
+      thumbBg: 'linear-gradient(180deg, #4d7896 0%, #3c6582 60%, #6b7a4a 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -154,6 +156,9 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    bShape: '4:5', bW: 420, bPad: 16, bPanel: '#1c2836', bPanelAlpha: 88, bY: 960, bImgs: [],
+    bName1: 'Aiman', bName2: 'Farah', bFont: 'Babylonica', bNameSize: 170, bName1Y: 960, bName2Y: 1330,
+    bTop: 'ENGAGEMENTS', bFooter: 'YOURSTUDIO.COM', bColor: '#ffffff',
     lTop: 270, lW: 720, lGap: 14, lH1: 192, lH2: 322, lH3: 200, lBorder: 4, lBorderColor: '#111111', lImgs: [],
     lFont: 'Babylonica', lLine1: 'All because', lLine2: 'two people fall in love', lScriptSize: 130, lTextY: 1150, lAngle: -16,
     lColor: '#ffffff', lDate: '26.06.2026', lSave: 'SAVE THE DATE', lDateSize: 30,
@@ -765,6 +770,37 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
 
+  // ---- "Photo Strip": photo-booth strip of three boxes on a dark panel, names across it ----
+  function boothLayout(o) {
+    const r = { '9:16': 16 / 9, '4:5': 5 / 4, '1:1': 1 }[o.bShape] || 5 / 4, pad = o.bPad;
+    let w = o.bW, h = w * r;
+    const maxH = H - 260;   // keep room for the label and footer
+    if (h * 3 + pad * 4 > maxH) { h = (maxH - pad * 4) / 3; w = h / r; }
+    const sw = w + pad * 2, sh = h * 3 + pad * 4, sx = (W - sw) / 2;
+    const sy = Math.min(Math.max(o.bY - sh / 2, 110), H - 130 - sh);
+    const boxes = [0, 1, 2].map(i => [sx + pad, sy + pad + i * (h + pad), w, h]);
+    return { sx, sy, sw, sh, boxes };
+  }
+  function renderBooth(ctx, o) {
+    const L = boothLayout(o), imgs = o.bImgs || [];
+    ctx.save(); ctx.globalAlpha = o.bPanelAlpha / 100; ctx.fillStyle = o.bPanel; ctx.fillRect(L.sx, L.sy, L.sw, L.sh); ctx.restore();
+    L.boxes.forEach(([x, y, w, h], i) => {
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(x, y, w, h); ctx.restore();
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['booth.' + (i + 1)], 0, o._scale);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, '#ffffff');
+    });
+    ctx.fillStyle = o.bColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `500 26px Montserrat, "Segoe UI", sans-serif`;
+    spaced(ctx, o.bTop, W / 2, Math.max(50, L.sy - 50), 7);
+    ctx.font = `500 22px Montserrat, "Segoe UI", sans-serif`;
+    spaced(ctx, o.bFooter, W / 2, Math.min(H - 40, L.sy + L.sh + 55), 6);
+    // names: the first straddles the strip's left edge, the second its right edge
+    ctx.font = `${o.bNameSize}px "${o.bFont}", ${o._script}`; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(o.bName1, L.sx + o.bNameSize * 0.15, o.bName1Y);
+    ctx.fillText(o.bName2, L.sx + L.sw - o.bNameSize * 0.05, o.bName2Y);
+    ctx.textBaseline = 'middle';
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -812,6 +848,7 @@
     if (o.style === 'amour') { renderAmour(ctx, o); return; }
     if (o.style === 'grid') { renderGrid(ctx, o); return; }
     if (o.style === 'strip') { renderStrip(ctx, o); return; }
+    if (o.style === 'booth') { renderBooth(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
