@@ -20,11 +20,11 @@
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
-  // Original scattered layout from the reference; slot 5 is narrowed so it no longer covers slot 4.
+  // Six staggered slots: outer edges line up (left 100, right 980), 30 px gaps, nothing overlapping.
   const MOMEN_SLOTS = [
-    [183, 418, 286, 452], [502, 386, 235, 374], [760, 494, 156, 247],   // 1 big left, 2 top middle, 3 small right
-    [518, 782, 408, 282], [116, 885, 386, 314], [616, 1098, 264, 421],  // 4 wide right, 5 wide left, 6 tall right
-    [84, 1246, 213, 337], [324, 1258, 266, 423], [646, 1545, 348, 244], // 7 bottom left, 8 bottom middle, 9 bottom right
+    [100, 420, 400, 500],  [540, 470, 440, 360],   // 1 big top left, 2 top right
+    [580, 860, 400, 430],  [140, 950, 410, 330],   // 3 middle right, 4 middle left
+    [100, 1310, 330, 370], [460, 1320, 520, 330],  // 5 bottom left, 6 wide bottom right
   ];
 
   // Editor preview only: number the empty slots so it is clear which upload goes where.
@@ -279,12 +279,12 @@
   const LAYOUT_DEFAULTS = {
     kolaj: () => ({ slots: KOLAJ_SLOTS.map(r => r.slice()), names: [92, 122], note: [983, 140], brands: [396, 1795] }),
     momen: () => ({ slots: MOMEN_SLOTS.map(r => r.slice()), label: [232, 145], names: [100, 145],
-                    note: [759, 400], para: [79, 1722], brand: [540, 1870] }),
+                    note: [759, 388], para: [79, 1730], brand: [540, 1870] }),
   };
   function layoutOf(o, id) {
     const d = LAYOUT_DEFAULTS[id](), L = o.layouts && o.layouts[id];
     if (!L) return d;
-    for (const k in d) if (L[k]) d[k] = JSON.parse(JSON.stringify(L[k]));
+    for (const k in d) if (L[k] && !(k === 'slots' && L[k].length !== d[k].length)) d[k] = JSON.parse(JSON.stringify(L[k]));
     return d;
   }
   // Remember where each movable thing was drawn, for drag-to-move in the editor.

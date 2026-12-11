@@ -272,15 +272,12 @@ everyone who came.</textarea>
   <div data-for="momen">
   <h2>Photos</h2>
   <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. The number in an empty slot (preview only) shows which upload it is. Empty slots become holes, so the background shows there.</div>
-  <label>Slot 1 (big left)</label><input type="file" id="mPhoto1" accept="image/*,video/*">
-  <label>Slot 2 (top middle)</label><input type="file" id="mPhoto2" accept="image/*,video/*">
-  <label>Slot 3 (small right)</label><input type="file" id="mPhoto3" accept="image/*,video/*">
-  <label>Slot 4 (wide right)</label><input type="file" id="mPhoto4" accept="image/*,video/*">
-  <label>Slot 5 (wide left)</label><input type="file" id="mPhoto5" accept="image/*,video/*">
-  <label>Slot 6 (tall right)</label><input type="file" id="mPhoto6" accept="image/*,video/*">
-  <label>Slot 7 (bottom left)</label><input type="file" id="mPhoto7" accept="image/*,video/*">
-  <label>Slot 8 (bottom middle)</label><input type="file" id="mPhoto8" accept="image/*,video/*">
-  <label>Slot 9 (bottom right)</label><input type="file" id="mPhoto9" accept="image/*,video/*">
+  <label>Slot 1 (big, top left)</label><input type="file" id="mPhoto1" accept="image/*,video/*">
+  <label>Slot 2 (top right)</label><input type="file" id="mPhoto2" accept="image/*,video/*">
+  <label>Slot 3 (middle right)</label><input type="file" id="mPhoto3" accept="image/*,video/*">
+  <label>Slot 4 (middle left)</label><input type="file" id="mPhoto4" accept="image/*,video/*">
+  <label>Slot 5 (bottom left)</label><input type="file" id="mPhoto5" accept="image/*,video/*">
+  <label>Slot 6 (wide, bottom right)</label><input type="file" id="mPhoto6" accept="image/*,video/*">
   <button class="ghost" id="mClear" type="button">Clear all slots</button>
   <label>Move slots (up/down) <span class="val" id="mShiftYV"></span></label>
   <input type="range" id="mShiftY" min="-150" max="150" value="0">
@@ -422,7 +419,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=25"></script>
+<script src="frames.js?v=27"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -608,8 +605,8 @@ document.addEventListener('pointerdown', wakeVideos);   // some phones only allo
 })();
 
 const clearInput = id => { $(id).value = ''; const st = document.getElementById(id + 'Status'); if (st) st.remove(); };
-[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(n => $('mPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'm' + n, m => { mImgs[n - 1] = m; })));
-$('mClear').addEventListener('click', () => { mImgs = []; pruneVideos(); for (let n = 1; n <= 9; n++) { latest['m' + n] = null; clearInput('mPhoto' + n); } draw(); });
+[1, 2, 3, 4, 5, 6].forEach(n => $('mPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'm' + n, m => { mImgs[n - 1] = m; })));
+$('mClear').addEventListener('click', () => { mImgs = []; pruneVideos(); for (let n = 1; n <= 6; n++) { latest['m' + n] = null; clearInput('mPhoto' + n); } draw(); });
 $('mBgFile').addEventListener('change', e => loadMedia(e.target, 'mBg', m => { mBgImg = m; }));
 $('mBgClear').addEventListener('click', () => { mBgImg = null; latest.mBg = null; pruneVideos(); clearInput('mBgFile'); draw(); });
 [1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'k' + n, m => { kImgs[n - 1] = m; })));
@@ -881,7 +878,7 @@ draw();
   function lay() {
     const id = get('style'); if (!FRAMES.layoutDefaults(id)) return null;
     const d = FRAMES.layoutDefaults(id), L = layouts[id] || (layouts[id] = {});
-    for (const k in d) if (!L[k]) L[k] = d[k];
+    for (const k in d) if (!L[k] || (k === 'slots' && L[k].length !== d[k].length)) L[k] = d[k];
     return L;
   }
   const getItem = (L, id) => id.startsWith('slots.') ? L.slots[+id.split('.')[1]] : L[id];
@@ -1004,7 +1001,7 @@ draw();
   function targets() {
     const t = [['main', 'Background (behind the frame)']], st = get('style');
     if (st === 'setem') t.push(['setem.bg', 'Stamp frame background']);
-    if (st === 'momen') { t.push(['momen.bg', 'Frame background']); for (let i = 1; i <= 9; i++) t.push(['momen.' + i, 'Slot ' + i]); }
+    if (st === 'momen') { t.push(['momen.bg', 'Frame background']); for (let i = 1; i <= 6; i++) t.push(['momen.' + i, 'Slot ' + i]); }
     if (st === 'kolaj') for (let i = 1; i <= 5; i++) t.push(['kolaj.' + i, 'Slot ' + i]);
     return t;
   }
