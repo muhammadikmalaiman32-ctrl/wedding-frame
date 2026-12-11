@@ -7,7 +7,7 @@
 <meta name="description" content="Pick a frame, change the text, add your photo or video and a song, then export a 10 s video or a transparent PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&family=Oswald:wght@600;700&family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Jost:wght@500;600&family=Poppins:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* Layout: short intro, 3-step strip, then a grid of 9:16 frame cards that open the editor. */
   :root {
@@ -65,7 +65,7 @@
   <footer>Video: MP4 1080×1920, 30fps, 10 s · PNG: transparent 1080×1920 for CapCut, VN, InShot, Premiere or Canva.</footer>
 </main>
 
-<script src="frames.js?v=28"></script>
+<script src="frames.js?v=29"></script>
 <script>
   const grid = document.getElementById('grid');
   const canvases = [];
@@ -90,7 +90,7 @@
   });
   paint();
   addEventListener('resize', paint);
-  Promise.all(['60px "Great Vibes"', '500 44px "Cormorant Garamond"', '600 30px Montserrat', '500 40px Jost', '600 23px Jost', '400 17px "IBM Plex Mono"', '400 24px Poppins', '500 19px Poppins', '400 19px Montserrat', '500 24px Montserrat']
+  Promise.all(['60px "Great Vibes"', '500 44px "Cormorant Garamond"', '600 30px Montserrat', '500 40px Jost', '600 23px Jost', '400 17px "IBM Plex Mono"', '400 24px Poppins', '500 19px Poppins', '60px "Nothing You Could Do"', '600 21px Oswald', '400 19px Montserrat', '500 24px Montserrat']
     .map(f => document.fonts.load(f).catch(() => {}))).then(paint);
 </script>
 </body>

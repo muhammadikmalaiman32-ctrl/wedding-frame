@@ -17,6 +17,8 @@
       thumbBg: 'radial-gradient(70% 50% at 50% 50%, #7d8a80 0%, #4b5a50 60%, #2a332d 100%)' },
     { id: 'flourish', name: 'Flourish', desc: 'Thin line border with scroll corners, names joined by a heart.',
       thumbBg: 'radial-gradient(70% 55% at 45% 40%, #8a8475 0%, #5b5547 55%, #2f2b24 100%)' },
+    { id: 'poster', name: 'Movie Poster', desc: 'Handwritten film title, starring line and film credits in yellow.',
+      thumbBg: 'radial-gradient(60% 45% at 50% 42%, #e9e2b8 0%, #9c9467 35%, #4b4a2e 70%, #1e2014 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -135,6 +137,11 @@
     mBgOn: true, mBg1: '#24463a', mBg2: '#0e221b', mBgImg: null, mBgTint: 60, mShiftY: 0, mImgs: [],
     fName1: 'Aiman', fName2: 'Farah', fDate: '22.04.2026', fColor: '#ffffff', fNameSize: 100,
     fTextY: 1632, fGapDate: 128, fHeartLine: true, fOpenSides: true, fMargin: 80, fOrn: 100, fLineW: 3, fDouble: true,
+    pLine1: 'And', pLine2: 'Happily', pLine3: 'Ever', pLine4: 'After', pTitleFont: 'Nothing You Could Do',
+    pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
+    pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
+    pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    pCredit1: 'PHOTOGRAPHER // NAME', pCredit2: 'A FILM BY // STUDIO', pCredit3: 'VIDEOGRAPHER // NAME', pCreditY: 1790,
   };
 
   function spaced(ctx, txt, x, y, spacing) {
@@ -520,6 +527,53 @@
   }
 
   // Handle (@username): one layer for every frame. Size, place and colour are adjustable.
+  // ---- "Movie Poster": handwritten title, starring line, spaced tagline and film credits ----
+  function renderPoster(ctx, o) {
+    const hand = `"${o.pTitleFont}", "Segoe Script", cursive`, cond = `Oswald, "Arial Narrow", sans-serif`;
+    const fs = o.pTitleSize, cx = W / 2 + fs * 0.1, T = o.pTitleY;
+    ctx.save();
+    ctx.fillStyle = o.pColor; ctx.strokeStyle = o.pColor;
+    if (o.pGlow) { ctx.shadowColor = o.pColor; ctx.shadowBlur = 18; }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+
+    // stacked title, tilted a little like handwriting
+    ctx.save();
+    ctx.translate(cx, T); ctx.rotate(-0.07);
+    ctx.font = `${fs * 0.34}px ${hand}`; ctx.fillText(o.pLine1, -fs * 0.42, -fs * 0.72);
+    ctx.font = `${fs}px ${hand}`; ctx.fillText(o.pLine2, -fs * 0.12, 0);
+    const w2 = ctx.measureText(o.pLine2).width;
+    ctx.font = `${fs * 0.34}px ${hand}`; ctx.fillText(o.pLine3, w2 / 2 + fs * 0.05, fs * 0.28);
+    ctx.font = `${fs * 1.08}px ${hand}`; ctx.fillText(o.pLine4, -fs * 0.05, fs * 0.98);
+    const w4 = ctx.measureText(o.pLine4).width;
+    if (o.pSwash) {   // brush stroke trailing off the last word
+      ctx.lineWidth = Math.max(3, fs * 0.04); ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-fs * 0.05 - w4 * 0.25, fs * 1.12);
+      ctx.bezierCurveTo(w4 * 0.1, fs * 1.24, w4 * 0.55, fs * 1.18, w4 * 0.5 + fs * 0.75, fs * 1.04);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // starring
+    const sy = T + o.pStarGap;
+    ctx.font = `600 ${Math.round(fs * 0.1)}px ${cond}`; spaced(ctx, o.pStarLabel, W / 2, sy, 2);
+    ctx.font = `700 ${Math.round(fs * 0.2)}px ${cond}`; spaced(ctx, o.pStars, W / 2, sy + fs * 0.24, 2);
+
+    // spaced tagline
+    ctx.shadowBlur = o.pGlow ? 8 : 0;
+    ctx.font = `400 26px Montserrat, "Segoe UI", sans-serif`;
+    spaced(ctx, o.pTag.split('').join(' '), W / 2, o.pTagY, 9);
+
+    // credits: left, centre, right
+    ctx.font = `600 21px ${cond}`;
+    const y = o.pCreditY;
+    ctx.textAlign = 'left'; ctx.fillText(o.pCredit1, 140, y);
+    ctx.textAlign = 'center'; ctx.fillText(o.pCredit2, W / 2, y);
+    ctx.textAlign = 'right'; ctx.fillText(o.pCredit3, W - 140, y);
+    ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -561,6 +615,7 @@
     if (o.style === 'kolaj') { renderKolaj(ctx, o); return; }
     if (o.style === 'momen') { renderMomen(ctx, o); return; }
     if (o.style === 'flourish') { renderFlourish(ctx, o); return; }
+    if (o.style === 'poster') { renderPoster(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
