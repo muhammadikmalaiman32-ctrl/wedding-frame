@@ -25,6 +25,8 @@
       thumbBg: 'radial-gradient(70% 50% at 45% 40%, #9a9a9a 0%, #555 55%, #222 100%)' },
     { id: 'amour', name: 'Amour', desc: 'Three boxes across the top, a big title and a short caption below.',
       thumbBg: 'linear-gradient(180deg, #e4e6df 0%, #cfd3c6 30%, #7d9468 60%, #4f6b3c 100%)' },
+    { id: 'grid', name: 'Grid 3×3', desc: 'Nine 9:16 cells filling the screen, each with its own photo or video.',
+      thumbBg: 'repeating-linear-gradient(90deg, #4c5c3e 0 32%, #1b1b1b 32% 33.5%), #4c5c3e' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -150,6 +152,7 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    gGap: 6, gMargin: 0, gGapOn: true, gGapColor: '#000000', gImgs: [], gGray: [],
     aShape: '9:16', aSize: 316, aGap: 6, aTop: 150, aTitle: 'LAMOUR', aTitleFont: 'Italiana', aTitleSize: 190,
     aTitleY: 1520, aSpark: true, aBodySize: 23, aColor: '#ffffff', aLine: true, aImgs: [],
     aBody: 'Under a sky full of rain, two hearts found shelter in each other. The world went quiet, the moment stayed, and forever quietly began.',
@@ -699,6 +702,26 @@
     ctx.textBaseline = 'middle';
   }
 
+  // ---- "Grid 3x3": nine cells (each exactly 9:16 when there is no margin) ----
+  function gridCells(o) {
+    const m = o.gMargin, g = o.gGap, w = (W - 2 * m - 2 * g) / 3, h = (H - 2 * m - 2 * g) / 3, out = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) out.push([m + c * (w + g), m + r * (h + g), w, h]);
+    return out;
+  }
+  function renderGrid(ctx, o) {
+    const cells = gridCells(o), imgs = o.gImgs || [], gray = o.gGray || [];
+    if (o.gGapOn) {   // coloured lines between the cells (and round the edge when there is a margin)
+      ctx.fillStyle = o.gGapColor; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+      cells.forEach(([x, y, w, h], i) => { if (!ready(imgs[i])) ctx.fillRect(x, y, w, h); });
+      ctx.restore();
+    }
+    cells.forEach(([x, y, w, h], i) => {
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['grid.' + (i + 1)], 0, o._scale, true, !!gray[i]);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, '#ffffff');
+    });
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -744,6 +767,7 @@
     if (o.style === 'story') { renderStory(ctx, o); return; }
     if (o.style === 'trio') { renderTrio(ctx, o); return; }
     if (o.style === 'amour') { renderAmour(ctx, o); return; }
+    if (o.style === 'grid') { renderGrid(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;

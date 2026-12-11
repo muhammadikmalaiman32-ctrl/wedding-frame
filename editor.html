@@ -250,6 +250,38 @@ everyone who came.</textarea>
   <label>Text &amp; border colour</label><input type="color" id="kColor" value="#ffffff">
   </div>
 
+  <div data-for="grid">
+  <h2>Cells</h2>
+  <div class="hint" style="margin:0 0 6px">Nine 9:16 cells. Each takes a photo or a video and can be black &amp; white on its own. Empty cells stay see-through.</div>
+  <label>Cell 1 (top left)</label><input type="file" id="gPhoto1" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray1"> Black &amp; white</label>
+  <label>Cell 2 (top middle)</label><input type="file" id="gPhoto2" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray2"> Black &amp; white</label>
+  <label>Cell 3 (top right)</label><input type="file" id="gPhoto3" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray3"> Black &amp; white</label>
+  <label>Cell 4 (middle left)</label><input type="file" id="gPhoto4" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray4"> Black &amp; white</label>
+  <label>Cell 5 (centre)</label><input type="file" id="gPhoto5" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray5"> Black &amp; white</label>
+  <label>Cell 6 (middle right)</label><input type="file" id="gPhoto6" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray6"> Black &amp; white</label>
+  <label>Cell 7 (bottom left)</label><input type="file" id="gPhoto7" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray7"> Black &amp; white</label>
+  <label>Cell 8 (bottom middle)</label><input type="file" id="gPhoto8" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray8"> Black &amp; white</label>
+  <label>Cell 9 (bottom right)</label><input type="file" id="gPhoto9" accept="image/*,video/*">
+  <label class="chk"><input type="checkbox" id="gGray9"> Black &amp; white</label>
+  <button class="ghost" id="gClear" type="button">Clear all cells</button>
+
+  <h2>Lines</h2>
+  <label class="chk"><input type="checkbox" id="gGapOn" checked> Coloured lines between cells</label>
+  <label>Line width <span class="val" id="gGapV"></span></label>
+  <input type="range" id="gGap" min="0" max="40" value="6">
+  <label>Line colour</label><input type="color" id="gGapColor" value="#000000">
+  <label>Outer margin <span class="val" id="gMarginV"></span></label>
+  <input type="range" id="gMargin" min="0" max="120" value="0">
+  </div>
+
   <div data-for="amour">
   <h2>Boxes</h2>
   <div class="hint" style="margin:0 0 6px">Each box takes a photo or a video. Empty boxes stay see-through, so the background shows there.</div>
@@ -558,7 +590,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=35"></script>
+<script src="frames.js?v=36"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -627,7 +659,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -648,7 +680,8 @@ function spaced(txt, x, y, spacing) {
 function frameOptions(preview) {
   const o = { style: get('style') };
   fields.forEach(f => { if (f !== 'checker') o[f] = get(f); });
-  o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg; o.zImgs = zImgs; o.aImgs = aImgs;
+  o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg; o.zImgs = zImgs; o.aImgs = aImgs; o.gImgs = gImgs;
+  o.gGray = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => get('gGray' + n));
   o._preview = preview;
   o.layouts = window.getLayouts ? window.getLayouts() : null;
   o.adj = window.getAdj ? window.getAdj() : null;
@@ -732,7 +765,7 @@ $('reset').addEventListener('click', () => {
 });
 
 // ---- Uploaded media for slots and frame backgrounds: picture or video (kept in memory, not saved) ----
-var mImgs = [], mBgImg = null, kImgs = [], tBgImg = null, zImgs = [], aImgs = [];
+var mImgs = [], mBgImg = null, kImgs = [], tBgImg = null, zImgs = [], aImgs = [], gImgs = [];
 const slotVideos = new Set();       // every slot/background <video> in use
 const pool = document.createElement('div');   // videos live in the page (invisible) so browsers keep decoding them
 pool.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none';
@@ -792,7 +825,7 @@ function loadMedia(input, key, done) {
 }
 function dropMedia(m) { if (m && m.pause) { m.pause(); m.removeAttribute('src'); m.load(); m.remove(); slotVideos.delete(m); } }
 function pruneVideos() {   // forget videos no longer placed anywhere
-  const used = new Set([...mImgs, ...kImgs, ...zImgs, ...aImgs, mBgImg, tBgImg].filter(Boolean));
+  const used = new Set([...mImgs, ...kImgs, ...zImgs, ...aImgs, ...gImgs, mBgImg, tBgImg].filter(Boolean));
   slotVideos.forEach(v => { if (!used.has(v)) dropMedia(v); });
 }
 window.hasMovingMedia = () => slotVideos.size > 0;
@@ -813,6 +846,11 @@ for (let n = 1; n <= 5; n++) mediaRemovers['kPhoto' + n] = () => { kImgs[n - 1] 
 for (let n = 1; n <= 3; n++) mediaRemovers['zPhoto' + n] = () => { zImgs[n - 1] = null; latest['z' + n] = null; pruneVideos(); draw(); };
 [1, 2, 3].forEach(n => $('aPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'a' + n, m => { aImgs[n - 1] = m; })));
 for (let n = 1; n <= 3; n++) mediaRemovers['aPhoto' + n] = () => { aImgs[n - 1] = null; latest['a' + n] = null; pruneVideos(); draw(); };
+for (let n = 1; n <= 9; n++) {
+  $('gPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'g' + n, m => { gImgs[n - 1] = m; }));
+  mediaRemovers['gPhoto' + n] = () => { gImgs[n - 1] = null; latest['g' + n] = null; pruneVideos(); draw(); };
+}
+$('gClear').addEventListener('click', () => { gImgs = []; pruneVideos(); for (let n = 1; n <= 9; n++) { latest['g' + n] = null; clearInput('gPhoto' + n); } draw(); });
 mediaRemovers.mBgFile = () => { mBgImg = null; latest.mBg = null; pruneVideos(); draw(); };
 mediaRemovers.tBgFile = () => { tBgImg = null; latest.tBg = null; pruneVideos(); draw(); };
 $('mClear').addEventListener('click', () => { mImgs = []; pruneVideos(); for (let n = 1; n <= 6; n++) { latest['m' + n] = null; clearInput('mPhoto' + n); } draw(); });
@@ -1246,6 +1284,7 @@ draw();
     if (st === 'kolaj') for (let i = 1; i <= 5; i++) t.push(['kolaj.' + i, 'Slot ' + i]);
     if (st === 'trio') for (let i = 1; i <= 3; i++) t.push(['trio.' + i, 'Box ' + i]);
     if (st === 'amour') for (let i = 1; i <= 3; i++) t.push(['amour.' + i, 'Box ' + i]);
+    if (st === 'grid') for (let i = 1; i <= 9; i++) t.push(['grid.' + i, 'Cell ' + i]);
     return t;
   }
   function fillTargets() {
