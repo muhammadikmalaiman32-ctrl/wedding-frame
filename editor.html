@@ -10,6 +10,11 @@
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  #playBtn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; width: auto; margin: 0;
+    padding: 7px 14px; border: 0; border-radius: 999px; background: rgba(0,0,0,.62); color: #fff; font: 600 12px system-ui, sans-serif; white-space: nowrap;
+    cursor: pointer; backdrop-filter: blur(4px); }
+  #playBtn:hover { background: rgba(0,0,0,.8); }
+  #playBtn.on { background: #fff; color: #111; }
   .upl { font-size: 12px; margin: 4px 0 2px; padding: 5px 8px; border-radius: 6px; background: #1d1f1d; color: #bbb; word-break: break-all; }
   .upl[data-state=busy] { color: #e9d48a; }
   .upl[data-state=busy]::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: spin .8s linear infinite; }
@@ -549,10 +554,11 @@ peace into our hearts</textarea>
 <div id="saveModal"><img id="saveImg" alt="Frame PNG"><div>Press and hold the image &rarr; <b>Save to Photos</b></div>
   <button class="primary" type="button" onclick="document.getElementById('saveModal').style.display='none'">Close</button></div>
 <div id="stage"><div id="wrap"><video id="bgVid" muted loop playsinline hidden></video>
+  <button id="playBtn" type="button" title="Play or stop the videos in the preview">▶ Play preview</button>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=33"></script>
+<script src="frames.js?v=34"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -723,7 +729,9 @@ function loadMedia(input, key, done) {
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.addEventListener('loadeddata', () => {
-      pool.appendChild(v); slotVideos.add(v); v.play().catch(() => {});
+      pool.appendChild(v); slotVideos.add(v);
+      if (window.previewPlaying) v.play().catch(() => {});
+      v.addEventListener('seeked', () => { if (!window.previewPlaying) draw(); });
       finish(v, 'Video · ' + v.duration.toFixed(1) + ' s · ' + v.videoWidth + '×' + v.videoHeight);
     }, { once: true });
     v.addEventListener('error', fail, { once: true });
@@ -741,10 +749,11 @@ function pruneVideos() {   // forget videos no longer placed anywhere
 }
 window.hasMovingMedia = () => slotVideos.size > 0;
 window.restartMedia = () => slotVideos.forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
+window.pauseSlotVideos = () => slotVideos.forEach(v => v.pause());
+window.playSlotVideos = () => slotVideos.forEach(v => v.play().catch(() => {}));
 function wakeVideos() { slotVideos.forEach(v => { if (v.paused) v.play().catch(() => {}); }); }
-document.addEventListener('pointerdown', wakeVideos);   // some phones only allow play after a tap
 (function previewLoop() {   // live preview while slot videos play; also restarts any that stalled
-  if (slotVideos.size && !window.exportBusy) { wakeVideos(); draw(); }
+  if (window.previewPlaying && slotVideos.size && !window.exportBusy) { wakeVideos(); draw(); }
   setTimeout(() => requestAnimationFrame(previewLoop), 1000 / 30);
 })();
 
@@ -868,7 +877,7 @@ draw();
     FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, 0.5, true, $('bgGray').checked);
   }
   (function bgLoop() {
-    if (expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
+    if (window.previewPlaying && expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
     setTimeout(() => requestAnimationFrame(bgLoop), 1000 / 30);
   })();
   $('bgBlur').addEventListener('input', paintBg);
@@ -896,7 +905,7 @@ draw();
       expVid.addEventListener('error', fail, { once: true });
       once(expVid, 'loadeddata').then(() => {
         if (bgToken !== token) return;
-        setRange('vidStart', expVid.duration); expVid.play().catch(() => {}); paintBg();
+        setRange('vidStart', expVid.duration); if (window.previewPlaying) expVid.play().catch(() => {}); paintBg();
         uploadStatus(inp, 'ok', '✓ Video · ' + expVid.duration.toFixed(1) + ' s · ' + expVid.videoWidth + '×' + expVid.videoHeight + ' · ' + f.name);
       });
     } else {
@@ -907,7 +916,8 @@ draw();
       im.onerror = fail; im.src = url; setRange('vidStart', 0);
     }
   });
-  document.addEventListener('pointerdown', () => { if (expVid.currentSrc && expVid.paused && !busy) expVid.play().catch(() => {}); });
+  expVid.addEventListener('seeked', () => { if (!window.previewPlaying && !busy) paintBg(); });   // still frame when stopped
+  window.bgVideo = { play: () => { if (expVid.currentSrc) expVid.play().catch(() => {}); }, pause: () => { expVid.pause(); paintBg(); } };
   $('vidStart').addEventListener('input', () => {
     $('vidStartV').textContent = fmt($('vidStart').value);
     if (expVid.currentSrc) { expVid.currentTime = +$('vidStart').value; paintBg(); }
@@ -1029,7 +1039,9 @@ draw();
       msg('Export failed: ' + (err && err.message ? err.message : err));
     } finally {
       busy = false; window.exportBusy = false; $('exportVid').disabled = false;
-      expVid.muted = true; if (expVid.currentSrc) expVid.play().catch(() => {});
+      expVid.muted = true;
+      if (window.previewPlaying) { if (expVid.currentSrc) expVid.play().catch(() => {}); }
+      else { expVid.pause(); if (window.pauseSlotVideos) window.pauseSlotVideos(); paintBg(); draw(); }
     }
   });
 })();
@@ -1211,6 +1223,22 @@ draw();
   $('adjReset').addEventListener('click', () => { delete adj[$('adjTarget').value]; save(); show(); draw(); if (window.paintBg) window.paintBg(); });
   $('style').addEventListener('input', fillTargets);
   fillTargets(); draw(); if (window.paintBg) window.paintBg();
+})();
+</script>
+<script>
+/* ---- Preview Play / Stop: videos stay still while editing unless you press Play ---- */
+(function () {
+  window.previewPlaying = false;
+  const btn = $('playBtn');
+  function set(on) {
+    window.previewPlaying = on;
+    btn.textContent = on ? '■ Stop preview' : '▶ Play preview';
+    btn.classList.toggle('on', on);
+    if (on) { window.playSlotVideos(); if (window.bgVideo) window.bgVideo.play(); }
+    else { window.pauseSlotVideos(); if (window.bgVideo) window.bgVideo.pause(); draw(); }
+  }
+  btn.addEventListener('click', () => set(!window.previewPlaying));
+  set(false);
 })();
 </script>
 </body>
