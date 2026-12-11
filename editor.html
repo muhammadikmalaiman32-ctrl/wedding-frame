@@ -731,7 +731,7 @@ peace into our hearts</textarea>
   <label class="chk"><input type="checkbox" id="bgGray"> Black &amp; white background</label>
   <label class="chk"><input type="checkbox" id="bgBlurOn" checked> Blur the background</label>
   <label>Background blur <span class="val" id="bgBlurV"></span></label>
-  <input type="range" id="bgBlur" min="0" max="60" value="30">
+  <input type="range" id="bgBlur" min="0" max="120" value="70">
 
   <h2>Photo &amp; video size</h2>
   <div class="hint" style="margin:0 0 6px">Choose what to adjust, then set its size and position. Nothing is cropped automatically.</div>
@@ -792,7 +792,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=49"></script>
+<script src="frames.js?v=50"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1221,6 +1221,10 @@ $('recenter').addEventListener('click', () => {
 try {
   const s = JSON.parse(localStorage.getItem('weddingFrame') || 'null');
   if (s) fields.forEach(f => { if (f in s && !(f === 'style' && startStyle)) { const el = $(f); el.type === 'checkbox' ? el.checked = s[f] : el.value = s[f]; } });
+  if (s && !localStorage.getItem('dwk_lensblur')) {   // once: old default blur 30 becomes the new lens-blur default 70
+    if (+s.bgBlur === 30) $('bgBlur').value = 70;
+    localStorage.setItem('dwk_lensblur', '1');
+  }
 } catch (e) {}
 
 // Font available? Compare width against generic fallback.

@@ -128,6 +128,48 @@
   // Place a photo/video in a box with the user's own sizing instead of an automatic crop.
   // adj = { mode: 'fit' (whole picture, no crop) | 'fill' (cover), zoom: 1 = 100%, x, y: shift in % of the box }
   // fillEmpty: in fit mode, paint the empty space with a blurred copy so it isn't bare.
+  // Camera-lens look on top of the plain blur (like a photo shot wide open): light parts bloom
+  // into a soft glow and the brightest spots become round bokeh discs with a faint brighter rim.
+  let glowBuf = null, sampBuf = null;
+  const SW = 18, SH = 32;
+  function lens(ctx, t, im, gx, gy, gw, gh, dx, dy, dw, dh, amount, bpx) {
+    const k = Math.min(1, amount / 50);   // light blur = light effect
+    if (k <= 0.05) return;
+    // 1) bloom: only the bright parts, blurred again and added with "screen"
+    glowBuf = glowBuf || document.createElement('canvas');
+    if (glowBuf.width !== t.width || glowBuf.height !== t.height) { glowBuf.width = t.width; glowBuf.height = t.height; }
+    const g = glowBuf.getContext('2d');
+    g.clearRect(0, 0, t.width, t.height);
+    g.filter = `brightness(0.75) contrast(2.6) blur(${Math.max(2, bpx * 0.8)}px)`; g.drawImage(t, 0, 0); g.filter = 'none';
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.7 * k;
+    ctx.drawImage(glowBuf, gx, gy, gw, gh);
+    // 2) bokeh discs from the brightest spots of a tiny copy
+    sampBuf = sampBuf || document.createElement('canvas'); sampBuf.width = SW; sampBuf.height = SH;
+    const sc = sampBuf.getContext('2d', { willReadFrequently: true });
+    let px;
+    try { sc.drawImage(im, 0, 0, SW, SH); px = sc.getImageData(0, 0, SW, SH).data; } catch (e) { ctx.restore(); return; }
+    const spots = [];
+    for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
+      const o = (j * SW + i) * 4, l = 0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2];
+      if (l > 120) spots.push([l, i, j, px[o], px[o + 1], px[o + 2]]);
+    }
+    spots.sort((a, b) => b[0] - a[0]);
+    const R0 = Math.min(140, amount * 1.3), n = Math.min(22, spots.length);
+    ctx.globalAlpha = 1;
+    for (let s = 0; s < n; s++) {
+      const [l, i, j, r, gg, bb] = spots[s];
+      const h = ((i * 73856093) ^ (j * 19349663)) >>> 0, jit = (h % 1000) / 1000;   // fixed per spot: no flicker
+      const cx = dx + (i + 0.5) / SW * dw + (jit - 0.5) * dw / SW, cy = dy + (j + 0.5) / SH * dh + ((h >> 10) % 1000 / 1000 - 0.5) * dh / SH;
+      const R = R0 * (0.7 + jit * 0.7), a = Math.min(1, (l - 120) / 110) * 0.16 * k;
+      const c = `${Math.min(255, r + 30)},${Math.min(255, gg + 30)},${Math.min(255, bb + 30)}`;
+      const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+      rg.addColorStop(0, `rgba(${c},${a * 0.7})`); rg.addColorStop(0.82, `rgba(${c},${a})`);
+      rg.addColorStop(0.93, `rgba(${c},${a * 1.6})`); rg.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
   function drawAt(ctx, im, dx, dy, dw, dh, blur, scale) {
     if (blur > 0 && FILTER_OK) {   // blur on a small copy, then stretch it back (same look, much faster)
       const b = blur * scale, q = Math.min(3, Math.max(1, b / 10)), p = Math.ceil(b / q * 2);
@@ -136,6 +178,7 @@
       tx.clearRect(0, 0, t.width, t.height); tx.filter = `blur(${b / q}px)`; tx.drawImage(im, p, p, tw, th); tx.filter = 'none';
       const u = q / scale; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(t, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u);
+      lens(ctx, t, im, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u, dx, dy, dw, dh, blur, b / q);
       grain(ctx, dx, dy, dw, dh);
     }
     else ctx.drawImage(im, dx, dy, dw, dh);
@@ -176,7 +219,7 @@
   ];
 
   const DEFAULTS = {
-    bgBlur: 30, bgBlurOn: true, _scale: 1,
+    bgBlur: 70, bgBlurOn: true, _scale: 1,
     style: 'classic', mono1: 'A', mono2: 'J', monoSize: 180, showMono: true,
     title: 'WEDDING', names: 'Anna e Junior', date: '15.05.2026',
     nameSize: 100, textY: 1610, gapTitle: 100, gapDate: 95,
