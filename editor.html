@@ -81,7 +81,7 @@
   <div data-for="momen">
   <h2>Layout</h2>
   <label class="chk"><input type="checkbox" id="editLayout"> ✋ Move &amp; resize (drag in the preview)</label>
-  <div class="hint" style="margin:0 0 6px">Drag a box or a text block to move it. Drag the white square at a box's bottom-right corner to resize it. Arrow keys nudge the selected item (hold Shift for 10 px). Boxes that overlap turn red. Your layout is saved automatically.</div>
+  <div class="hint" style="margin:0 0 6px">Drag a box or a text block to move it. Drag the white square at a box's bottom-right corner to resize it (boxes stay 9:16 portrait). Arrow keys nudge the selected item (hold Shift for 10 px). Boxes that overlap turn red. Your layout is saved automatically.</div>
   <div class="upl" id="layoutInfo">Turn on Move &amp; resize, then tap a box or text in the preview.</div>
   <button class="ghost" id="layoutReset" type="button">↺ Reset layout</button>
   </div>
@@ -419,7 +419,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=27"></script>
+<script src="frames.js?v=28"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -877,7 +877,9 @@ draw();
   const editing = () => $('editLayout').checked && !!FRAMES.layoutDefaults(get('style'));
   function lay() {
     const id = get('style'); if (!FRAMES.layoutDefaults(id)) return null;
-    const d = FRAMES.layoutDefaults(id), L = layouts[id] || (layouts[id] = {});
+    const d = FRAMES.layoutDefaults(id);
+    if (layouts[id] && d.v && layouts[id].v !== d.v) layouts[id] = null;   // saved for an older design
+    const L = layouts[id] || (layouts[id] = {});
     for (const k in d) if (!L[k] || (k === 'slots' && L[k].length !== d[k].length)) L[k] = d[k];
     return L;
   }
@@ -949,7 +951,10 @@ draw();
     const pt = toCanvas(e);
     if (!drag) { const f = find(pt); canvas.style.cursor = f ? (f.mode === 'resize' ? 'nwse-resize' : 'move') : 'default'; return; }
     const L = lay(), it = getItem(L, sel), dx = Math.round(pt.x - drag.start.x), dy = Math.round(pt.y - drag.start.y);
-    if (drag.mode === 'resize') { it[2] = Math.max(60, drag.orig[2] + dx); it[3] = Math.max(60, drag.orig[3] + dy); }
+    if (drag.mode === 'resize') {   // Moment boxes stay 9:16 portrait, like a phone video
+      const w = Math.max(90, drag.orig[2] + Math.max(dx, dy * 9 / 16));
+      it[2] = Math.round(w); it[3] = Math.round(w * 16 / 9);
+    }
     else { it[0] = drag.orig[0] + dx; it[1] = drag.orig[1] + dy; }
     draw();
   });

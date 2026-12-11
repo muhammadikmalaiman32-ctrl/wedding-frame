@@ -20,11 +20,10 @@
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
-  // Six staggered slots: outer edges line up (left 100, right 980), 30 px gaps, nothing overlapping.
+  // Six portrait slots, all exactly 9:16 (270 x 480) like a phone video, in three staggered columns.
   const MOMEN_SLOTS = [
-    [100, 420, 400, 500],  [540, 470, 440, 360],   // 1 big top left, 2 top right
-    [580, 860, 400, 430],  [140, 950, 410, 330],   // 3 middle right, 4 middle left
-    [100, 1310, 330, 370], [460, 1320, 520, 330],  // 5 bottom left, 6 wide bottom right
+    [100, 480, 270, 480], [405, 570, 270, 480], [710, 480, 270, 480],   // top row: 1 left, 2 middle (lower), 3 right
+    [100, 990, 270, 480], [405, 1080, 270, 480], [710, 990, 270, 480],  // bottom row: 4 left, 5 middle, 6 right
   ];
 
   // Editor preview only: number the empty slots so it is clear which upload goes where.
@@ -278,12 +277,12 @@
   // ---- Editable layouts (Collage, Moment): slot rectangles and text anchors ----
   const LAYOUT_DEFAULTS = {
     kolaj: () => ({ slots: KOLAJ_SLOTS.map(r => r.slice()), names: [92, 122], note: [983, 140], brands: [396, 1795] }),
-    momen: () => ({ slots: MOMEN_SLOTS.map(r => r.slice()), label: [232, 145], names: [100, 145],
-                    note: [759, 388], para: [79, 1730], brand: [540, 1870] }),
+    momen: () => ({ v: 3, slots: MOMEN_SLOTS.map(r => r.slice()), label: [232, 145], names: [100, 145],
+                    note: [759, 300], para: [79, 1640], brand: [540, 1870] }),
   };
   function layoutOf(o, id) {
     const d = LAYOUT_DEFAULTS[id](), L = o.layouts && o.layouts[id];
-    if (!L) return d;
+    if (!L || (d.v && L.v !== d.v)) return d;   // a layout saved for an older design is ignored
     for (const k in d) if (L[k] && !(k === 'slots' && L[k].length !== d[k].length)) d[k] = JSON.parse(JSON.stringify(L[k]));
     return d;
   }
