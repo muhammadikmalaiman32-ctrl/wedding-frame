@@ -196,7 +196,7 @@ with every kilometre</textarea>
     <div><label>Edge colour</label><input type="color" id="tBg2" value="#260407"></div>
   </div>
   <label>Background photo / video (replaces colour, auto blurred)</label>
-  <input type="file" id="tBgFile" accept="image/*,video/*">
+  <input type="file" id="tBgFile" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>Darken background <span class="val" id="tBgTintV"></span></label>
   <input type="range" id="tBgTint" min="0" max="90" value="55">
   <button class="ghost" id="tBgClear" type="button">Remove background</button>
@@ -213,11 +213,11 @@ with every kilometre</textarea>
   <div data-for="kolaj">
   <h2>Collage photos</h2>
   <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. The number in an empty slot (preview only) shows which upload it is. Empty slots stay transparent, so the background shows there.</div>
-  <label>Slot 1 (big, top right)</label><input type="file" id="kPhoto1" accept="image/*,video/*">
-  <label>Slot 2 (small, left)</label><input type="file" id="kPhoto2" accept="image/*,video/*">
-  <label>Slot 3 (wide, middle left)</label><input type="file" id="kPhoto3" accept="image/*,video/*">
-  <label>Slot 4 (tall, middle right)</label><input type="file" id="kPhoto4" accept="image/*,video/*">
-  <label>Slot 5 (tall, bottom)</label><input type="file" id="kPhoto5" accept="image/*,video/*">
+  <label>Slot 1 (big, top right)</label><input type="file" id="kPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 2 (small, left)</label><input type="file" id="kPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 3 (wide, middle left)</label><input type="file" id="kPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 4 (tall, middle right)</label><input type="file" id="kPhoto4" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 5 (tall, bottom)</label><input type="file" id="kPhoto5" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <button class="ghost" id="kClear" type="button">Clear all slots</button>
   <label>Move collage (up/down) <span class="val" id="kShiftYV"></span></label>
   <input type="range" id="kShiftY" min="-200" max="150" value="0">
@@ -259,10 +259,10 @@ everyone who came.</textarea>
   <div data-for="split">
   <h2>Photos</h2>
   <div class="hint" style="margin:0 0 6px">One big photo or video fills half the screen; the coloured half holds three smaller ones.</div>
-  <label>Big photo / video (half screen)</label><input type="file" id="vBigFile" accept="image/*,video/*">
-  <label>Photo 1</label><input type="file" id="vPhoto1" accept="image/*,video/*">
-  <label>Photo 2</label><input type="file" id="vPhoto2" accept="image/*,video/*">
-  <label>Photo 3</label><input type="file" id="vPhoto3" accept="image/*,video/*">
+  <label>Big photo / video (half screen)</label><input type="file" id="vBigFile" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 1</label><input type="file" id="vPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 2</label><input type="file" id="vPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 3</label><input type="file" id="vPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>Panel side</label>
   <select id="vSide"><option value="right">Panel on the right (like the reference)</option><option value="left">Panel on the left</option></select>
   <div class="row">
@@ -286,10 +286,10 @@ the journey</textarea>
   <div data-for="cascade">
   <h2>Photos</h2>
   <div class="hint" style="margin:0 0 6px">Four staggered photos with white borders. Each takes a photo or a video. Use Move &amp; resize above to rearrange.</div>
-  <label>Photo 1 (small, top)</label><input type="file" id="xPhoto1" accept="image/*,video/*">
-  <label>Photo 2 (big, right)</label><input type="file" id="xPhoto2" accept="image/*,video/*">
-  <label>Photo 3 (big, left)</label><input type="file" id="xPhoto3" accept="image/*,video/*">
-  <label>Photo 4 (bottom)</label><input type="file" id="xPhoto4" accept="image/*,video/*">
+  <label>Photo 1 (small, top)</label><input type="file" id="xPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 2 (big, right)</label><input type="file" id="xPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 3 (big, left)</label><input type="file" id="xPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Photo 4 (bottom)</label><input type="file" id="xPhoto4" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>White border <span class="val" id="xBorderV"></span></label>
   <input type="range" id="xBorder" min="0" max="16" value="5">
 
@@ -323,13 +323,13 @@ Every day with you is the best day of my life.</textarea>
   <div data-for="quad">
   <h2>Cells</h2>
   <div class="hint" style="margin:0 0 6px">Four 9:16 cells. Like the reference, cells 1 and 4 start black &amp; white. Empty cells stay see-through.</div>
-  <label>Cell 1 (top left)</label><input type="file" id="uPhoto1" accept="image/*,video/*">
+  <label>Cell 1 (top left)</label><input type="file" id="uPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="uGray1" checked> Black &amp; white</label>
-  <label>Cell 2 (top right)</label><input type="file" id="uPhoto2" accept="image/*,video/*">
+  <label>Cell 2 (top right)</label><input type="file" id="uPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="uGray2"> Black &amp; white</label>
-  <label>Cell 3 (bottom left)</label><input type="file" id="uPhoto3" accept="image/*,video/*">
+  <label>Cell 3 (bottom left)</label><input type="file" id="uPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="uGray3"> Black &amp; white</label>
-  <label>Cell 4 (bottom right)</label><input type="file" id="uPhoto4" accept="image/*,video/*">
+  <label>Cell 4 (bottom right)</label><input type="file" id="uPhoto4" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="uGray4" checked> Black &amp; white</label>
   <div class="row">
     <div><label>Line width <span class="val" id="uGapV"></span></label><input type="range" id="uGap" min="0" max="30" value="3"></div>
@@ -365,9 +365,9 @@ Every day with you is the best day of my life.</textarea>
   <div data-for="booth">
   <h2>Strip</h2>
   <div class="hint" style="margin:0 0 6px">Three boxes on a dark strip, like a photo booth. Each takes a photo or a video; empty boxes show the background.</div>
-  <label>Box 1 (top)</label><input type="file" id="bPhoto1" accept="image/*,video/*">
-  <label>Box 2 (middle)</label><input type="file" id="bPhoto2" accept="image/*,video/*">
-  <label>Box 3 (bottom)</label><input type="file" id="bPhoto3" accept="image/*,video/*">
+  <label>Box 1 (top)</label><input type="file" id="bPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 2 (middle)</label><input type="file" id="bPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 3 (bottom)</label><input type="file" id="bPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>Box shape</label>
   <select id="bShape"><option value="4:5">4:5 portrait</option><option value="1:1">1:1 square (like the reference)</option>
     <option value="9:16">9:16 portrait (phone video)</option></select>
@@ -404,9 +404,9 @@ Every day with you is the best day of my life.</textarea>
   <div data-for="strip">
   <h2>Boxes</h2>
   <div class="hint" style="margin:0 0 6px">Three wide boxes stacked like film frames. Each takes a photo or a video; empty boxes stay see-through.</div>
-  <label>Box 1 (top)</label><input type="file" id="lPhoto1" accept="image/*,video/*">
-  <label>Box 2 (middle)</label><input type="file" id="lPhoto2" accept="image/*,video/*">
-  <label>Box 3 (bottom)</label><input type="file" id="lPhoto3" accept="image/*,video/*">
+  <label>Box 1 (top)</label><input type="file" id="lPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 2 (middle)</label><input type="file" id="lPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 3 (bottom)</label><input type="file" id="lPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>Box width <span class="val" id="lWV"></span></label>
   <input type="range" id="lW" min="400" max="1080" value="720">
   <label>Box 1 height <span class="val" id="lH1V"></span></label>
@@ -448,23 +448,23 @@ Every day with you is the best day of my life.</textarea>
   <div data-for="grid">
   <h2>Cells</h2>
   <div class="hint" style="margin:0 0 6px">Nine 9:16 cells packed tight. Like the reference, cells 1, 3, 5, 7 and 9 start black &amp; white (untick to keep colour). Empty cells stay see-through.</div>
-  <label>Cell 1 (top left)</label><input type="file" id="gPhoto1" accept="image/*,video/*">
+  <label>Cell 1 (top left)</label><input type="file" id="gPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray1" checked> Black &amp; white</label>
-  <label>Cell 2 (top middle)</label><input type="file" id="gPhoto2" accept="image/*,video/*">
+  <label>Cell 2 (top middle)</label><input type="file" id="gPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray2"> Black &amp; white</label>
-  <label>Cell 3 (top right)</label><input type="file" id="gPhoto3" accept="image/*,video/*">
+  <label>Cell 3 (top right)</label><input type="file" id="gPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray3" checked> Black &amp; white</label>
-  <label>Cell 4 (middle left)</label><input type="file" id="gPhoto4" accept="image/*,video/*">
+  <label>Cell 4 (middle left)</label><input type="file" id="gPhoto4" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray4"> Black &amp; white</label>
-  <label>Cell 5 (centre)</label><input type="file" id="gPhoto5" accept="image/*,video/*">
+  <label>Cell 5 (centre)</label><input type="file" id="gPhoto5" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray5" checked> Black &amp; white</label>
-  <label>Cell 6 (middle right)</label><input type="file" id="gPhoto6" accept="image/*,video/*">
+  <label>Cell 6 (middle right)</label><input type="file" id="gPhoto6" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray6"> Black &amp; white</label>
-  <label>Cell 7 (bottom left)</label><input type="file" id="gPhoto7" accept="image/*,video/*">
+  <label>Cell 7 (bottom left)</label><input type="file" id="gPhoto7" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray7" checked> Black &amp; white</label>
-  <label>Cell 8 (bottom middle)</label><input type="file" id="gPhoto8" accept="image/*,video/*">
+  <label>Cell 8 (bottom middle)</label><input type="file" id="gPhoto8" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray8"> Black &amp; white</label>
-  <label>Cell 9 (bottom right)</label><input type="file" id="gPhoto9" accept="image/*,video/*">
+  <label>Cell 9 (bottom right)</label><input type="file" id="gPhoto9" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="gGray9" checked> Black &amp; white</label>
   <button class="ghost" id="gClear" type="button">Clear all cells</button>
 
@@ -480,9 +480,9 @@ Every day with you is the best day of my life.</textarea>
   <div data-for="amour">
   <h2>Boxes</h2>
   <div class="hint" style="margin:0 0 6px">Each box takes a photo or a video. Empty boxes stay see-through, so the background shows there.</div>
-  <label>Box 1 (left)</label><input type="file" id="aPhoto1" accept="image/*,video/*">
-  <label>Box 2 (middle)</label><input type="file" id="aPhoto2" accept="image/*,video/*">
-  <label>Box 3 (right)</label><input type="file" id="aPhoto3" accept="image/*,video/*">
+  <label>Box 1 (left)</label><input type="file" id="aPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 2 (middle)</label><input type="file" id="aPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 3 (right)</label><input type="file" id="aPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>Box shape</label>
   <select id="aShape"><option value="9:16">9:16 portrait (phone video)</option><option value="3:4">3:4 portrait</option>
     <option value="4:5">4:5 portrait</option><option value="1:1">1:1 square</option></select>
@@ -514,9 +514,9 @@ Every day with you is the best day of my life.</textarea>
   <div data-for="trio">
   <h2>Boxes</h2>
   <div class="hint" style="margin:0 0 6px">Each box takes a photo or a video. Empty boxes stay see-through, so the background shows there.</div>
-  <label>Box 1 (left)</label><input type="file" id="zPhoto1" accept="image/*,video/*">
-  <label>Box 2 (middle)</label><input type="file" id="zPhoto2" accept="image/*,video/*">
-  <label>Box 3 (right)</label><input type="file" id="zPhoto3" accept="image/*,video/*">
+  <label>Box 1 (left)</label><input type="file" id="zPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 2 (middle)</label><input type="file" id="zPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Box 3 (right)</label><input type="file" id="zPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>Box shape</label>
   <select id="zShape"><option value="9:16">9:16 portrait (phone video)</option><option value="4:5">4:5 portrait</option><option value="1:1">1:1 square</option></select>
   <label>Box width <span class="val" id="zSizeV"></span></label>
@@ -636,12 +636,12 @@ Every day with you is the best day of my life.</textarea>
   <div data-for="momen">
   <h2>Photos</h2>
   <div class="hint" style="margin:0 0 6px">Each slot takes a photo or a video. The number in an empty slot (preview only) shows which upload it is. Empty slots become holes, so the background shows there.</div>
-  <label>Slot 1 (big, top left)</label><input type="file" id="mPhoto1" accept="image/*,video/*">
-  <label>Slot 2 (top right)</label><input type="file" id="mPhoto2" accept="image/*,video/*">
-  <label>Slot 3 (middle right)</label><input type="file" id="mPhoto3" accept="image/*,video/*">
-  <label>Slot 4 (middle left)</label><input type="file" id="mPhoto4" accept="image/*,video/*">
-  <label>Slot 5 (bottom left)</label><input type="file" id="mPhoto5" accept="image/*,video/*">
-  <label>Slot 6 (wide, bottom right)</label><input type="file" id="mPhoto6" accept="image/*,video/*">
+  <label>Slot 1 (big, top left)</label><input type="file" id="mPhoto1" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 2 (top right)</label><input type="file" id="mPhoto2" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 3 (middle right)</label><input type="file" id="mPhoto3" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 4 (middle left)</label><input type="file" id="mPhoto4" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 5 (bottom left)</label><input type="file" id="mPhoto5" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
+  <label>Slot 6 (wide, bottom right)</label><input type="file" id="mPhoto6" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <button class="ghost" id="mClear" type="button">Clear all slots</button>
   <label>Move slots (up/down) <span class="val" id="mShiftYV"></span></label>
   <input type="range" id="mShiftY" min="-150" max="150" value="0">
@@ -655,7 +655,7 @@ Every day with you is the best day of my life.</textarea>
     <div><label>Edge colour</label><input type="color" id="mBg2" value="#0e221b"></div>
   </div>
   <label>Background photo / video (replaces colour, auto blurred)</label>
-  <input type="file" id="mBgFile" accept="image/*,video/*">
+  <input type="file" id="mBgFile" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label>Darken background <span class="val" id="mBgTintV"></span></label>
   <input type="range" id="mBgTint" min="0" max="90" value="60">
   <button class="ghost" id="mBgClear" type="button">Remove background</button>
@@ -727,7 +727,7 @@ peace into our hearts</textarea>
 
   <h2>Background, video &amp; song (10 s)</h2>
   <label>Background photo or video (auto blurred)</label>
-  <input type="file" id="bgFile" accept="video/*,image/*">
+  <input type="file" id="bgFile" accept="image/*,video/*,.heic,.heif,.hif,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.mts,.m2ts,.ts,.mpg,.mpeg,.vob,.ogv,.dv,.mxf,.hevc,.tif,.tiff,.bmp,.avif,.jxl,.psd,.tga">
   <label class="chk"><input type="checkbox" id="bgGray"> Black &amp; white background</label>
   <label>Background blur <span class="val" id="bgBlurV"></span></label>
   <input type="range" id="bgBlur" min="0" max="60" value="30">
@@ -752,7 +752,7 @@ peace into our hearts</textarea>
   <label>Video starts at second <span class="val" id="vidStartV">0</span></label>
   <input type="range" id="vidStart" min="0" max="0" value="0" step="0.1" disabled>
   <label>Song</label>
-  <input type="file" id="songFile" accept="audio/*">
+  <input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.wma,.amr,.aiff,.aif,.caf,.mka,.weba,.mp4,.mov,.webm">
   <label>Song starts at second <span class="val" id="songStartV">0</span></label>
   <input type="range" id="songStart" min="0" max="0" value="0" step="0.1" disabled>
   <button class="ghost" id="songTest" type="button" disabled>▶ Play 10 s of the song</button>
@@ -791,7 +791,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=46"></script>
+<script src="frames.js?v=47"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -995,35 +995,138 @@ function uploadStatus(input, state, text) {
 window.uploadStatus = uploadStatus;
 const mb = f => (f.size / 1048576).toFixed(1) + ' MB';
 
-function loadMedia(input, key, done) {
+// ---- Open any photo/video/song file. What the browser can't play (HEVC/MKV/AVI/WMV/HEIC/TIFF/WMA…) is
+// converted here on the device with ffmpeg.wasm (loaded only when needed, ~30 MB once) or heic2any. ----
+const VID_EXT = /\.(mp4|m4v|mov|qt|mkv|webm|avi|wmv|asf|flv|f4v|3gp|3g2|mts|m2ts|ts|mpg|mpeg|mpe|m2v|vob|ogv|dv|mxf|hevc|h264|h265|264|265|rm|rmvb|divx|xvid|y4m)$/i;
+const IMG_EXT = /\.(jpe?g|jfif|pjpeg|png|apng|gif|webp|bmp|dib|avif|heic|heif|hif|tiff?|ico|svg|jxl|jp2|tga|psd|dng|cr2|nef|arw)$/i;
+function kindOf(f) {
+  if (/^video\//.test(f.type) || VID_EXT.test(f.name)) return 'video';
+  if (/^image\//.test(f.type) || IMG_EXT.test(f.name)) return 'image';
+  return 'unknown';
+}
+const scriptsLoaded = {};
+function loadScript(src) {
+  return scriptsLoaded[src] = scriptsLoaded[src] || new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => { delete scriptsLoaded[src]; rej(new Error('could not load the converter, check your internet')); };
+    document.head.appendChild(s);
+  });
+}
+let ffP = null, ffQueue = Promise.resolve();
+function getFF() {
+  return ffP = ffP || (async () => {
+    await loadScript('vendor/ffmpeg/ffmpeg.js?v=1');
+    const ff = new FFmpegWASM.FFmpeg(), base = new URL('vendor/ffmpeg/', location.href).href;
+    await ff.load({ coreURL: base + 'ffmpeg-core.js', wasmURL: base + 'ffmpeg-core.wasm' });
+    return ff;
+  })().catch(e => { ffP = null; throw e; });
+}
+function convert(file, args, outName, outType, onPct) {   // one conversion at a time
+  const job = ffQueue.then(async () => {
+    const ff = await getFF();
+    const inName = 'in' + ((file.name.match(/\.[a-z0-9]{1,5}$/i) || ['.bin'])[0].toLowerCase());
+    await ff.writeFile(inName, new Uint8Array(await file.arrayBuffer()));
+    const prog = ({ progress }) => { if (onPct && progress >= 0) onPct(Math.min(99, Math.round(progress * 100))); };
+    ff.on('progress', prog);
+    try {
+      await ff.exec(['-i', inName, ...args, outName]);
+      const data = await ff.readFile(outName);
+      if (!data || !data.length) throw new Error('this file could not be converted');
+      return new File([data], file.name.replace(/\.[^.]+$/, '') + outName.slice(outName.lastIndexOf('.')), { type: outType });
+    } finally {
+      ff.off('progress', prog);
+      try { await ff.deleteFile(inName); } catch (e) {}
+      try { await ff.deleteFile(outName); } catch (e) {}
+    }
+  });
+  ffQueue = job.catch(() => {});
+  return job;
+}
+// videos: H.264 MP4, shrunk (never enlarged) to fit 1080×1920, first 60 s (an export only uses 10 s)
+const toMp4 = (f, p) => convert(f, ['-t', '60', '-vf', 'scale=w=trunc(iw*min(1\\,min(1080/iw\\,1920/ih))/2)*2:h=-2,setsar=1',
+  '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '22', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'], 'out.mp4', 'video/mp4', p);
+const toM4a = (f, p) => convert(f, ['-vn', '-c:a', 'aac', '-b:a', '192k'], 'out.m4a', 'audio/mp4', p);
+async function toImage(f, p) {
+  if (/\.(heic|heif|hif)$/i.test(f.name) || /hei[cf]/i.test(f.type)) {
+    try {
+      await loadScript('vendor/heic2any.min.js?v=1');
+      const r = await heic2any({ blob: f, toType: 'image/jpeg', quality: 0.92 });
+      return new File([Array.isArray(r) ? r[0] : r], 'photo.jpg', { type: 'image/jpeg' });
+    } catch (e) {}
+  }
+  return convert(f, ['-frames:v', '1'], 'out.png', 'image/png', p);
+}
+
+function openImage(src) {
+  return new Promise((res, rej) => {
+    const im = new Image(), url = URL.createObjectURL(src);
+    im.onload = () => (im.naturalWidth ? res(im) : rej(new Error('empty picture')));
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('cannot open picture')); };
+    im.src = url;
+  });
+}
+// Resolves once the video shows a picture. It lives in the page straight away (phones may not load
+// a video that isn't), gets a nudge if it stays quiet, and gives up on audio-only or undecodable video.
+function openVideo(src, ms = 20000) {
+  return new Promise((res, rej) => {
+    const v = document.createElement('video'), url = URL.createObjectURL(src);
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    pool.appendChild(v);
+    let over = false;
+    const fin = ok => {
+      if (over) return; over = true; clearTimeout(t1); clearTimeout(t2);
+      if (ok) res(v);
+      else { v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); rej(new Error('cannot play this video here')); }
+    };
+    v.addEventListener('loadeddata', () => fin(v.videoWidth > 0), { once: true });
+    v.addEventListener('loadedmetadata', () => {
+      if (!v.videoWidth) setTimeout(() => { if (!v.videoWidth) fin(false); }, 2500);   // sound only = this browser can't show it
+      try { v.currentTime = 0.001; } catch (e) {}   // asks for the first picture
+    }, { once: true });
+    v.addEventListener('error', () => fin(false), { once: true });
+    const t1 = setTimeout(() => { v.play().then(() => { if (!window.previewPlaying) v.pause(); }).catch(() => {}); }, 3000);
+    const t2 = setTimeout(() => fin(v.readyState >= 2 && v.videoWidth > 0), ms);
+    v.src = url; v.load();
+  });
+}
+async function openMedia(file, say, cur) {
+  const kind = kindOf(file), pct = what => p => { if (cur()) say('Converting ' + what + '… ' + p + '%'); };
+  if (kind === 'image') {
+    try { return await openImage(file); } catch (e) {}
+    if (!cur()) throw new Error('replaced');
+    say('Converting photo… (first time loads the converter)');
+    return openImage(await toImage(file, pct('photo')));
+  }
+  try { return await openVideo(file); } catch (e) {}
+  if (!cur()) throw new Error('replaced');
+  if (kind === 'unknown') { try { return await openImage(file); } catch (e) {} }
+  say('This video type can\'t play here, converting… (first time loads the converter, about 30 MB)');
+  return openVideo(await toMp4(file, pct('video')));
+}
+window.openMedia = openMedia; window.toM4a = toM4a; window.kindOf = kindOf;
+
+async function loadMedia(input, key, done) {
   const file = input.files[0]; if (!file) return;
-  const token = latest[key] = {};
-  const isVid = file.type.startsWith('video');
-  uploadStatus(input, 'busy', 'Loading ' + (isVid ? 'video' : 'photo') + '… (' + mb(file) + ')');
-  const url = URL.createObjectURL(file);
-  const fail = () => { if (latest[key] === token) uploadStatus(input, 'err', '✗ Could not open this file. Try MP4/MOV or JPG/PNG.'); };
-  const finish = (m, info) => {
-    if (latest[key] !== token) { if (m.pause) { m.pause(); m.remove(); } return; }   // a newer upload won
+  const token = latest[key] = {}, cur = () => latest[key] === token;
+  done(null); pruneVideos(); draw();   // the old clip goes at once, so it never looks like it is still loading
+  const say = t => { if (cur()) uploadStatus(input, 'busy', t); };
+  say('Loading… (' + mb(file) + ')');
+  try {
+    const m = await openMedia(file, say, cur);
+    if (!cur()) { dropMedia(m); return; }   // a newer upload won
+    let info;
+    if (m.tagName === 'VIDEO') {
+      slotVideos.add(m);
+      if (window.previewPlaying) m.play().catch(() => {}); else m.pause();
+      m.addEventListener('seeked', () => { if (!window.previewPlaying) draw(); });
+      info = 'Video · ' + m.duration.toFixed(1) + ' s · ' + m.videoWidth + '×' + m.videoHeight;
+    } else info = 'Photo · ' + m.naturalWidth + '×' + m.naturalHeight;
     done(m); pruneVideos();
     uploadStatus(input, 'ok', '✓ ' + info + ' · ' + file.name);
     draw();
-  };
-  if (isVid) {
-    const v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    v.addEventListener('loadeddata', () => {
-      pool.appendChild(v); slotVideos.add(v);
-      if (window.previewPlaying) v.play().catch(() => {});
-      v.addEventListener('seeked', () => { if (!window.previewPlaying) draw(); });
-      finish(v, 'Video · ' + v.duration.toFixed(1) + ' s · ' + v.videoWidth + '×' + v.videoHeight);
-    }, { once: true });
-    v.addEventListener('error', fail, { once: true });
-    v.src = url;
-  } else {
-    const im = new Image();
-    im.onload = () => finish(im, 'Photo · ' + im.naturalWidth + '×' + im.naturalHeight);
-    im.onerror = fail; im.src = url;
+  } catch (e) {
+    if (cur()) uploadStatus(input, 'err', '✗ Could not open this file' + (e && e.message ? ': ' + e.message : '') + '.');
   }
 }
 function dropMedia(m) { if (m && m.pause) { m.pause(); m.removeAttribute('src'); m.load(); m.remove(); slotVideos.delete(m); } }
@@ -1164,7 +1267,7 @@ draw();
   expVid.playsInline = true; expVid.preload = 'auto'; expVid.muted = true; expVid.loop = true;
   const bctx = $('bgCanvas').getContext('2d');
   const songEl = new Audio(); songEl.preload = 'auto';
-  let bgImg = null, actx = null, srcVid = null, srcSong = null, busy = false, testTimer = null;
+  let songToken = null, bgImg = null, actx = null, srcVid = null, srcSong = null, busy = false, testTimer = null;
 
   const once = (el, ev) => new Promise(r => el.addEventListener(ev, r, { once: true }));
   const fmt = t => (+t).toFixed(1);
@@ -1210,25 +1313,29 @@ draw();
     stopTest(); songEl.removeAttribute('src'); songEl.load();
     setRange('songStart', 0); $('songTest').disabled = true;
   };
-  $('bgFile').addEventListener('change', e => {
+  pool.appendChild(expVid);   // in the page, so phones load it
+  $('bgFile').addEventListener('change', async e => {
     const inp = e.target, f = inp.files[0]; if (!f) return;
-    const token = bgToken = {}, url = URL.createObjectURL(f);
-    const fail = () => { if (bgToken === token) uploadStatus(inp, 'err', '✗ Could not open this file. Try MP4/MOV or JPG/PNG.'); };
-    if (f.type.startsWith('video')) {
-      uploadStatus(inp, 'busy', 'Loading video… (' + sizeMB(f) + ')');
-      bgImg = null; expVid.src = url;
-      expVid.addEventListener('error', fail, { once: true });
-      once(expVid, 'loadeddata').then(() => {
-        if (bgToken !== token) return;
+    const token = bgToken = {}, cur = () => bgToken === token;
+    bgImg = null; expVid.pause(); expVid.removeAttribute('src'); expVid.load(); setRange('vidStart', 0); paintBg();   // old one goes at once
+    const say = t => { if (cur()) uploadStatus(inp, 'busy', t); };
+    say('Loading… (' + sizeMB(f) + ')');
+    try {
+      const m = await window.openMedia(f, say, cur);
+      if (!cur()) { if (m.pause) { m.pause(); m.remove(); } return; }
+      if (m.tagName === 'VIDEO') {
+        const ready = once(expVid, 'loadeddata');
+        expVid.src = m.src; m.removeAttribute('src'); m.remove();   // hand the playable file over to the background player
+        expVid.load(); await Promise.race([ready, new Promise(r => setTimeout(r, 8000))]);
+        if (!cur()) return;
         setRange('vidStart', expVid.duration); if (window.previewPlaying) expVid.play().catch(() => {}); paintBg();
         uploadStatus(inp, 'ok', '✓ Video · ' + expVid.duration.toFixed(1) + ' s · ' + expVid.videoWidth + '×' + expVid.videoHeight + ' · ' + f.name);
-      });
-    } else {
-      uploadStatus(inp, 'busy', 'Loading photo… (' + sizeMB(f) + ')');
-      expVid.removeAttribute('src'); expVid.load();
-      const im = new Image();
-      im.onload = () => { if (bgToken !== token) return; bgImg = im; paintBg(); uploadStatus(inp, 'ok', '✓ Photo · ' + im.naturalWidth + '×' + im.naturalHeight + ' · ' + f.name); };
-      im.onerror = fail; im.src = url; setRange('vidStart', 0);
+      } else {
+        bgImg = m; paintBg();
+        uploadStatus(inp, 'ok', '✓ Photo · ' + m.naturalWidth + '×' + m.naturalHeight + ' · ' + f.name);
+      }
+    } catch (err) {
+      if (cur()) uploadStatus(inp, 'err', '✗ Could not open this file' + (err && err.message ? ': ' + err.message : '') + '.');
     }
   });
   expVid.addEventListener('seeked', () => { if (!window.previewPlaying && !busy) paintBg(); });   // still frame when stopped
@@ -1254,13 +1361,26 @@ draw();
   $('songFile').addEventListener('change', e => {
     const inp = e.target, f = inp.files[0]; if (!f) return;
     uploadStatus(inp, 'busy', 'Loading song… (' + sizeMB(f) + ')');
-    songEl.src = URL.createObjectURL(f);
-    songEl.addEventListener('error', () => uploadStatus(inp, 'err', '✗ Could not open this song. Try MP3, M4A or WAV.'), { once: true });
-    once(songEl, 'loadedmetadata').then(() => {
+    const token = songToken = {}, cur = () => songToken === token;
+    const tryOpen = blob => new Promise((res, rej) => {
+      const to = setTimeout(() => rej(new Error('timeout')), 12000);
+      songEl.addEventListener('loadedmetadata', () => { clearTimeout(to); res(); }, { once: true });
+      songEl.addEventListener('error', () => { clearTimeout(to); rej(new Error('cannot play')); }, { once: true });
+      songEl.src = URL.createObjectURL(blob); songEl.load();
+    });
+    tryOpen(f).catch(async () => {   // a format this browser can't play (WMA, AMR, OPUS on iPhone…): convert it
+      if (!cur()) throw new Error('replaced');
+      uploadStatus(inp, 'busy', 'Converting song… (first time loads the converter)');
+      const m4a = await window.toM4a(f, p => { if (cur()) uploadStatus(inp, 'busy', 'Converting song… ' + p + '%'); });
+      if (!cur()) throw new Error('replaced');
+      return tryOpen(m4a);
+    }).catch(err => { if (cur() && err.message !== 'replaced') uploadStatus(inp, 'err', '✗ Could not open this song: ' + err.message + '.'); throw err; })
+    .then(() => {
+      if (!cur()) return;
       setRange('songStart', songEl.duration); $('songTest').disabled = false;
       const m = Math.floor(songEl.duration / 60), sec = Math.round(songEl.duration % 60);
       uploadStatus(inp, 'ok', '✓ Song · ' + m + ':' + String(sec).padStart(2, '0') + ' · ' + f.name);
-    });
+    }).catch(() => {});
   });
   $('songStart').addEventListener('input', () => { $('songStartV').textContent = fmt($('songStart').value); });
   $('songVol').addEventListener('input', () => { $('songVolV').textContent = $('songVol').value; });
