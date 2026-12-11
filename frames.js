@@ -21,6 +21,8 @@
       thumbBg: 'radial-gradient(60% 45% at 50% 42%, #e9e2b8 0%, #9c9467 35%, #4b4a2e 70%, #1e2014 100%)' },
     { id: 'story', name: 'Story', desc: 'Solid colour page, video in a window, title and a short story below.',
       thumbBg: 'radial-gradient(60% 30% at 50% 28%, #6f8f55 0%, #3e5a30 60%, #24361c 100%)' },
+    { id: 'trio', name: 'Trio', desc: 'Three photo/video boxes side by side over a blurred background, line of text below.',
+      thumbBg: 'radial-gradient(70% 50% at 45% 40%, #9a9a9a 0%, #555 55%, #222 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -77,7 +79,7 @@
     if (blur > 0 && FILTER_OK) { ctx.filter = `blur(${blur * scale}px)`; ctx.drawImage(im, dx, dy, dw, dh); ctx.filter = 'none'; }
     else ctx.drawImage(im, dx, dy, dw, dh);
   }
-  function placeMedia(ctx, im, x, y, w, h, adj, blur = 0, scale = 1, fillEmpty = true) {
+  function placeMedia(ctx, im, x, y, w, h, adj, blur = 0, scale = 1, fillEmpty = true, gray = false) {
     if (!ready(im)) return;
     const a = Object.assign({ mode: 'fit', zoom: 1, x: 0, y: 0 }, adj || {});
     const mw = mediaW(im), mh = mediaH(im);
@@ -88,6 +90,9 @@
     const covers = dx <= x + 0.5 && dy <= y + 0.5 && dx + iw >= x + w - 0.5 && dy + ih >= y + h - 0.5;
     if (fillEmpty && a.blurFill !== false && !covers) blurCover(ctx, im, x, y, w, h, Math.max(blur, 40), scale);
     drawAt(ctx, im, dx, dy, iw, ih, blur, scale);
+    if (gray) {   // black & white: take away all colour, keep light and dark
+      ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(x, y, w, h);
+    }
     ctx.restore();
   }
 
@@ -143,6 +148,8 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    zShape: '9:16', zSize: 290, zGap: 15, zY: 940, zTag: 'EVERY DAY WITH YOU IS MY FAVOURITE DAY',
+    zTagSize: 24, zTagGap: 70, zFooter: 'www.yourstudio.com', zColor: '#e8e8e8', zBorder: 0, zImgs: [],
     rBg: '#4b0f12', rWinY: 300, rWinW: 868, rWinH: 760, rTitle: 'Hold The Moments', rTitleFont: 'Italiana',
     rTitleSize: 96, rTextGap: 175, rBodySize: 30, rColor: '#f4e9e4', rFooter: 'stories by yourname',
     rBody: 'Some moments ask nothing of us except to be held a little longer. A hand reaching for yours, a quiet laugh, a promise made without words. We kept this one so that years from now, we can return to it and remember exactly how it felt to begin.',
@@ -617,6 +624,30 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   }
 
+  // ---- "Trio": three boxes side by side, a spaced line of text below, a footer ----
+  function trioBoxes(o) {
+    const r = { '9:16': 16 / 9, '4:5': 5 / 4, '1:1': 1 }[o.zShape] || 16 / 9;
+    const w = o.zSize, h = Math.round(w * r), g = o.zGap, total = w * 3 + g * 2, x0 = (W - total) / 2, y0 = o.zY - h / 2;
+    return [0, 1, 2].map(i => [x0 + i * (w + g), y0, w, h]);
+  }
+  function renderTrio(ctx, o) {
+    const boxes = trioBoxes(o), imgs = o.zImgs || [];
+    boxes.forEach(([x, y, w, h], i) => {
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['trio.' + (i + 1)], 0, o._scale);
+      else if (o._preview) {
+        ctx.save(); ctx.strokeStyle = o.zColor; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+        ctx.strokeRect(x, y, w, h); ctx.restore();
+        slotNumber(ctx, i + 1, x, y, w, h, o.zColor);
+      }
+      if (o.zBorder > 0) { ctx.save(); ctx.strokeStyle = o.zColor; ctx.lineWidth = o.zBorder; ctx.strokeRect(x, y, w, h); ctx.restore(); }
+    });
+    const bottom = boxes[0][1] + boxes[0][3];
+    ctx.fillStyle = o.zColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `300 ${o.zTagSize}px Montserrat, "Segoe UI", sans-serif`;
+    spaced(ctx, o.zTag, W / 2, bottom + o.zTagGap, o.zTagSize * 0.08);
+    if (o.zFooter) { ctx.font = `400 24px Montserrat, "Segoe UI", sans-serif`; spaced(ctx, o.zFooter, W / 2, H - 120, 2); }
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -660,6 +691,7 @@
     if (o.style === 'flourish') { renderFlourish(ctx, o); return; }
     if (o.style === 'poster') { renderPoster(ctx, o); return; }
     if (o.style === 'story') { renderStory(ctx, o); return; }
+    if (o.style === 'trio') { renderTrio(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
