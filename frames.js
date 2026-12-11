@@ -48,6 +48,17 @@
     [100, 990, 270, 480], [405, 1080, 270, 480], [710, 990, 270, 480],  // bottom row: 4 left, 5 middle, 6 right
   ];
 
+  // Older iPhones (iOS 15 and below) lack roundRect: draw the same rounded box by hand, so every
+  // device shows the same picture.
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      r = Math.max(0, Math.min(Array.isArray(r) ? r[0] : +r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+      this.moveTo(x + r, y); this.lineTo(x + w - r, y); this.arcTo(x + w, y, x + w, y + r, r);
+      this.lineTo(x + w, y + h - r); this.arcTo(x + w, y + h, x + w - r, y + h, r);
+      this.lineTo(x + r, y + h); this.arcTo(x, y + h, x, y + h - r, r);
+      this.lineTo(x, y + r); this.arcTo(x, y, x + r, y, r); this.closePath();
+    };
+  }
   // Editor preview only: number the empty slots so it is clear which upload goes where.
   function slotNumber(ctx, n, x, y, w, h, color) {
     ctx.save();
