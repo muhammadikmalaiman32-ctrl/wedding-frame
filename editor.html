@@ -838,7 +838,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=56"></script>
+<script src="frames.js?v=57"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1720,31 +1720,70 @@ draw();
       muxer.addAudioChunk(c, m);
     });
 
-    // every video from its start point, paused, then measure how long one frame takes to draw
+    // Videos: every frame each video shows is copied the moment it appears, together with its own
+    // time stamp (requestVideoFrameCallback). Each output frame then uses, for every video, the copy
+    // whose time matches that moment exactly. Videos may play slower or pause while the page catches
+    // up, but the file never lags or speeds up: timing comes from the video's own clock.
     msg('Getting the videos ready…');
     vids.forEach(v => v.pause());
     await Promise.all(vids.map(v => seekTo(v, v === expVid ? +$('vidStart').value : 0)));
     out.width = 1080; out.height = 1920;
     await loadFontsThenDraw();
     const frame = makeFrame(hasVid);
-    let cost = 0; for (let k = 0; k < 3; k++) { const t = performance.now(); frame(); cost += performance.now() - t; } cost /= 3;
-    // videos play slower than real time if this device can't draw 50 frames a second; the file still plays at normal speed
-    let rate = vids.length ? Math.max(0.1, Math.min(1, (1000 / FPS) / (cost * 1.6 + 6))) : 1;
+    const exact = vids.length && vids.every(v => typeof v.requestVideoFrameCallback === 'function');
+    const caps = new Map(), frameOf = new Map();
+    if (exact) {
+      window.FRAMES_frameOf = frameOf;
+      vids.forEach(v => {
+        const big = v === expVid, k = Math.min(1, (big ? 1080 : 720) / Math.max(v.videoWidth, v.videoHeight));
+        const cw = Math.max(2, Math.round(v.videoWidth * k)), ch = Math.max(2, Math.round(v.videoHeight * k));
+        const st = { q: [], pool: [], lap: 0, last: -1, start: v === expVid ? +$('vidStart').value : 0, dur: v.duration || 0, step: 1 / 30, ended: false };
+        caps.set(v, st);
+        const grab = (now, meta) => {
+          if (!caps.has(v)) return;
+          let t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
+          if (st.last >= 0 && t < st.last - 0.5) st.lap++;   // the clip looped
+          if (st.last >= 0 && t > st.last) st.step = Math.min(st.step, Math.max(1 / 120, t - st.last));
+          st.last = t;
+          const c = st.pool.pop() || Object.assign(document.createElement('canvas'), { width: cw, height: ch });
+          c.getContext('2d').drawImage(v, 0, 0, cw, ch);
+          st.q.push({ t: t + st.lap * st.dur, c });
+          if (st.q.length > 14 && !v.paused) v.pause();   // far ahead of the writer: wait
+          v.requestVideoFrameCallback(grab);
+        };
+        v.requestVideoFrameCallback(grab);
+        // the paused first frame
+        const c0 = document.createElement('canvas'); c0.width = cw; c0.height = ch; c0.getContext('2d').drawImage(v, 0, 0, cw, ch);
+        st.q.push({ t: st.start, c: c0 }); st.last = st.start;
+      });
+    }
+    let rate = 0.5;
     vids.forEach(v => { v.playbackRate = rate; });
     await Promise.all(vids.map(startPlaying));
 
     msg('Making your video… keep this tab open.');
-    let tBase = performance.now(), vtBase = 0;
-    const vt = () => vtBase + (performance.now() - tBase) / 1000 * rate;
-    const setRate = r => { vtBase = vt(); tBase = performance.now(); rate = r; vids.forEach(v => { v.playbackRate = r; }); };
     const TOTAL = DUR * FPS, US = 1e6 / FPS;
+    const fallbackClock = { base: performance.now() };
     for (let i = 0; i < TOTAL; i++) {
       if (encErr) throw encErr;
-      if (vids.length) {
-        const target = i / FPS, now = vt();
+      if (exact) {
+        for (const v of vids) {   // wait until this video has shown the frame for this moment
+          const st = caps.get(v), want = st.start + i / FPS;
+          const t0 = performance.now();
+          while (!(st.q.length && st.q[st.q.length - 1].t >= want - st.step * 0.5)) {
+            if (v.paused && st.q.length < 6) v.play().catch(() => {});
+            if (performance.now() - t0 > 4000) break;   // stuck video: keep its last frame
+            await sleep(4);
+          }
+          // newest copy that is not later than this moment
+          let k = 0; while (k + 1 < st.q.length && st.q[k + 1].t <= want + st.step * 0.5) k++;
+          for (let d = 0; d < k; d++) st.pool.push(st.q.shift().c);   // older copies get reused
+          frameOf.set(v, st.q[0].c);
+          if (v.paused && st.q.length < 6) v.play().catch(() => {});
+        }
+      } else if (vids.length) {   // browsers without requestVideoFrameCallback: play slowly in step with the clock
+        const target = i / FPS, now = (performance.now() - fallbackClock.base) / 1000 * rate;
         if (now < target) await sleep((target - now) / rate * 1000);
-        else if (now - target > 2 / FPS && rate > 0.1) setRate(Math.max(0.1, rate * 0.7));   // falling behind: slow the videos more
-        vids.forEach(v => { if (v.paused) v.play().catch(() => {}); });
       }
       frame();
       const vf = new VideoFrame(out, { timestamp: Math.round(i * US), duration: Math.round(US) });
@@ -1753,6 +1792,7 @@ draw();
       if (!vids.length && i % 10 === 0) await sleep(0);   // photos only: no waiting, just let the page breathe
       if (i % 5 === 0) $('exportBar').style.width = (i / TOTAL * 100).toFixed(1) + '%';
     }
+    window.FRAMES_frameOf = null; caps.clear();
     await vEnc.flush(); vEnc.close();
     if (encErr) throw encErr;
     vids.forEach(v => { v.pause(); v.playbackRate = 1; });
@@ -1917,7 +1957,7 @@ draw();
       msg('Export failed: ' + (err && err.message ? err.message : err));
       $('exportResult').hidden = true;
     } finally {
-      busy = false; window.exportBusy = false; $('exportVid').disabled = false;
+      busy = false; window.exportBusy = false; $('exportVid').disabled = false; window.FRAMES_frameOf = null;
       out.width = 1; out.height = 1;   // give the memory back
       expVid.muted = true; expVid.playbackRate = 1;
       (window.slotVideos || []).forEach(v => { v.playbackRate = 1; });

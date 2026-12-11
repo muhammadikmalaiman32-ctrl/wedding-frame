@@ -66,6 +66,8 @@
   // Keep a small copy of its last good frame and draw that until the video has a frame again.
   const isVid = m => !!m && m.tagName === 'VIDEO';
   function still(m) {
+    const ov = window.FRAMES_frameOf;   // export: the exact captured frame for this moment
+    if (ov && ov.has(m)) return ov.get(m);
     if (!isVid(m)) return m;
     if (m.readyState >= 2 && !m.seeking) {
       const now = performance.now();
