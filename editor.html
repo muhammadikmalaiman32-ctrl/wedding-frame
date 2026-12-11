@@ -14,6 +14,10 @@
   .upl[data-state=busy] { color: #e9d48a; }
   .upl[data-state=busy]::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: spin .8s linear infinite; }
   .upl[data-state=ok] { color: #9fd49f; }
+  .uplbtns { display: flex; gap: 6px; margin-top: 6px; }
+  .uplbtns button { width: auto; margin: 0; padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; background: #3a3e3a; color: #eee; }
+  .uplbtns button:hover { background: #4a4f4a; }
+  .uplbtns button:last-child { color: #f3a3a3; }
   .upl[data-state=err] { color: #f08a8a; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .bar { height: 8px; border-radius: 4px; background: #3a3e3a; overflow: hidden; margin-top: 10px; }
@@ -486,7 +490,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=30"></script>
+<script src="frames.js?v=31"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -620,10 +624,21 @@ document.body.appendChild(pool);
 const latest = {};                   // newest upload per target, so a slow older load can't overwrite it
 
 // Status line under an upload: "Loading…", "✓ Video · 12.3 s", or an error.
+const mediaRemovers = {};   // input id -> function that removes just that one file
+window.mediaRemovers = mediaRemovers;
 function uploadStatus(input, state, text) {
   let el = document.getElementById(input.id + 'Status');
   if (!el) { el = document.createElement('div'); el.id = input.id + 'Status'; el.className = 'upl'; input.insertAdjacentElement('afterend', el); }
-  el.dataset.state = state; el.textContent = text;
+  el.dataset.state = state; el.textContent = '';
+  const t = document.createElement('span'); t.textContent = text; el.appendChild(t);
+  if (state === 'ok' || state === 'err') {
+    const bar = document.createElement('span'); bar.className = 'uplbtns';
+    const rp = document.createElement('button'); rp.type = 'button'; rp.textContent = '⟳ Replace';
+    rp.onclick = () => { input.value = ''; input.click(); };   // pick a new file for this one only
+    const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '✕ Remove';
+    rm.onclick = () => { if (mediaRemovers[input.id]) mediaRemovers[input.id](); input.value = ''; el.remove(); };
+    bar.append(rp, rm); el.appendChild(bar);
+  }
 }
 window.uploadStatus = uploadStatus;
 const mb = f => (f.size / 1048576).toFixed(1) + ' MB';
@@ -673,6 +688,10 @@ document.addEventListener('pointerdown', wakeVideos);   // some phones only allo
 
 const clearInput = id => { $(id).value = ''; const st = document.getElementById(id + 'Status'); if (st) st.remove(); };
 [1, 2, 3, 4, 5, 6].forEach(n => $('mPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'm' + n, m => { mImgs[n - 1] = m; })));
+for (let n = 1; n <= 6; n++) mediaRemovers['mPhoto' + n] = () => { mImgs[n - 1] = null; latest['m' + n] = null; pruneVideos(); draw(); };
+for (let n = 1; n <= 5; n++) mediaRemovers['kPhoto' + n] = () => { kImgs[n - 1] = null; latest['k' + n] = null; pruneVideos(); draw(); };
+mediaRemovers.mBgFile = () => { mBgImg = null; latest.mBg = null; pruneVideos(); draw(); };
+mediaRemovers.tBgFile = () => { tBgImg = null; latest.tBg = null; pruneVideos(); draw(); };
 $('mClear').addEventListener('click', () => { mImgs = []; pruneVideos(); for (let n = 1; n <= 6; n++) { latest['m' + n] = null; clearInput('mPhoto' + n); } draw(); });
 $('mBgFile').addEventListener('change', e => loadMedia(e.target, 'mBg', m => { mBgImg = m; }));
 $('mBgClear').addEventListener('click', () => { mBgImg = null; latest.mBg = null; pruneVideos(); clearInput('mBgFile'); draw(); });
@@ -791,6 +810,15 @@ draw();
 
   const sizeMB = f => (f.size / 1048576).toFixed(1) + ' MB';
   let bgToken = null;
+  mediaRemovers.bgFile = () => {
+    bgToken = null; bgImg = null; expVid.pause(); expVid.removeAttribute('src'); expVid.load();
+    setRange('vidStart', 0); paintBg();
+    $('wrap').dataset.userbg = ''; draw();
+  };
+  mediaRemovers.songFile = () => {
+    stopTest(); songEl.removeAttribute('src'); songEl.load();
+    setRange('songStart', 0); $('songTest').disabled = true;
+  };
   $('bgFile').addEventListener('change', e => {
     const inp = e.target, f = inp.files[0]; if (!f) return;
     const token = bgToken = {}, url = URL.createObjectURL(f);
