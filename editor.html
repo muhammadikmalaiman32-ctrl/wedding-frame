@@ -84,6 +84,12 @@
     justify-content: center; gap: 12px; padding: 20px; z-index: 9; text-align: center; font-size: 14px; }
   #saveModal img { max-height: 75vh; max-width: 90vw; background: conic-gradient(#555 25%, #444 0 50%, #555 0 75%, #444 0) 0 0/24px 24px; }
   #saveModal button { width: auto; padding: 10px 26px; }
+  .ovGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
+  .ovGrid button { position: relative; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden;
+    aspect-ratio: 9 / 16; background: #111 center / cover no-repeat; cursor: pointer; color: #fff; }
+  .ovGrid button span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; padding: 3px 2px;
+    background: rgba(0,0,0,.55); text-align: center; }
+  .ovGrid button.on { border-color: #e8c27a; }
 </style>
 </head>
 <body>
@@ -732,6 +738,11 @@ peace into our hearts</textarea>
   <label class="chk"><input type="checkbox" id="bgBlurOn" checked> Blur the background</label>
   <label>Background blur <span class="val" id="bgBlurV"></span></label>
   <input type="range" id="bgBlur" min="0" max="120" value="70">
+  <label>Cinematic light overlay</label>
+  <input type="hidden" id="bgOverlay" value="">
+  <div class="ovGrid" id="ovGrid"></div>
+  <label>Overlay strength <span class="val" id="bgOverlayOpV">60</span></label>
+  <input type="range" id="bgOverlayOp" min="0" max="100" value="60">
 
   <h2>Photo &amp; video size</h2>
   <div class="hint" style="margin:0 0 6px">Choose what to adjust, then set its size and position. Nothing is cropped automatically.</div>
@@ -792,7 +803,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=51"></script>
+<script src="frames.js?v=52"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -861,7 +872,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','bgBlurOn','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','bgBlurOn','bgOverlay','bgOverlayOp','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -1290,6 +1301,36 @@ draw();
 
   const bgSrc = () => (expVid.currentSrc ? expVid : bgImg);
   const bgBlurAmt = () => ($('bgBlurOn').checked ? +$('bgBlur').value : 0);
+  // Cinematic light overlays (made for this site, light on black): added with "screen", so black = no change.
+  const OVERLAYS = [['', 'None'], ['gold', 'Golden bokeh'], ['forest', 'Forest bokeh'], ['night', 'Night bokeh'],
+                    ['fairy', 'Fairy lights'], ['leak', 'Warm light leak'], ['haze', 'Sun haze']];
+  const ovImgs = {};
+  function ovImg() {
+    const id = $('bgOverlay').value; if (!id) return null;
+    let im = ovImgs[id];
+    if (!im) { im = ovImgs[id] = new Image(); im.onload = () => { paintBg(); if (window.draw) draw(); }; im.src = 'overlays/' + id + '.jpg?v=1'; }
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  function drawOverlay(c) {   // c is in 1080×1920 units
+    const im = ovImg(), op = +$('bgOverlayOp').value / 100; if (!im || op <= 0) return;
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = op; c.drawImage(im, 0, 0, 1080, 1920); c.restore();
+  }
+  window.ovReady = () => !$('bgOverlay').value || !!ovImg();
+  (function buildOvGrid() {
+    const g = $('ovGrid');
+    OVERLAYS.forEach(([id, name]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.title = name;
+      if (id) b.style.backgroundImage = `url(overlays/${id}_t.jpg?v=1)`;
+      b.innerHTML = '<span></span>'; b.firstChild.textContent = name;
+      b.addEventListener('click', () => { $('bgOverlay').value = id; $('bgOverlay').dispatchEvent(new Event('input', { bubbles: true })); syncOv(); paintBg(); });
+      g.appendChild(b);
+    });
+  })();
+  function syncOv() {
+    [...$('ovGrid').children].forEach(b => b.classList.toggle('on', b.dataset.id === $('bgOverlay').value));
+    $('bgOverlayOpV').textContent = $('bgOverlayOp').value;
+  }
+  $('bgOverlayOp').addEventListener('input', () => { syncOv(); paintBg(); });
   const syncBlurUI = () => { $('bgBlur').disabled = !$('bgBlurOn').checked; };
   $('bgBlurOn').addEventListener('change', () => { syncBlurUI(); paintBg(); });
   setTimeout(syncBlurUI, 0);
@@ -1299,10 +1340,11 @@ draw();
     if (bc.width !== w) { bc.width = w; bc.height = Math.round(w * 1920 / 1080); }
     const k = bc.width / 1080;
     bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, bc.width, bc.height);
-    syncBlurUI();
-    const src = bgSrc(); if (!src) return;
+    syncBlurUI(); syncOv();
+    const src = bgSrc();
     bctx.setTransform(k, 0, 0, k, 0, 0);
-    FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), k, true, $('bgGray').checked);
+    if (src) FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), k, true, $('bgGray').checked);
+    drawOverlay(bctx);
   }
   (function bgLoop() {
     if (window.previewPlaying && expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
@@ -1572,6 +1614,7 @@ draw();
       octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
       const src = hasVid ? expVid : bgImg;
       if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), 1, true, $('bgGray').checked);
+      drawOverlay(octx);
       if (moving) renderFull();   // slot videos change every frame, so redraw the frame layer too
       octx.drawImage(layer, 0, 0);
     };
@@ -1762,6 +1805,7 @@ draw();
     $('exportBar').style.width = '0%'; msg('Getting ready…');
     window.exportBusy = true;
     try {
+      for (let i = 0; i < 40 && window.ovReady && !window.ovReady(); i++) await sleep(100);   // overlay picture loaded first
       const cfg = await pickCodec();
       // Make the video, then open the finished file and CHECK it has a picture and the song.
       // If something is missing, try the next way automatically (each phone/browser fails differently).

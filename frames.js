@@ -80,7 +80,32 @@
 
   // Blurred cover-fit draw. Uses canvas filter where supported; otherwise a
   // downscale/upscale blur (works on older Safari). `scale` = canvas pixels per unit.
-  const FILTER_OK = (() => { try { const t = document.createElement('canvas').getContext('2d'); t.filter = 'blur(2px)'; return t.filter === 'blur(2px)'; } catch (e) { return false; } })();
+  // Blur for browsers without canvas filter (older iPhones): shrink in halves, then grow back in
+  // doubles. Every step is smoothed, so the result is soft like a real blur, never blocky.
+  const pyr = [];
+  function pbuf(i, w, h) {
+    const c = pyr[i] = pyr[i] || document.createElement('canvas');
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else c.getContext('2d').clearRect(0, 0, w, h);
+    return c;
+  }
+  function pyramidBlur(paint, pw, ph, b) {   // paint(ctx, w, h) draws the source; b = blur in pixels
+    const k = Math.min(1, 900 / Math.max(pw, ph));   // big enough to look sharp-edged, small enough to be fast
+    const w0 = Math.max(2, Math.round(pw * k)), h0 = Math.max(2, Math.round(ph * k));
+    const levels = Math.max(1, Math.min(7, Math.round(Math.log2(Math.max(2, b * k * 0.9)))));
+    const c0 = pbuf(0, w0, h0); paint(c0.getContext('2d'), w0, h0);
+    const sz = [[w0, h0]];
+    for (let i = 1; i <= levels; i++) {
+      const [pw2, ph2] = sz[i - 1], w = Math.max(2, Math.ceil(pw2 / 2)), h = Math.max(2, Math.ceil(ph2 / 2));
+      const c = pbuf(i, w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(pyr[i - 1], 0, 0, w, h); sz.push([w, h]);
+    }
+    for (let i = levels - 1; i >= 0; i--) {   // grow back up one double at a time
+      const [w, h] = sz[i], c = pbuf(i, w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(pyr[i + 1], 0, 0, w, h);
+    }
+    return pyr[0];
+  }
+  const FILTER_OK = !window.FRAMES_NOFILTER && (() => { try { const t = document.createElement('canvas').getContext('2d'); t.filter = 'blur(2px)'; return t.filter === 'blur(2px)'; } catch (e) { return false; } })();
   let tmp = null, small = null;
   function smallBuf(w, h) {
     small = small || document.createElement('canvas');
@@ -114,13 +139,11 @@
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(t, 0, 0, sw, sh, x, y, w, h);
       grain(ctx, x, y, w, h);
     } else {
-      const f = Math.max(2, amount / 2);
-      const sw = Math.max(4, Math.round(w / f)), sh = Math.max(4, Math.round(h / f));
-      tmp = tmp || document.createElement('canvas');
-      tmp.width = sw; tmp.height = sh;
-      coverImage(tmp.getContext('2d'), im, 0, 0, sw, sh);
+      const pw = Math.ceil(w * scale), ph = Math.ceil(h * scale);
+      const c = pyramidBlur((x2, w2, h2) => coverImage(x2, im, 0, 0, w2, h2), pw, ph, amount * scale);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(tmp, x, y, w, h);
+      ctx.drawImage(c, x, y, w, h);
+      grain(ctx, x, y, w, h);
     }
     ctx.restore();
   }
@@ -142,8 +165,8 @@
     g.clearRect(0, 0, t.width, t.height);
     g.filter = `brightness(0.75) contrast(2.6) blur(${Math.max(2, bpx * 0.8)}px)`; g.drawImage(t, 0, 0); g.filter = 'none';
     ctx.save();
-    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.7 * k;
-    ctx.drawImage(glowBuf, gx, gy, gw, gh);
+    ctx.globalCompositeOperation = 'screen';
+    if (FILTER_OK) { ctx.globalAlpha = 0.7 * k; ctx.drawImage(glowBuf, gx, gy, gw, gh); }   // without canvas filter this would just brighten everything
     // 2) bokeh discs from the brightest spots of a tiny copy
     sampBuf = sampBuf || document.createElement('canvas'); sampBuf.width = SW; sampBuf.height = SH;
     const sc = sampBuf.getContext('2d', { willReadFrequently: true });
@@ -179,6 +202,12 @@
       const u = q / scale; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(t, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u);
       lens(ctx, t, im, dx - p * u, dy - p * u, (tw + p * 2) * u, (th + p * 2) * u, dx, dy, dw, dh, blur, b / q);
+      grain(ctx, dx, dy, dw, dh);
+    }
+    else if (blur > 0) {   // no canvas filter (older iPhones): smooth step blur instead of none
+      const c = pyramidBlur((x2, w2, h2) => x2.drawImage(im, 0, 0, w2, h2), Math.ceil(dw * scale), Math.ceil(dh * scale), blur * scale);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(c, dx, dy, dw, dh);
       grain(ctx, dx, dy, dw, dh);
     }
     else ctx.drawImage(im, dx, dy, dw, dh);
