@@ -838,7 +838,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=60"></script>
+<script src="frames.js?v=61"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1748,17 +1748,21 @@ draw();
         const big = v === expVid, k = Math.min(1, (big ? 1080 : 720) / Math.max(v.videoWidth, v.videoHeight));
         const cw = Math.max(2, Math.round(v.videoWidth * k)), ch = Math.max(2, Math.round(v.videoHeight * k));
         const st = { q: [], pool: [], lap: 0, last: -1, start: v === expVid ? +$('vidStart').value : 0, dur: v.duration || 0, step: 1 / 30, ended: false,
-                     pf: null, skip: false, retry: 0, rewound: 0 };
+                     pf: null, skip: false, retry: 0, rewound: 0, base: 0, maxT: 0 };
         caps.set(v, st);
+        const back = () => (st.dur > 0 && isFinite(st.dur) ? Math.min(0.5, st.dur * 0.4) : 0.2);   // how far back counts as "looped"
         const grab = (now, meta) => {
           if (!caps.has(v)) return;
           const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
           const pf = meta && meta.presentedFrames != null ? meta.presentedFrames : null;
           if (st.skip) {   // after stepping back: ignore the frame we already have
-            if (t <= st.last + 1e-4 && t > st.last - 0.5) { st.pf = pf; v.requestVideoFrameCallback(grab); return; }
+            if (t <= st.last + 1e-4 && t > st.last - back()) { st.pf = pf; v.requestVideoFrameCallback(grab); return; }
             st.skip = false; st.pf = null;
           }
-          if (st.last >= 0 && t < st.last - 0.5) { st.lap++; st.pf = null; }   // the clip looped
+          // Clip shorter than 10 s: the player loops it, and the copies keep counting on from its end,
+          // so the clip repeats smoothly until the 10 s are full. Works for very short clips and when
+          // the browser doesn't know the clip's length.
+          if (st.last >= 0 && t < st.last - back()) { st.lap++; st.base += st.maxT + st.step; st.pf = null; }
           else if (st.last >= 0 && t > st.last) {
             const oneOn = pf == null || st.pf == null || pf - st.pf === 1;
             if (oneOn) st.step = Math.min(st.step, Math.max(1 / 240, t - st.last));
@@ -1774,10 +1778,10 @@ draw();
             }
             st.retry = 0;
           }
-          st.last = t;
+          st.last = t; st.maxT = Math.max(st.maxT, t);
           const c = st.pool.pop() || Object.assign(document.createElement('canvas'), { width: cw, height: ch });
           c.getContext('2d').drawImage(v, 0, 0, cw, ch);
-          st.q.push({ t: t + st.lap * st.dur, c });
+          st.q.push({ t: t + st.base, c });
           if (st.q.length > 8 && v.playbackRate > 0.25) v.playbackRate = Math.max(0.25, v.playbackRate * 0.8);   // writer is slower: ease off
           if (st.q.length > 16 && !v.paused) v.pause();   // far ahead of the writer: wait
           v.requestVideoFrameCallback(grab);
