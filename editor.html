@@ -84,6 +84,8 @@
     justify-content: center; gap: 12px; padding: 20px; z-index: 9; text-align: center; font-size: 14px; }
   #saveModal img { max-height: 75vh; max-width: 90vw; background: conic-gradient(#555 25%, #444 0 50%, #555 0 75%, #444 0) 0 0/24px 24px; }
   #saveModal button { width: auto; padding: 10px 26px; }
+  .multiUp { margin: 4px 0 12px; padding: 8px 10px; border: 1px dashed rgba(232,194,122,.6); border-radius: 10px; }
+  .multiUp label { margin-top: 0; }
   .ovGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
   .ovGrid button { position: relative; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden;
     aspect-ratio: 9 / 16; background: #111 center / cover no-repeat; cursor: pointer; color: #fff; }
@@ -738,6 +740,8 @@ peace into our hearts</textarea>
   <label class="chk"><input type="checkbox" id="bgBlurOn" checked> Blur the background</label>
   <label>Background blur <span class="val" id="bgBlurV"></span></label>
   <input type="range" id="bgBlur" min="0" max="120" value="70">
+  <label>Darken background <span class="val" id="bgDarkV">20</span></label>
+  <input type="range" id="bgDark" min="0" max="80" value="20">
   <label>Cinematic light overlay</label>
   <input type="hidden" id="bgOverlay" value="">
   <div class="ovGrid" id="ovGrid"></div>
@@ -803,7 +807,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=53"></script>
+<script src="frames.js?v=54"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -872,7 +876,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','bgBlurOn','bgOverlay','bgOverlayOp','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','vSide','vPanel','vBorder','vShift','vLabels','vQuote','vQuoteSize','vColor','xBorder','xMono1','xMono2','xMonoSize','xLabel1','xLabel2','xName1','xName2','xNameSize','xQuote','xFooter','xTagline','xColor','uGap','uGapColor','uGray1','uGray2','uGray3','uGray4','uCardOn','uCard','uName1','uName2','uLeft','uRight','uDate','uNameSize','uCardY','uCardText','uCardBg','uCardAlpha','bShape','bW','bPad','bY','bPanel','bPanelAlpha','bName1','bName2','bFont','bNameSize','bName1Y','bName2Y','bTop','bFooter','bColor','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','bgBlurOn','bgOverlay','bgOverlayOp','bgDark','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -1199,6 +1203,32 @@ $('mBgClear').addEventListener('click', () => { mBgImg = null; latest.mBg = null
 [1, 2, 3, 4, 5].forEach(n => $('kPhoto' + n).addEventListener('change', e => loadMedia(e.target, 'k' + n, m => { kImgs[n - 1] = m; })));
 $('kClear').addEventListener('click', () => { kImgs = []; pruneVideos(); [1, 2, 3, 4, 5].forEach(n => { latest['k' + n] = null; clearInput('kPhoto' + n); }); draw(); });
 $('tBgFile').addEventListener('change', e => loadMedia(e.target, 'tBg', m => { tBgImg = m; }));
+
+// Pick several photos/videos at once: they go into this frame's slots in order (1, 2, 3…),
+// each through its own slot input, so converting, Replace and Remove work as usual.
+document.querySelectorAll('[data-for]').forEach(sec => {
+  const slots = [...sec.querySelectorAll('input[type=file]')].filter(i => /^(vBigFile|[a-z]Photo\d+)$/.test(i.id));
+  if (slots.length < 2) return;
+  const box = document.createElement('div'); box.className = 'multiUp';
+  const lab = document.createElement('label'); lab.textContent = 'Add ' + slots.length + ' at once (fills slot 1, 2, 3… in order)';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = slots[0].accept;
+  const note = document.createElement('div'); note.className = 'hint';
+  note.textContent = 'Pick up to ' + slots.length + ' photos or videos. The 1st goes in slot 1, the 2nd in slot 2, and so on.';
+  inp.addEventListener('change', () => {
+    const files = [...inp.files]; inp.value = ''; if (!files.length) return;
+    files.slice(0, slots.length).forEach((f, i) => {
+      try { const dt = new DataTransfer(); dt.items.add(f); slots[i].files = dt.files; }
+      catch (e) { note.textContent = 'This browser can only add one at a time. Please use the slot buttons below.'; return; }
+      slots[i].dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    note.textContent = files.length > slots.length
+      ? 'Added the first ' + slots.length + '. This frame has only ' + slots.length + ' slots, so ' + (files.length - slots.length) + ' were left out.'
+      : 'Added ' + files.length + ' into slot 1' + (files.length > 1 ? '–' + files.length : '') + '.';
+  });
+  box.append(lab, inp, note);
+  const first = slots[0], anchor = first.previousElementSibling && first.previousElementSibling.tagName === 'LABEL' ? first.previousElementSibling : first;
+  anchor.parentNode.insertBefore(box, anchor);
+});
 $('tBgClear').addEventListener('click', () => { tBgImg = null; latest.tBg = null; pruneVideos(); clearInput('tBgFile'); draw(); });
 $('tRecenter').addEventListener('click', () => {
   ['tStampW', 'tStampY', 'tBorder', 'tPerf'].forEach(f => $(f).value = defaults[f]);
@@ -1311,6 +1341,11 @@ draw();
     if (!im) { im = ovImgs[id] = new Image(); im.onload = () => { paintBg(); if (window.draw) draw(); }; im.src = 'overlays/' + id + '.jpg?v=1'; }
     return im.complete && im.naturalWidth ? im : null;
   }
+  function drawDark(c) {   // soft cinematic darkening of the background photo/video
+    const d = +$('bgDark').value / 100; if (d <= 0) return;
+    c.save(); c.fillStyle = 'rgba(0,0,0,' + d + ')'; c.fillRect(0, 0, 1080, 1920); c.restore();
+  }
+  $('bgDark').addEventListener('input', () => { $('bgDarkV').textContent = $('bgDark').value; paintBg(); });
   function drawOverlay(c) {   // c is in 1080×1920 units
     const im = ovImg(), op = +$('bgOverlayOp').value / 100; if (!im || op <= 0) return;
     c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = op; c.drawImage(im, 0, 0, 1080, 1920); c.restore();
@@ -1343,7 +1378,8 @@ draw();
     syncBlurUI(); syncOv();
     const src = bgSrc();
     bctx.setTransform(k, 0, 0, k, 0, 0);
-    if (src) FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), k, true, $('bgGray').checked);
+    if (src) { FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), k, true, $('bgGray').checked); drawDark(bctx); }
+    $('bgDarkV').textContent = $('bgDark').value;
     drawOverlay(bctx);
   }
   (function bgLoop() {
@@ -1613,7 +1649,7 @@ draw();
     return () => {
       octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
       const src = hasVid ? expVid : bgImg;
-      if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), 1, true, $('bgGray').checked);
+      if (src) { FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, bgBlurAmt(), 1, true, $('bgGray').checked); drawDark(octx); }
       drawOverlay(octx);
       if (moving) renderFull();   // slot videos change every frame, so redraw the frame layer too
       octx.drawImage(layer, 0, 0);
