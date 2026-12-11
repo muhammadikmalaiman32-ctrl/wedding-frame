@@ -33,6 +33,8 @@
       thumbBg: 'linear-gradient(180deg, #4d7896 0%, #3c6582 60%, #6b7a4a 100%)' },
     { id: 'quad', name: 'Quad 2×2', desc: 'Four 9:16 cells, some black & white, with a see-through info card on one of them.',
       thumbBg: 'conic-gradient(from 90deg at 50% 50%, #6d0f1c 0 25%, #3a3a3a 0 50%, #6d0f1c 0 75%, #222 0)' },
+    { id: 'cascade', name: 'Cascade', desc: 'Four staggered white-bordered photos, monogram on top, names either side.',
+      thumbBg: 'radial-gradient(70% 50% at 50% 45%, #5a5a5a 0%, #2d2d2d 60%, #121212 100%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -158,6 +160,10 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    xMono1: 'A', xMono2: 'F', xMonoSize: 130, xLabel1: 'Story of Love', xLabel2: 'Wedding Story',
+    xName1: 'AIMAN', xName2: 'FARAH', xNameSize: 40, xBorder: 5, xColor: '#ffffff', xImgs: [],
+    xQuote: 'The best things in life are better with you.\nEvery day with you is the best day of my life.',
+    xFooter: 'YOURSTUDIO_PHOTOGRAPHY', xTagline: 'capture beautiful moments',
     uGap: 3, uGapColor: '#000000', uImgs: [], uGray: [true, false, false, true],
     uCardOn: true, uCard: 2, uName1: 'AIMAN', uName2: 'FARAH', uLeft: 'Dowry RM 300', uRight: 'Gold Ring 5 g',
     uDate: '15 August 2026', uNameSize: 64, uCardY: 50, uCardText: '#ffffff', uCardBg: '#000000', uCardAlpha: 18,
@@ -319,7 +325,10 @@
   // ---- Editable layouts (Collage, Moment): slot rectangles and text anchors ----
   const LAYOUT_DEFAULTS = {
     kolaj: () => ({ slots: KOLAJ_SLOTS.map(r => r.slice()), names: [92, 122], note: [983, 140], brands: [396, 1795] }),
-    momen: () => ({ v: 3, slots: MOMEN_SLOTS.map(r => r.slice()), label: [232, 145], names: [100, 145],
+    cascade: () => ({ v: 2, ratio: 4 / 3, slots: [[330, 386, 204, 272], [542, 549, 339, 452], [176, 682, 341, 455], [448, 1160, 261, 348]],
+                      mono: [540, 235], label1: [200, 640], label2: [700, 510], name1: [300, 1215], name2: [830, 1066],
+                      quote: [540, 1600], footer: [540, 1850] }),
+    momen: () => ({ v: 3, ratio: 16 / 9, slots: MOMEN_SLOTS.map(r => r.slice()), label: [232, 145], names: [100, 145],
                     note: [759, 300], para: [79, 1640], brand: [540, 1870] }),
   };
   function layoutOf(o, id) {
@@ -842,6 +851,51 @@
     ctx.textBaseline = 'middle';
   }
 
+  // ---- "Cascade": four staggered photos with white borders, monogram, small labels, names, quote ----
+  function renderCascade(ctx, o) {
+    const lay = layoutOf(o, 'cascade'), imgs = o.xImgs || [], col = o.xColor;
+    lay.slots.forEach(([x, y, w, h], i) => {
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['cascade.' + (i + 1)], 0, o._scale);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, col);
+      if (o.xBorder > 0) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = o.xBorder; ctx.strokeRect(x, y, w, h); ctx.restore(); }
+      hit(o, 'slots.' + i, 'Photo ' + (i + 1), x, y, w, h, true);
+    });
+    ctx.save();
+    ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const serif = `"Playfair Display", ${o._serif}`;
+    // monogram: two serif letters overlapping
+    const [mx, my] = lay.mono, ms = o.xMonoSize;
+    ctx.font = `400 ${ms}px ${serif}`;
+    ctx.fillText(o.xMono1, mx - ms * 0.12, my);
+    ctx.font = `italic 400 ${ms * 0.95}px ${serif}`;
+    ctx.fillText(o.xMono2, mx + ms * 0.14, my + ms * 0.06);
+    hit(o, 'mono', 'Monogram', mx - ms * 0.6, my - ms * 0.6, ms * 1.2, ms * 1.2);
+    // small labels
+    const [ax, ay] = lay.label1; ctx.font = `46px ${o._script}`; ctx.fillText(o.xLabel1, ax, ay);
+    const aw = ctx.measureText(o.xLabel1).width; hit(o, 'label1', 'Label 1', ax - aw / 2 - 6, ay - 30, aw + 12, 60);
+    const [bx, by] = lay.label2; ctx.font = `italic 500 32px ${serif}`; ctx.fillText(o.xLabel2, bx, by);
+    const bw = ctx.measureText(o.xLabel2).width; hit(o, 'label2', 'Label 2', bx - bw / 2 - 6, by - 24, bw + 12, 48);
+    // names, widely spaced
+    const ns = o.xNameSize;
+    ctx.font = `400 ${ns}px ${serif}`;
+    const spW = t => [...t].reduce((a, ch) => a + ctx.measureText(ch).width, 0) + ns * 0.55 * Math.max(0, [...t].length - 1);
+    const [n1x, n1y] = lay.name1, w1 = spW(o.xName1.toUpperCase()); spaced(ctx, o.xName1.toUpperCase(), n1x, n1y, ns * 0.55);
+    hit(o, 'name1', 'Name 1', n1x - w1 / 2 - 6, n1y - ns * 0.6, w1 + 12, ns * 1.2);
+    const [n2x, n2y] = lay.name2, w2 = spW(o.xName2.toUpperCase()); spaced(ctx, o.xName2.toUpperCase(), n2x, n2y, ns * 0.55);
+    hit(o, 'name2', 'Name 2', n2x - w2 / 2 - 6, n2y - ns * 0.6, w2 + 12, ns * 1.2);
+    // quote
+    const [qx, qy] = lay.quote, ql = String(o.xQuote || '').split('\n');
+    ctx.font = `italic 400 24px ${serif}`;
+    ql.forEach((ln, i) => ctx.fillText(ln, qx, qy + i * 36));
+    hit(o, 'quote', 'Quote', qx - 330, qy - 24, 660, ql.length * 36 + 12);
+    // footer
+    const [fx, fy] = lay.footer;
+    ctx.font = `700 26px Montserrat, "Segoe UI", sans-serif`; spaced(ctx, o.xFooter, fx, fy, 4);
+    ctx.globalAlpha = 0.7; ctx.font = `400 15px Montserrat, "Segoe UI", sans-serif`; spaced(ctx, '•  ' + o.xTagline + '  •', fx, fy + 30, 3);
+    hit(o, 'footer', 'Footer', fx - 260, fy - 24, 520, 70);
+    ctx.restore();
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -891,6 +945,7 @@
     if (o.style === 'strip') { renderStrip(ctx, o); return; }
     if (o.style === 'booth') { renderBooth(ctx, o); return; }
     if (o.style === 'quad') { renderQuad(ctx, o); return; }
+    if (o.style === 'cascade') { renderCascade(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
@@ -910,5 +965,5 @@
   }
 
   window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render, blurCover, placeMedia,
-    layoutDefaults: id => (id === 'momen' && LAYOUT_DEFAULTS[id]) ? LAYOUT_DEFAULTS[id]() : null };   // only Moment is editable
+    layoutDefaults: id => ((id === 'momen' || id === 'cascade') && LAYOUT_DEFAULTS[id]) ? LAYOUT_DEFAULTS[id]() : null };   // Moment and Cascade are editable
 })();
