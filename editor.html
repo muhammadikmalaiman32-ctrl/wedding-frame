@@ -6,7 +6,7 @@
 <title>Editor · Wedding Frame</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Bodoni+Moda:wght@400;500&family=Marcellus&family=Nothing+You+Could+Do&family=Reenie+Beanie&family=Homemade+Apple&family=Caveat:wght@500&family=Rock+Salt&family=Kalam:wght@400&family=Oswald:wght@600;700&family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,700&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=Quicksand:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Babylonica&family=Kristi&family=Allison&family=Square+Peg&family=Mr+Dafoe&family=Herr+Von+Muellerhoff&family=Italiana&family=Bodoni+Moda:wght@400;500&family=Marcellus&family=Nothing+You+Could+Do&family=Reenie+Beanie&family=Homemade+Apple&family=Caveat:wght@500&family=Rock+Salt&family=Kalam:wght@400&family=Oswald:wght@600;700&family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Allura&family=Alex+Brush&family=Cormorant+Garamond:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Cinzel:wght@400;500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,700&family=Jost:wght@500;600&family=Poppins:wght@400;500;600&family=Josefin+Sans:wght@500;600&family=Raleway:wght@500;600&family=Quicksand:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -274,10 +274,13 @@ everyone who came.</textarea>
   </div>
 
   <h2>Text</h2>
+  <label>Script font</label>
+  <select id="lFont"><option>Babylonica</option><option>Herr Von Muellerhoff</option><option>Kristi</option>
+    <option>Allison</option><option>Square Peg</option><option>Mr Dafoe</option></select>
   <label>Script line 1</label><input type="text" id="lLine1" value="All because">
   <label>Script line 2</label><input type="text" id="lLine2" value="two people fall in love">
   <label>Script size <span class="val" id="lScriptSizeV"></span></label>
-  <input type="range" id="lScriptSize" min="50" max="180" value="100">
+  <input type="range" id="lScriptSize" min="50" max="220" value="130">
   <label>Script position (up/down) <span class="val" id="lTextYV"></span></label>
   <input type="range" id="lTextY" min="400" max="1800" value="1150">
   <label>Slant (degrees) <span class="val" id="lAngleV"></span></label>
@@ -631,7 +634,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=38"></script>
+<script src="frames.js?v=39"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -700,7 +703,7 @@ const $ = id => document.getElementById(id);
 FRAMES.list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; $('style').appendChild(o); });
 const startStyle = new URLSearchParams(location.search).get('f');
 if (FRAMES.list.some(f => f.id === startStyle)) $('style').value = startStyle;
-const fields = ['style','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
+const fields = ['style','lFont','lW','lH1','lH2','lH3','lGap','lTop','lBorder','lBorderColor','lLine1','lLine2','lScriptSize','lTextY','lAngle','lDate','lSave','lDateSize','lColor','gGap','gMargin','gGapOn','gGapColor','gGray1','gGray2','gGray3','gGray4','gGray5','gGray6','gGray7','gGray8','gGray9','aShape','aSize','aGap','aTop','aTitle','aTitleFont','aTitleSize','aTitleY','aSpark','aBody','aBodySize','aLine','aColor','bgGray','zShape','zSize','zGap','zY','zBorder','zTag','zTagSize','zTagGap','zFooter','zColor','rWinY','rWinW','rWinH','rBg','rTitle','rTitleFont','rTitleSize','rTextGap','rBody','rBodySize','rFooter','rColor','pLine1','pLine2','pLine3','pLine4','pTitleFont','pTitleSize','pTitleY','pSwash','pGlow','pColor','pStarLabel','pStars','pStarGap','pTag','pTagY','pCredit1','pCredit2','pCredit3','pCreditY','fName1','fName2','fDate','fNameSize','fTextY','fGapDate','fHeartLine','fOpenSides','fDouble','fOrn','fLineW','fMargin','fColor','bgBlur','mShiftY','mBorder','mBgOn','mBg1','mBg2','mBgTint','mLabel','mName1','mName2','mNameSize','mNote','mPara','mShowBrand','mBrand','mSans','mColor','kShiftY','kBorder','kFrom','kName1','kName2','kJoin','kNameSize','kRole','kCredit','kPara','kShowBrands','kBrand1','kBrand2','kColor','tStampW','tStampY','tBorder','tPerf','tBg1','tBg2','tBgTint','tLine1','tLine2','tTextSize','tTextColor','tSwoosh','sLine1','sLine2','sQuotes','sSub','sTitleSize','sTitleY','sGap','sColor','sSans','qLabel','qBy','qTitle','qSub','qTitleSize','qTitleY','qGapSub','qColorTop','qBody','qFooter','qBodySize','qBodyY','qColorBottom','qSans','mono1','mono2','monoSize','showMono','title','names','date','nameSize','textY','gapTitle','gapDate','handle',
   'showHandle','handleSize','handlePos','handleColor','handleEdge','handleShift','handleOpacity','handleCaps','scriptFont','serifFont','color','lineW','margin','radius','shade','checker'];
 const defaults = {};
 fields.forEach(f => { const el = $(f); defaults[f] = el.type === 'checkbox' ? el.checked : el.value; });
@@ -758,7 +761,7 @@ function draw(forExport = false) {
 
 const fontsReady = new Set();
 async function loadFontsThenDraw() {
-  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans'), get('mSans'), get('pTitleFont'), 'Oswald', get('rTitleFont'), get('aTitleFont')];
+  const fams = [get('scriptFont'), get('serifFont'), 'Montserrat', get('qSans'), 'IBM Plex Mono', get('sSans'), get('mSans'), get('pTitleFont'), 'Oswald', get('rTitleFont'), get('aTitleFont'), get('lFont')];
   const need = fams.filter(f => !fontsReady.has(f));
   if (need.length) {
     try { await Promise.all(need.map(f => document.fonts.load(`60px "${f}"`, 'AaJj').then(() => fontsReady.add(f)))); } catch (e) {}

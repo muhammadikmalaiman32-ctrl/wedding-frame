@@ -155,7 +155,7 @@
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
     lTop: 270, lW: 720, lGap: 14, lH1: 192, lH2: 322, lH3: 200, lBorder: 4, lBorderColor: '#111111', lImgs: [],
-    lLine1: 'All because', lLine2: 'two people fall in love', lScriptSize: 100, lTextY: 1150, lAngle: -16,
+    lFont: 'Babylonica', lLine1: 'All because', lLine2: 'two people fall in love', lScriptSize: 130, lTextY: 1150, lAngle: -16,
     lColor: '#ffffff', lDate: '26.06.2026', lSave: 'SAVE THE DATE', lDateSize: 30,
     gGap: 3, gMargin: 0, gGapOn: true, gGapColor: '#000000', gImgs: [], gGray: [true, false, true, false, true, false, true, false, true],
     aShape: '9:16', aSize: 316, aGap: 6, aTop: 150, aTitle: 'LAMOUR', aTitleFont: 'Italiana', aTitleSize: 190,
@@ -749,7 +749,7 @@
     ctx.save();
     ctx.fillStyle = o.lColor; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.translate(W / 2 + 40, o.lTextY); ctx.rotate(o.lAngle * Math.PI / 180);
-    ctx.font = `${fs}px ${o._script}`;
+    ctx.font = `${fs}px "${o.lFont}", ${o._script}`;
     ctx.fillText(o.lLine1, -fs * 0.9, -fs * 0.35);
     ctx.fillText(o.lLine2, fs * 0.1, fs * 0.6);
     ctx.restore();
