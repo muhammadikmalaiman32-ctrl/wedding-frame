@@ -35,6 +35,8 @@
       thumbBg: 'conic-gradient(from 90deg at 50% 50%, #6d0f1c 0 25%, #3a3a3a 0 50%, #6d0f1c 0 75%, #222 0)' },
     { id: 'cascade', name: 'Cascade', desc: 'Four staggered white-bordered photos, monogram on top, names either side.',
       thumbBg: 'radial-gradient(70% 50% at 50% 45%, #5a5a5a 0%, #2d2d2d 60%, #121212 100%)' },
+    { id: 'split', name: 'Split', desc: 'One big photo on half the screen; a coloured panel with three numbered photos on the other.',
+      thumbBg: 'linear-gradient(90deg, #6a6f74 0 50%, #4a080b 50%)' },
   ];
 
   // Momen photo slots (x, y, w, h) on the 1080x1920 canvas.
@@ -48,7 +50,7 @@
   function slotNumber(ctx, n, x, y, w, h, color) {
     ctx.save();
     ctx.globalAlpha = 0.55; ctx.fillStyle = color;
-    ctx.font = `600 ${Math.min(64, w * 0.3, h * 0.3)}px "Segoe UI", system-ui, sans-serif`;
+    ctx.font = `600 ${Math.min(64, w * 0.3, h * 0.3)}px "Segoe UI", system-ui, sans-serif`;   // n may be a number or a word
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(n), x + w / 2, y + h / 2);
     ctx.restore();
@@ -160,6 +162,8 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
+    vSide: 'right', vPanel: '#4a080b', vBorder: 4, vLabels: true, vColor: '#ffffff', vBig: null, vImgs: [],
+    vQuote: 'Every step\nwas part of\nthe journey', vQuoteSize: 46, vShift: 0,
     xMono1: 'A', xMono2: 'F', xMonoSize: 130, xLabel1: 'Story of Love', xLabel2: 'Wedding Story',
     xName1: 'AIMAN', xName2: 'FARAH', xNameSize: 40, xBorder: 5, xColor: '#ffffff', xImgs: [],
     xQuote: 'The best things in life are better with you.\nEvery day with you is the best day of my life.',
@@ -896,6 +900,38 @@
     ctx.restore();
   }
 
+  // ---- "Split": big photo on one half, coloured panel with three numbered photos on the other ----
+  function splitBoxes(o) {
+    const x0 = o.vSide === 'left' ? 0 : W / 2, dy = o.vShift, w = 276, h = 368;
+    return { x0, boxes: [[x0 + 57, 440 + dy, w, h], [x0 + 207, 830 + dy, w, h], [x0 + 57, 1220 + dy, w, h]] };
+  }
+  function renderSplit(ctx, o) {
+    const { x0, boxes } = splitBoxes(o), bigX = x0 === 0 ? W / 2 : 0, imgs = o.vImgs || [];
+    // big photo/video half
+    if (ready(o.vBig)) placeMedia(ctx, o.vBig, bigX, 0, W / 2, H, Object.assign({ mode: 'fill' }, o.adj && o.adj['split.big']), 0, o._scale);
+    else if (o._preview) slotNumber(ctx, 'Big', bigX, 0, W / 2, H, '#ffffff');
+    // coloured panel with see-through boxes
+    ctx.fillStyle = o.vPanel; ctx.fillRect(x0, 0, W / 2, H);
+    boxes.forEach(([x, y, w, h], i) => {
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(x, y, w, h); ctx.restore();
+      if (ready(imgs[i])) placeMedia(ctx, imgs[i], x, y, w, h, o.adj && o.adj['split.' + (i + 1)], 0, o._scale);
+      else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, '#ffffff');
+      if (o.vBorder > 0) { ctx.save(); ctx.strokeStyle = o.vColor; ctx.lineWidth = o.vBorder; ctx.strokeRect(x, y, w, h); ctx.restore(); }
+    });
+    ctx.fillStyle = o.vColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (o.vLabels) {   // (1) right of box 1, (2) left of box 2, (3) right of box 3
+      ctx.font = `400 30px "Cormorant Garamond", ${o._serif}`;
+      const [a, b, c] = boxes;
+      spaced(ctx, '(1)', a[0] + a[2] + 70, a[1] + a[3] / 2, 4);
+      spaced(ctx, '(2)', b[0] - 70, b[1] + b[3] / 2, 4);
+      spaced(ctx, '(3)', c[0] + c[2] + 70, c[1] + c[3] / 2, 4);
+    }
+    // script quote at the top of the panel
+    const qs = o.vQuoteSize, lines = String(o.vQuote || '').split('\n');
+    ctx.font = `${qs}px ${o._script}`;
+    lines.forEach((ln, i) => ctx.fillText(ln, x0 + W / 4 + 60, 250 + o.vShift + (i - (lines.length - 1) / 2) * qs * 0.95));
+  }
+
   function renderHandle(ctx, o) {
     if (!o.showHandle || !o.handle) return;
     const size = o.handleSize, txt = o.handleCaps ? o.handle.toUpperCase() : o.handle, gap = size * 0.27;
@@ -946,6 +982,7 @@
     if (o.style === 'booth') { renderBooth(ctx, o); return; }
     if (o.style === 'quad') { renderQuad(ctx, o); return; }
     if (o.style === 'cascade') { renderCascade(ctx, o); return; }
+    if (o.style === 'split') { renderSplit(ctx, o); return; }
     ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = o.lineW;
