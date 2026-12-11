@@ -1424,7 +1424,61 @@ draw();
     vids.forEach(v => { v.pause(); v.playbackRate = 1; });
     muxer.finalize();
     $('exportBar').style.width = '100%';
-    return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4', note: withAudio || !audio ? '' : ' (this browser could not add the sound)' };
+    const silent = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    const wantSound = !!songEl.currentSrc || (hasVid && $('keepVidAudio').checked);
+    if (withAudio || !wantSound) return { blob: silent, ext: 'mp4', note: '' };
+    return addSoundLive(silent, audio);   // this browser can't encode sound: play the smooth video once more and record it with the song
+  }
+
+  // Second pass for browsers without an AAC encoder (older iPhones): the frame-exact video plays smoothly
+  // (one picture per frame, cheap to draw) and is recorded together with the sound.
+  async function addSoundLive(silent, audio) {
+    if (!window.MediaRecorder || !out.captureStream) throw new Error('this browser cannot add sound to videos. Try the latest Chrome or Safari.');
+    msg('Adding the song… keep this tab open (10 s).');
+    $('exportBar').style.width = '0%';
+    const pv = document.createElement('video');
+    pv.muted = true; pv.playsInline = true; pv.preload = 'auto'; pv.src = URL.createObjectURL(silent);
+    pool.appendChild(pv);
+    await new Promise((res, rej) => { pv.addEventListener('loadeddata', res, { once: true }); pv.addEventListener('error', () => rej(new Error('could not reopen the video')), { once: true }); });
+    await ensureAudio();
+    const dest = actx.createMediaStreamDestination();
+    let startSound;
+    if (audio) {   // the 10 s mix made earlier (already cut and faded)
+      const bs = actx.createBufferSource(); bs.buffer = audio; bs.connect(dest);
+      startSound = () => bs.start();
+    } else {        // the browser couldn't decode the file offline: play the song element itself
+      const g = actx.createGain(); g.gain.value = +$('songVol').value / 100; g.connect(dest);
+      srcSong = srcSong || actx.createMediaElementSource(songEl); srcSong.disconnect(); srcSong.connect(g);
+      songEl.pause(); await seekTo(songEl, +$('songStart').value);
+      startSound = () => { const a0 = actx.currentTime; g.gain.setValueAtTime(g.gain.value, a0 + DUR - 0.8); g.gain.linearRampToValueAtTime(0, a0 + DUR); songEl.play().catch(() => {}); };
+    }
+    octx.drawImage(pv, 0, 0, 1080, 1920);
+    const stream = out.captureStream(0), vtrack = stream.getVideoTracks()[0];
+    const manual = vtrack && typeof vtrack.requestFrame === 'function';
+    const rstream = manual ? stream : out.captureStream(FPS);
+    dest.stream.getAudioTracks().forEach(t => rstream.addTrack(t));
+    const mime = pickMime();
+    const rec = new MediaRecorder(rstream, Object.assign({ videoBitsPerSecond: 16000000, audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}));
+    const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = once(rec, 'stop');
+    rec.start(250);
+    await pv.play(); startSound();
+    const t0 = performance.now();
+    await new Promise(res => {
+      const draw1 = () => {
+        octx.drawImage(pv, 0, 0, 1080, 1920); if (manual) vtrack.requestFrame();
+        const t = (performance.now() - t0) / 1000; $('exportBar').style.width = Math.min(100, t / DUR * 100) + '%';
+        if (pv.ended || t >= DUR) return res();
+        if (pv.requestVideoFrameCallback) pv.requestVideoFrameCallback(draw1); else setTimeout(draw1, 1000 / FPS);
+      };
+      draw1();
+      pv.addEventListener('ended', res, { once: true });
+    });
+    rec.stop(); songEl.pause(); pv.pause();
+    await stopped;
+    URL.revokeObjectURL(pv.src); pv.remove();
+    const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+    return { blob: new Blob(chunks, { type }), ext: type.includes('mp4') ? 'mp4' : 'webm', note: '' };
   }
 
   async function exportRealtime() {   // older browsers: record the canvas live
