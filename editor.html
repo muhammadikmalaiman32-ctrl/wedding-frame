@@ -28,6 +28,12 @@
   .bar { height: 8px; border-radius: 4px; background: #3a3e3a; overflow: hidden; margin-top: 10px; }
   .bar i { display: block; height: 100%; width: 0; background: #fff; transition: width .2s linear; }
   #exportResult { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  #exportPanel { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #exportPanel[hidden] { display: none !important; }
+  .exportCard { width: min(420px, 100%); max-height: 90vh; overflow: auto; background: #2a2d2a; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .exportTitle { font-weight: 700; font-size: 16px; }
+  #exportMsg { font-size: 13px; color: #ddd; }
+  #exportPreview { max-height: 55vh; }
   #exportPreview { width: 100%; max-height: 360px; border-radius: 8px; background: #000; }
   .dlbtn { display: block; text-align: center; padding: 10px; border-radius: 8px; background: #fff; color: #111; font-weight: 600; text-decoration: none; font-size: 14px; }
   input[type=range]:disabled { opacity: .4; }
@@ -755,13 +761,19 @@ peace into our hearts</textarea>
   <label class="chk"><input type="checkbox" id="keepVidAudio"> Keep the video’s own sound</label>
   <label class="chk"><input type="checkbox" id="checker"> Checkerboard (see transparency)</label>
   <button class="primary" id="exportVid" type="button">Export 10 s video (1080×1920, 30fps)</button>
-  <div id="exportBox" hidden>
-    <div class="bar"><i id="exportBar"></i></div>
-    <div class="hint" id="exportMsg"></div>
-  </div>
-  <div id="exportResult" hidden>
-    <video id="exportPreview" controls playsinline></video>
-    <a class="dlbtn" id="exportLink" download>Save video</a>
+  <div id="exportPanel" hidden>
+    <div class="exportCard">
+      <div class="exportTitle">Export video</div>
+      <div id="exportBox" hidden>
+        <div class="bar"><i id="exportBar"></i></div>
+        <div class="hint" id="exportMsg"></div>
+      </div>
+      <div id="exportResult" hidden>
+        <video id="exportPreview" controls playsinline></video>
+        <a class="dlbtn" id="exportLink" download>Save video</a>
+      </div>
+      <button class="ghost" id="exportClose" type="button">Close</button>
+    </div>
   </div>
 
   <button class="primary" id="dl">Download PNG (1080×1920)</button>
@@ -775,7 +787,7 @@ peace into our hearts</textarea>
 <div id="saveModal"><img id="saveImg" alt="Frame PNG"><div>Press and hold the image &rarr; <b>Save to Photos</b></div>
   <button class="primary" type="button" onclick="document.getElementById('saveModal').style.display='none'">Close</button></div>
 <div id="stage"><div id="wrap"><video id="bgVid" muted loop playsinline hidden></video>
-  <button id="playBtn" type="button" title="Play or stop the videos in the preview">▶ Play preview</button>
+  <button id="playBtn" type="button" title="Play or stop the videos and song in the preview">▶ Play preview</button>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
@@ -1160,7 +1172,8 @@ draw();
     const r = $(id), max = Math.max(0, Math.floor((dur - DUR) * 10) / 10);
     r.max = max; r.value = 0; r.disabled = !(max > 0); $(id + 'V').textContent = '0';
   }
-  const msg = t => { $('exportBox').hidden = false; $('exportMsg').textContent = t; };
+  const msg = t => { $('exportPanel').hidden = false; $('exportBox').hidden = false; $('exportMsg').textContent = t; };
+  $('exportClose').addEventListener('click', () => { if (!busy) { $('exportPanel').hidden = true; $('exportPreview').pause(); } });
   function ensureAudio() {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     return actx.resume();
@@ -1218,6 +1231,20 @@ draw();
     }
   });
   expVid.addEventListener('seeked', () => { if (!window.previewPlaying && !busy) paintBg(); });   // still frame when stopped
+  let songLoop = null;
+  window.songPreview = {
+    play: async () => {
+      if (!songEl.currentSrc || busy) return;
+      await ensureAudio();
+      if (srcSong) { srcSong.disconnect(); srcSong.connect(actx.destination); }   // make it audible again after an export
+      const start = +$('songStart').value;
+      songEl.currentTime = start; songEl.volume = 1;
+      songEl.play().catch(() => {});
+      clearInterval(songLoop);
+      songLoop = setInterval(() => { if (songEl.currentTime >= start + DUR || songEl.ended) { songEl.currentTime = start; songEl.play().catch(() => {}); } }, 200);
+    },
+    pause: () => { clearInterval(songLoop); songEl.pause(); }
+  };
   window.bgVideo = { play: () => { if (expVid.currentSrc) expVid.play().catch(() => {}); }, pause: () => { expVid.pause(); paintBg(); } };
   $('vidStart').addEventListener('input', () => {
     $('vidStartV').textContent = fmt($('vidStart').value);
@@ -1237,7 +1264,7 @@ draw();
   $('songStart').addEventListener('input', () => { $('songStartV').textContent = fmt($('songStart').value); });
   $('songVol').addEventListener('input', () => { $('songVolV').textContent = $('songVol').value; });
 
-  function stopTest() { clearTimeout(testTimer); songEl.pause(); $('songTest').textContent = testLabel; }
+  function stopTest() { clearTimeout(testTimer); if (!window.previewPlaying) songEl.pause(); $('songTest').textContent = testLabel; }
   $('songTest').addEventListener('click', async () => {   // hear the chosen 10 s before exporting
     if (busy || !songEl.src) return;
     if (!songEl.paused) { stopTest(); return; }
@@ -1264,7 +1291,9 @@ draw();
   $('exportVid').addEventListener('click', async () => {
     if (busy) return;
     if (!window.MediaRecorder || !out.captureStream) { msg('This browser cannot record video. Try the latest Chrome or Safari.'); return; }
+    if (window.previewPlaying) $('playBtn').click();   // stop the preview (and its song) before recording
     busy = true; $('exportVid').disabled = true; $('exportResult').hidden = true; stopTest();
+    $('exportBar').style.width = '0%'; msg('Getting ready…');
     try {
       await ensureAudio();
       const dest = actx.createMediaStreamDestination();
@@ -1329,7 +1358,9 @@ draw();
       await stopped;
 
       const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
-      const blob = new Blob(chunks, { type }), url = URL.createObjectURL(blob);
+      const blob = new Blob(chunks, { type });
+      if (!blob.size) throw new Error('the browser recorded nothing. Update the browser or try Chrome / Safari, and keep this tab open while recording.');
+      const url = URL.createObjectURL(blob);
       const ext = type.includes('mp4') ? 'mp4' : 'webm';
       const base = get('style') + '_' + new Date().toISOString().slice(0, 16).replace(/[^0-9]/g, '');
       $('exportPreview').src = url;
@@ -1340,6 +1371,7 @@ draw();
           (ext === 'webm' ? ' This browser saves WEBM. CapCut and most apps can open it.' : ''));
     } catch (err) {
       msg('Export failed: ' + (err && err.message ? err.message : err));
+      $('exportResult').hidden = true;
     } finally {
       busy = false; window.exportBusy = false; $('exportVid').disabled = false;
       out.width = 1; out.height = 1;   // give the memory back
@@ -1545,8 +1577,8 @@ draw();
     window.previewPlaying = on;
     btn.textContent = on ? '■ Stop preview' : '▶ Play preview';
     btn.classList.toggle('on', on);
-    if (on) { window.playSlotVideos(); if (window.bgVideo) window.bgVideo.play(); }
-    else { window.pauseSlotVideos(); if (window.bgVideo) window.bgVideo.pause(); draw(); }
+    if (on) { window.restartMedia(); if (window.bgVideo) window.bgVideo.play(); if (window.songPreview) window.songPreview.play(); }
+    else { window.pauseSlotVideos(); if (window.bgVideo) window.bgVideo.pause(); if (window.songPreview) window.songPreview.pause(); draw(); }
   }
   btn.addEventListener('click', () => set(!window.previewPlaying));
   set(false);
