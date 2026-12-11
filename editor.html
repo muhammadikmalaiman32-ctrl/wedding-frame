@@ -838,7 +838,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=61"></script>
+<script src="frames.js?v=62"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1749,14 +1749,21 @@ draw();
         const cw = Math.max(2, Math.round(v.videoWidth * k)), ch = Math.max(2, Math.round(v.videoHeight * k));
         const st = { q: [], pool: [], lap: 0, last: -1, start: v === expVid ? +$('vidStart').value : 0, dur: v.duration || 0, step: 1 / 30, ended: false,
                      pf: null, skip: false, retry: 0, rewound: 0, base: 0, maxT: 0 };
+        st.cw = cw; st.ch = ch; st.seekMode = false; st.seekAt = -1;
         caps.set(v, st);
         const back = () => (st.dur > 0 && isFinite(st.dur) ? Math.min(0.5, st.dur * 0.4) : 0.2);   // how far back counts as "looped"
         const grab = (now, meta) => {
-          if (!caps.has(v)) return;
-          const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
+          if (!caps.has(v) || st.seekMode) return;
+          // Take picture AND time from one snapshot of the frame. Drawing the <video> directly can give a
+          // newer frame than the callback's time when the page is busy (seen with 50 fps DJI HEVC clips):
+          // the picture then doesn't match its time and the file repeats/skips frames.
+          let snap = null;
+          try { snap = new VideoFrame(v); } catch (e) { snap = null; }
+          const t = snap && snap.timestamp != null ? snap.timestamp / 1e6 - st.off : (meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime);
+          const done = () => { if (snap) { snap.close(); snap = null; } };
           const pf = meta && meta.presentedFrames != null ? meta.presentedFrames : null;
           if (st.skip) {   // after stepping back: ignore the frame we already have
-            if (t <= st.last + 1e-4 && t > st.last - back()) { st.pf = pf; v.requestVideoFrameCallback(grab); return; }
+            if (t <= st.last + 1e-4 && t > st.last - back()) { done(); st.pf = pf; v.requestVideoFrameCallback(grab); return; }
             st.skip = false; st.pf = null;
           }
           // Clip shorter than 10 s: the player loops it, and the copies keep counting on from its end,
@@ -1774,20 +1781,22 @@ draw();
               st.retry++; st.skip = true; st.rewound = performance.now();
               v.playbackRate = Math.max(0.1, v.playbackRate * 0.6);
               v.currentTime = st.last + 0.001;
-              v.requestVideoFrameCallback(grab); return;
+              done(); v.requestVideoFrameCallback(grab); return;
             }
             st.retry = 0;
           }
           st.last = t; st.maxT = Math.max(st.maxT, t);
           const c = st.pool.pop() || Object.assign(document.createElement('canvas'), { width: cw, height: ch });
-          c.getContext('2d').drawImage(v, 0, 0, cw, ch);
+          c.getContext('2d').drawImage(snap || v, 0, 0, cw, ch); done();
           st.q.push({ t: t + st.base, c });
           if (st.q.length > 8 && v.playbackRate > 0.25) v.playbackRate = Math.max(0.25, v.playbackRate * 0.8);   // writer is slower: ease off
           if (st.q.length > 16 && !v.paused) v.pause();   // far ahead of the writer: wait
           v.requestVideoFrameCallback(grab);
         };
         v.requestVideoFrameCallback(grab);
-        // the paused first frame
+        // the paused first frame; some files stamp their frames with a small offset from the play time
+        st.off = 0;
+        if (st.start === 0) { try { const f0 = new VideoFrame(v), d = f0.timestamp / 1e6 - v.currentTime; f0.close(); if (Math.abs(d) > 0.002 && Math.abs(d) < 0.5) st.off = d; } catch (e) {} }
         const c0 = document.createElement('canvas'); c0.width = cw; c0.height = ch; c0.getContext('2d').drawImage(v, 0, 0, cw, ch);
         st.q.push({ t: st.start, c: c0 }); st.last = st.start;
       });
@@ -1798,6 +1807,43 @@ draw();
     vids.forEach(v => { v.playbackRate = rate; });
     await Promise.all(vids.map(startPlaying));
 
+    // Frame for one moment by jumping to it (used when a video won't play during export).
+    const seekTo1 = (v, t) => new Promise(res => {
+      const to = setTimeout(res, 3000);
+      v.addEventListener('seeked', () => { clearTimeout(to); res(); }, { once: true });
+      v.currentTime = t;
+    });
+    const frameReady = async v => { for (let k = 0; k < 150 && v.readyState < 2; k++) await sleep(10); };   // picture decoded after a jump
+    const stampAt = async (v, t) => { await seekTo1(v, t); await frameReady(v); try { const f = new VideoFrame(v), x = f.timestamp / 1e6; f.close(); return x; } catch (e) { return null; } };
+    const seekShot = async (v, st, want) => {
+      if (!st.lenOk && (st.lenTry = (st.lenTry || 0) + 1) <= 5) {   // real picture length (the file's length can include longer sound) and frame step; retried if the phone isn't ready
+        st.len = st.dur > 0 && isFinite(st.dur) ? st.dur : st.maxT + st.step;
+        if (!v.paused) v.pause();
+        let last = null;
+        for (let d = 0.003; d < 0.2 && last == null; d += 0.006) last = await stampAt(v, Math.max(0, st.len - d));   // last real picture
+        if (last != null && last > 0) {
+          let prev = null;
+          for (let d = 0.006; d < 0.2; d += 0.006) { const p = await stampAt(v, Math.max(0, last - d)); if (p != null && p < last - 1e-4) { prev = p; break; } }
+          if (prev != null && last - prev > 0.003) { st.step = last - prev; st.len = last - st.off + st.step; st.lenOk = true; }
+        }
+      }
+      const len = st.len;
+      const local = Math.min(want - Math.floor(want / len + 1e-6) * len + Math.min(st.step * 0.25, 0.004), Math.max(0, len - 0.002));   // inside the clip (it loops), a hair past the frame start
+      if (st.q.length && Math.abs(st.seekAt - local) < 1e-6) return;   // same moment as last time
+      if (!v.paused) v.pause();
+      await new Promise(res => {
+        const to = setTimeout(res, 3000);
+        v.addEventListener('seeked', () => { clearTimeout(to); res(); }, { once: true });
+        v.currentTime = local;
+      });
+      await frameReady(v);
+      let snap = null; try { snap = new VideoFrame(v); } catch (e) {}
+      const c = st.pool.pop() || Object.assign(document.createElement('canvas'), { width: st.cw, height: st.ch });
+      try { c.getContext('2d').drawImage(snap || v, 0, 0, st.cw, st.ch); } catch (e) {}
+      if (snap) snap.close();
+      while (st.q.length) st.pool.push(st.q.shift().c);
+      st.q.push({ t: want, c }); st.seekAt = local;
+    };
     msg('Making your video… keep this tab open.');
     const TOTAL = DUR * FPS, US = 1e6 / FPS;
     const fallbackClock = { base: performance.now() };
@@ -1807,17 +1853,20 @@ draw();
         for (const v of vids) {   // wait until this video has shown the frame for this moment
           const st = caps.get(v), want = st.start + i / FPS;
           const t0 = performance.now();
-          while (!st.dead && !(st.q.length && st.q[st.q.length - 1].t >= want - st.step * 0.5)) {
+          while (!st.seekMode && !(st.q.length && st.q[st.q.length - 1].t >= want - st.step * 0.5)) {
             if (v.paused && st.q.length < 6) v.play().catch(() => {});
-            if (performance.now() - t0 > 4000) { st.dead = true; console.warn('export: a video stopped giving frames'); break; }   // keep its last frame, never wait for it again
+            // The phone isn't playing this video (Low Power Mode, a stalled decoder, a slow step back…):
+            // from now on fetch each frame by jumping straight to its time. Slower, but never frozen.
+            if (performance.now() - t0 > 600) { st.seekMode = true; v.pause(); window.exportUsedSeek = true; }
             await sleep(4);
           }
+          if (st.seekMode) await seekShot(v, st, want);
           // newest copy that is not later than this moment
           let k = 0; while (k + 1 < st.q.length && st.q[k + 1].t <= want + st.step * 0.5) k++;
           for (let d = 0; d < k; d++) st.pool.push(st.q.shift().c);   // older copies get reused
           frameOf.set(v, st.q[0].c);
-          if (st.q.length < 3 && v.playbackRate < 1 && performance.now() - st.rewound > 1500) v.playbackRate = Math.min(1, v.playbackRate * 1.1);   // writer caught up and nothing missed lately: speed back up
-          if (v.paused && st.q.length < 6) v.play().catch(() => {});
+          if (!st.seekMode && st.q.length < 3 && v.playbackRate < 1 && performance.now() - st.rewound > 1500) v.playbackRate = Math.min(1, v.playbackRate * 1.1);   // writer caught up and nothing missed lately: speed back up
+          if (!st.seekMode && v.paused && st.q.length < 6) v.play().catch(() => {});
         }
       } else if (vids.length) {   // browsers without requestVideoFrameCallback: play slowly in step with the clock
         const target = i / FPS, now = (performance.now() - fallbackClock.base) / 1000 * rate;
@@ -1842,7 +1891,7 @@ draw();
     if (withAudio || !wantSound) return { blob: silent, ext: 'mp4', note: '' };
     // this browser can't encode AAC itself (many iPhones / Android phones): join the sound with the converter
     try { const j = await muxSound(silent, audio); tm.join = Math.round(performance.now() - T0); return j; }
-    catch (e) { console.warn('muxSound failed, recording live instead', e); }
+    catch (e) { console.warn('muxSound failed, recording live instead', e); tm.rec = 1; }
     return addSoundLive(silent, audio);   // last resort: play the smooth video once more and record it with the song
   }
 
@@ -1953,7 +2002,7 @@ draw();
     if (window.previewPlaying) $('playBtn').click();   // stop the preview (and its song) before recording
     busy = true; $('exportVid').disabled = true; $('exportResult').hidden = true; stopTest();
     $('exportBar').style.width = '0%'; msg('Getting ready…');
-    window.exportBusy = true;
+    window.exportBusy = true; window.exportUsedSeek = false;
     const tClick = performance.now();
     try {
       for (let i = 0; i < 40 && window.ovReady && !window.ovReady(); i++) await sleep(100);   // overlay picture loaded first
@@ -1981,6 +2030,7 @@ draw();
         if (!ok(chk)) await attempt('record', () => addSoundLive(base0, mix));
       }
       if (cfg && (!r || chk.pic === false)) await attempt('live', () => exportRealtime());   // picture missing: record the screen instead
+      if (window.exportUsedSeek) tried.push('seek');
       console.info('export checks', tried.join(' | '), JSON.stringify(window.exportTimes || {}), Math.round(performance.now() - tClick) + ' ms');
       if (!r) throw new Error('could not make the video (' + tried.join(', ') + ').');
       if (!ok(chk)) r.note = (r.note || '') + '. ⚠ ' + (chk.pic === false ? 'The picture looks empty' : 'No sound was found in the file') +
@@ -1991,7 +2041,8 @@ draw();
       $('exportLink').href = url;
       $('exportLink').download = 'frame_' + base + '.' + r.ext;
       $('exportResult').hidden = false;
-      msg('Done: ' + r.ext.toUpperCase() + ', 1080×1920, 50fps, 10 s, ' + (r.blob.size / 1048576).toFixed(1) + ' MB' + r.note + '.' +
+      const how = ' · ' + tried.map(x => x.split(':')[0]).join('+') + (window.exportTimes && window.exportTimes.join ? '+ffjoin' : '') + (window.exportTimes && window.exportTimes.rec ? '+rec' : '');   // which way was used (for support)
+      msg('Done: ' + r.ext.toUpperCase() + ', 1080×1920, 50fps, 10 s, ' + (r.blob.size / 1048576).toFixed(1) + ' MB' + r.note + how + '.' +
           (r.ext === 'webm' ? ' This browser saves WEBM. CapCut and most apps can open it.' : ''));
     } catch (err) {
       msg('Export failed: ' + (err && err.message ? err.message : err));
