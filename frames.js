@@ -152,7 +152,7 @@
     pTitleSize: 170, pTitleY: 860, pSwash: true, pGlow: true, pColor: '#f2e93c',
     pStarLabel: 'STARRING', pStars: 'AIMAN × FARAH', pStarGap: 330,
     pTag: 'POSTWEDDING // SESSION', pTagY: 1560,
-    gGap: 6, gMargin: 0, gGapOn: true, gGapColor: '#000000', gImgs: [], gGray: [],
+    gGap: 3, gMargin: 0, gGapOn: true, gGapColor: '#000000', gImgs: [], gGray: [true, false, true, false, true, false, true, false, true],
     aShape: '9:16', aSize: 316, aGap: 6, aTop: 150, aTitle: 'LAMOUR', aTitleFont: 'Italiana', aTitleSize: 190,
     aTitleY: 1520, aSpark: true, aBodySize: 23, aColor: '#ffffff', aLine: true, aImgs: [],
     aBody: 'Under a sky full of rain, two hearts found shelter in each other. The world went quiet, the moment stayed, and forever quietly began.',

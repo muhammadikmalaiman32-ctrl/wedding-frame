@@ -252,31 +252,31 @@ everyone who came.</textarea>
 
   <div data-for="grid">
   <h2>Cells</h2>
-  <div class="hint" style="margin:0 0 6px">Nine 9:16 cells. Each takes a photo or a video and can be black &amp; white on its own. Empty cells stay see-through.</div>
+  <div class="hint" style="margin:0 0 6px">Nine 9:16 cells packed tight. Like the reference, cells 1, 3, 5, 7 and 9 start black &amp; white (untick to keep colour). Empty cells stay see-through.</div>
   <label>Cell 1 (top left)</label><input type="file" id="gPhoto1" accept="image/*,video/*">
-  <label class="chk"><input type="checkbox" id="gGray1"> Black &amp; white</label>
+  <label class="chk"><input type="checkbox" id="gGray1" checked> Black &amp; white</label>
   <label>Cell 2 (top middle)</label><input type="file" id="gPhoto2" accept="image/*,video/*">
   <label class="chk"><input type="checkbox" id="gGray2"> Black &amp; white</label>
   <label>Cell 3 (top right)</label><input type="file" id="gPhoto3" accept="image/*,video/*">
-  <label class="chk"><input type="checkbox" id="gGray3"> Black &amp; white</label>
+  <label class="chk"><input type="checkbox" id="gGray3" checked> Black &amp; white</label>
   <label>Cell 4 (middle left)</label><input type="file" id="gPhoto4" accept="image/*,video/*">
   <label class="chk"><input type="checkbox" id="gGray4"> Black &amp; white</label>
   <label>Cell 5 (centre)</label><input type="file" id="gPhoto5" accept="image/*,video/*">
-  <label class="chk"><input type="checkbox" id="gGray5"> Black &amp; white</label>
+  <label class="chk"><input type="checkbox" id="gGray5" checked> Black &amp; white</label>
   <label>Cell 6 (middle right)</label><input type="file" id="gPhoto6" accept="image/*,video/*">
   <label class="chk"><input type="checkbox" id="gGray6"> Black &amp; white</label>
   <label>Cell 7 (bottom left)</label><input type="file" id="gPhoto7" accept="image/*,video/*">
-  <label class="chk"><input type="checkbox" id="gGray7"> Black &amp; white</label>
+  <label class="chk"><input type="checkbox" id="gGray7" checked> Black &amp; white</label>
   <label>Cell 8 (bottom middle)</label><input type="file" id="gPhoto8" accept="image/*,video/*">
   <label class="chk"><input type="checkbox" id="gGray8"> Black &amp; white</label>
   <label>Cell 9 (bottom right)</label><input type="file" id="gPhoto9" accept="image/*,video/*">
-  <label class="chk"><input type="checkbox" id="gGray9"> Black &amp; white</label>
+  <label class="chk"><input type="checkbox" id="gGray9" checked> Black &amp; white</label>
   <button class="ghost" id="gClear" type="button">Clear all cells</button>
 
   <h2>Lines</h2>
   <label class="chk"><input type="checkbox" id="gGapOn" checked> Coloured lines between cells</label>
   <label>Line width <span class="val" id="gGapV"></span></label>
-  <input type="range" id="gGap" min="0" max="40" value="6">
+  <input type="range" id="gGap" min="0" max="40" value="3">
   <label>Line colour</label><input type="color" id="gGapColor" value="#000000">
   <label>Outer margin <span class="val" id="gMarginV"></span></label>
   <input type="range" id="gMargin" min="0" max="120" value="0">
@@ -590,7 +590,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=36"></script>
+<script src="frames.js?v=37"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
