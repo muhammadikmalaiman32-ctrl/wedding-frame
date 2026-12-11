@@ -369,6 +369,24 @@ peace into our hearts</textarea>
   <input type="file" id="bgFile" accept="video/*,image/*">
   <label>Background blur <span class="val" id="bgBlurV"></span></label>
   <input type="range" id="bgBlur" min="0" max="60" value="30">
+
+  <h2>Photo &amp; video size</h2>
+  <div class="hint" style="margin:0 0 6px">Choose what to adjust, then set its size and position. Nothing is cropped automatically.</div>
+  <label>Adjust</label>
+  <select id="adjTarget"></select>
+  <label>Size mode</label>
+  <select id="adjMode">
+    <option value="fit">Fit – show the whole photo/video (no crop)</option>
+    <option value="fill">Fill – cover the whole box (edges cut off)</option>
+  </select>
+  <label>Zoom <span class="val" id="adjZoomV">100%</span></label>
+  <input type="range" id="adjZoom" min="20" max="300" value="100">
+  <label>Move left / right <span class="val" id="adjXV">0</span></label>
+  <input type="range" id="adjX" min="-100" max="100" value="0">
+  <label>Move up / down <span class="val" id="adjYV">0</span></label>
+  <input type="range" id="adjY" min="-100" max="100" value="0">
+  <label class="chk"><input type="checkbox" id="adjBlurFill" checked> Fill empty space with a blurred copy</label>
+  <button class="ghost" id="adjReset" type="button">↺ Reset size &amp; position</button>
   <label>Video starts at second <span class="val" id="vidStartV">0</span></label>
   <input type="range" id="vidStart" min="0" max="0" value="0" step="0.1" disabled>
   <label>Song</label>
@@ -404,7 +422,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=24"></script>
+<script src="frames.js?v=25"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -478,6 +496,7 @@ function draw(forExport = false) {
   o.tBgImg = tBgImg; o.kImgs = kImgs; o.mImgs = mImgs; o.mBgImg = mBgImg;
   o._preview = !forExport && !window.exportBusy;
   o.layouts = window.getLayouts ? window.getLayouts() : null;
+  o.adj = window.getAdj ? window.getAdj() : null;
   if (o._preview) o._hits = [];
   FRAMES.render(ctx, o);
   if (o._preview && window.afterRender) window.afterRender(o);
@@ -689,13 +708,14 @@ draw();
     bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, 540, 960);
     const src = bgSrc(); if (!src) return;
     bctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
-    FRAMES.blurCover(bctx, src, 0, 0, 1080, 1920, +$('bgBlur').value, 0.5);
+    FRAMES.placeMedia(bctx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value, 0.5);
   }
   (function bgLoop() {
     if (expVid.currentSrc && !busy) { if (expVid.paused) expVid.play().catch(() => {}); paintBg(); }
     setTimeout(() => requestAnimationFrame(bgLoop), 1000 / 30);
   })();
   $('bgBlur').addEventListener('input', paintBg);
+  window.paintBg = paintBg;
 
   const sizeMB = f => (f.size / 1048576).toFixed(1) + ' MB';
   let bgToken = null;
@@ -790,7 +810,7 @@ draw();
       if (moving) window.restartMedia();
       const frame = () => {
         octx.fillStyle = '#000'; octx.fillRect(0, 0, 1080, 1920);
-        const src = hasVid ? expVid : bgImg; if (src) FRAMES.blurCover(octx, src, 0, 0, 1080, 1920, +$('bgBlur').value);
+        const src = hasVid ? expVid : bgImg; if (src) FRAMES.placeMedia(octx, src, 0, 0, 1080, 1920, window.getAdj && window.getAdj().main, +$('bgBlur').value);
         if (moving) draw();          // slot videos change every frame, so redraw the frame layer too
         octx.drawImage(c, 0, 0);
       };
@@ -969,6 +989,54 @@ draw();
   });
   $('style').addEventListener('input', sync);
   sync();
+})();
+</script>
+<script>
+/* ---- Photo & video size: fit / fill, zoom and position for every photo or video ---- */
+(function () {
+  const KEY = 'dwk_adj';
+  let adj = {};
+  try { adj = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  window.getAdj = () => adj;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(adj)); } catch (e) {} };
+  const DEF = { mode: 'fit', zoom: 1, x: 0, y: 0, blurFill: true };
+
+  function targets() {
+    const t = [['main', 'Background (behind the frame)']], st = get('style');
+    if (st === 'setem') t.push(['setem.bg', 'Stamp frame background']);
+    if (st === 'momen') { t.push(['momen.bg', 'Frame background']); for (let i = 1; i <= 9; i++) t.push(['momen.' + i, 'Slot ' + i]); }
+    if (st === 'kolaj') for (let i = 1; i <= 5; i++) t.push(['kolaj.' + i, 'Slot ' + i]);
+    return t;
+  }
+  function fillTargets() {
+    const sel = $('adjTarget'), keep = sel.value;
+    sel.innerHTML = '';
+    targets().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+    show();
+  }
+  const cur = () => Object.assign({}, DEF, adj[$('adjTarget').value] || {});
+  function show() {   // put the selected target's values into the controls
+    const a = cur();
+    $('adjMode').value = a.mode; $('adjZoom').value = Math.round(a.zoom * 100);
+    $('adjX').value = a.x; $('adjY').value = a.y; $('adjBlurFill').checked = a.blurFill !== false;
+    labels();
+  }
+  function labels() {
+    $('adjZoomV').textContent = $('adjZoom').value + '%';
+    $('adjXV').textContent = $('adjX').value; $('adjYV').textContent = $('adjY').value;
+  }
+  function apply() {
+    adj[$('adjTarget').value] = { mode: $('adjMode').value, zoom: +$('adjZoom').value / 100,
+      x: +$('adjX').value, y: +$('adjY').value, blurFill: $('adjBlurFill').checked };
+    labels(); save(); draw(); if (window.paintBg) window.paintBg();
+  }
+  ['adjMode', 'adjZoom', 'adjX', 'adjY', 'adjBlurFill'].forEach(id => $(id).addEventListener('input', apply));
+  $('adjBlurFill').addEventListener('change', apply);
+  $('adjTarget').addEventListener('change', show);
+  $('adjReset').addEventListener('click', () => { delete adj[$('adjTarget').value]; save(); show(); draw(); if (window.paintBg) window.paintBg(); });
+  $('style').addEventListener('input', fillTargets);
+  fillTargets(); draw(); if (window.paintBg) window.paintBg();
 })();
 </script>
 </body>

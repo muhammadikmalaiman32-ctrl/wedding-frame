@@ -67,6 +67,27 @@
     ctx.restore();
   }
 
+  // Place a photo/video in a box with the user's own sizing instead of an automatic crop.
+  // adj = { mode: 'fit' (whole picture, no crop) | 'fill' (cover), zoom: 1 = 100%, x, y: shift in % of the box }
+  // fillEmpty: in fit mode, paint the empty space with a blurred copy so it isn't bare.
+  function drawAt(ctx, im, dx, dy, dw, dh, blur, scale) {
+    if (blur > 0 && FILTER_OK) { ctx.filter = `blur(${blur * scale}px)`; ctx.drawImage(im, dx, dy, dw, dh); ctx.filter = 'none'; }
+    else ctx.drawImage(im, dx, dy, dw, dh);
+  }
+  function placeMedia(ctx, im, x, y, w, h, adj, blur = 0, scale = 1, fillEmpty = true) {
+    if (!ready(im)) return;
+    const a = Object.assign({ mode: 'fit', zoom: 1, x: 0, y: 0 }, adj || {});
+    const mw = mediaW(im), mh = mediaH(im);
+    const base = a.mode === 'fill' ? Math.max(w / mw, h / mh) : Math.min(w / mw, h / mh);
+    const k = base * a.zoom, iw = mw * k, ih = mh * k;
+    const dx = x + (w - iw) / 2 + a.x / 100 * w, dy = y + (h - ih) / 2 + a.y / 100 * h;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    const covers = dx <= x + 0.5 && dy <= y + 0.5 && dx + iw >= x + w - 0.5 && dy + ih >= y + h - 0.5;
+    if (fillEmpty && a.blurFill !== false && !covers) blurCover(ctx, im, x, y, w, h, Math.max(blur, 40), scale);
+    drawAt(ctx, im, dx, dy, iw, ih, blur, scale);
+    ctx.restore();
+  }
+
   function coverImage(ctx, im, x, y, w, h) {
     const mw = mediaW(im), mh = mediaH(im);
     const k = Math.max(w / mw, h / mh), iw = mw * k, ih = mh * k;
@@ -220,7 +241,7 @@
     ctx.save(); ctx.globalCompositeOperation = 'destination-over';
     if (ready(o.tBgImg)) {
       ctx.fillStyle = `rgba(0,0,0,${o.tBgTint / 100})`; ctx.fillRect(0, 0, W, H);
-      blurCover(ctx, o.tBgImg, 0, 0, W, H, o.bgBlur, o._scale);
+      placeMedia(ctx, o.tBgImg, 0, 0, W, H, o.adj && o.adj['setem.bg'], o.bgBlur, o._scale);
     } else {
       const g = ctx.createRadialGradient(W * 0.45, H * 0.4, 50, W / 2, H / 2, H * 0.75);
       g.addColorStop(0, o.tBg1); g.addColorStop(1, o.tBg2);
@@ -277,7 +298,7 @@
     lay.slots.forEach(([x, y, w, h], i) => {
       y += dy;
       const im = imgs[i];
-      if (ready(im)) coverImage(ctx, im, x, y, w, h);
+      if (ready(im)) placeMedia(ctx, im, x, y, w, h, o.adj && o.adj['kolaj.' + (i + 1)], 0, o._scale);
       else if (o._preview) slotNumber(ctx, i + 1, x, y, w, h, o.kColor);
       ctx.lineWidth = o.kBorder; ctx.strokeRect(x, y, w, h);
       hit(o, 'slots.' + i, 'Slot ' + (i + 1), x, y, w, h, true);
@@ -322,7 +343,7 @@
     const lay = layoutOf(o, 'momen'), S = lay.slots;
     if (o.mBgOn) {
       if (ready(o.mBgImg)) {
-        blurCover(ctx, o.mBgImg, 0, 0, W, H, o.bgBlur, o._scale);
+        placeMedia(ctx, o.mBgImg, 0, 0, W, H, o.adj && o.adj['momen.bg'], o.bgBlur, o._scale);
         ctx.fillStyle = `rgba(0,0,0,${o.mBgTint / 100})`; ctx.fillRect(0, 0, W, H);
       } else {
         const g = ctx.createRadialGradient(W * 0.55, H * 0.35, 80, W / 2, H / 2, H * 0.8);
@@ -338,7 +359,7 @@
     }
     ctx.strokeStyle = o.mColor; ctx.lineWidth = o.mBorder;
     S.forEach(([x, y, w, h], i) => {   // in order, so a later photo overlaps an earlier one
-      if (has(i)) coverImage(ctx, imgs[i], x, y + dy, w, h);
+      if (has(i)) placeMedia(ctx, imgs[i], x, y + dy, w, h, o.adj && o.adj['momen.' + (i + 1)], 0, o._scale);
       else if (o._preview) slotNumber(ctx, i + 1, x, y + dy, w, h, o.mColor);
       ctx.strokeRect(x, y + dy, w, h);
       hit(o, 'slots.' + i, 'Slot ' + (i + 1), x, y + dy, w, h, true);
@@ -559,6 +580,6 @@
     spaced(ctx, o.date, W / 2, ty + o.gapDate, 4);
   }
 
-  window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render, blurCover,
+  window.FRAMES = { W, H, list: FRAME_LIST, defaults: DEFAULTS, render, blurCover, placeMedia,
     layoutDefaults: id => (id === 'momen' && LAYOUT_DEFAULTS[id]) ? LAYOUT_DEFAULTS[id]() : null };   // only Moment is editable
 })();
