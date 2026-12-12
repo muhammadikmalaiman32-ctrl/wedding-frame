@@ -838,7 +838,7 @@ peace into our hearts</textarea>
   <canvas id="bgCanvas" width="540" height="960" style="position:absolute;inset:0"></canvas>
   <canvas id="c" width="1080" height="1920" style="position:relative"></canvas></div></div>
 
-<script src="frames.js?v=62"></script>
+<script src="frames.js?v=63"></script>
 <script>
 // ---- Script font list (Google Fonts + local). Add more names here. ----
 const SCRIPT_FONTS = {
@@ -1551,8 +1551,10 @@ draw();
   }
   async function pickCodec() {
     if (!window.VideoEncoder || !window.VideoFrame) return null;
+    // 30 Mbps. 'constant' first: in 'variable' mode encoders undershoot (PC: 17.7 Mbps on noise for a 30 Mbps target)
+    for (const mode of ['constant', 'variable'])
     for (const codec of ['avc1.640033', 'avc1.640032', 'avc1.64002A', 'avc1.4D4033', 'avc1.42E033']) {
-      const cfg = { codec, width: 1080, height: 1920, bitrate: 16000000, framerate: FPS, avc: { format: 'avc' } };
+      const cfg = { codec, width: 1080, height: 1920, bitrate: 30000000, bitrateMode: mode, framerate: FPS, avc: { format: 'avc' } };
       try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
     }
     return null;
@@ -1923,7 +1925,7 @@ draw();
     const rstream = manual ? stream : out.captureStream(FPS);
     dest.stream.getAudioTracks().forEach(t => rstream.addTrack(t));
     const mime = pickMime();
-    const rec = new MediaRecorder(rstream, Object.assign({ videoBitsPerSecond: 16000000, audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}));
+    const rec = new MediaRecorder(rstream, Object.assign({ videoBitsPerSecond: 30000000, audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}));
     const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = once(rec, 'stop');
     rec.start(250);
@@ -1971,7 +1973,7 @@ draw();
     const rstream = manual ? stream : out.captureStream(FPS);
     dest.stream.getAudioTracks().forEach(t => rstream.addTrack(t));
     const mime = pickMime();
-    const rec = new MediaRecorder(rstream, Object.assign({ videoBitsPerSecond: 16000000, audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}));
+    const rec = new MediaRecorder(rstream, Object.assign({ videoBitsPerSecond: 30000000, audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}));
     const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = once(rec, 'stop');
     if (hasVid) await expVid.play();
